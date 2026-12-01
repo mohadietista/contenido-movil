@@ -1,5 +1,7 @@
 # Panel móvil (antes «Contenido móvil»)
 
+**Versión 2.0 (01-12-2026):** diseño nuevo tipo app: barra de pestañas abajo en el móvil y lateral en el ordenador (Hoy, Contenido, Nueva idea, Ajustes), apariencia automática, clara u oscura (Ajustes), arranque instantáneo desde una copia local de las notas que se pone al día sola en segundo plano, iconos propios sin emojis, ficha de nota con las fases como botones, y funciona sin conexión (`sw.js`, siempre red primero).
+
 App web personal para ver la bóveda de Obsidian desde cualquier dispositivo:
 
 - **Hoy** (pantalla de inicio): las tareas del «Plan del día» de la nota diaria (se marcan desde aquí), lo pendiente de ayer, lo que se publica en los próximos 7 días, los proyectos activos y el panel de negocio.
