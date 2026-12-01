@@ -3,7 +3,19 @@
 App web personal para ver la bóveda de Obsidian desde cualquier dispositivo:
 
 - **Hoy** (pantalla de inicio): las tareas del «Plan del día» de la nota diaria (se marcan desde aquí), lo pendiente de ayer, lo que se publica en los próximos 7 días, los proyectos activos y el panel de negocio.
-- **Contenido**: las fichas `tipo: contenido`, por fase.
+- **Contenido** (desde el 01-12-2026): tablero por red (YouTube, Shorts y clips, Reels de Instagram) y por fase (Ideas → Guion → Por grabar → Edición → Programado → Publicado, últimos 30 días). En pantalla ancha, seis columnas; en el móvil, apartados plegables.
+
+## De dónde sale cada dato (una sola fuente por dato)
+
+| Dato | Fuente |
+|---|---|
+| Ideas, guion, por grabar, edición | `fase` de la nota (`tipo: contenido`, canal `mohadietista`, `formato: largo` o `reel`/`carrusel`) |
+| Programado y publicado de los vídeos largos | YouTube (API, solo lectura) |
+| Clips y Shorts (trial reel + Short) y reels programados | Metricool (marca 2782682) |
+
+`tools/estado_publicaciones.py` junta YouTube y Metricool en `07 Sistema/Panel/Publicaciones.json` de la bóveda (generado, no se edita) y, cuando un vídeo o un reel ya está programado o publicado, cambia su `fase` (solo hacia delante) y rellena `fecha_publicacion` y `url` vacías. Lo lanza la tarea programada de Claude «panel-contenido» a las 7:15 y a las 20:15 (Metricool solo se puede leer desde Claude). Los clips no tienen nota: cuelgan de su vídeo largo por el enlace «Vídeo completo» o, si no lo hay, del último vídeo largo publicado antes.
+
+Probar en local: `python3 tools/mock_gh.py` y abrir http://localhost:8787 con `api` = `http://127.0.0.1:8787` en Ajustes (lee la bóveda local, no escribe en ella).
 
 - Lee y escribe las notas directamente en el repositorio privado de la bóveda mediante la API de GitHub.
 - Este repositorio solo contiene el código: ninguna nota ni clave.

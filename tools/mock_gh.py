@@ -1,6 +1,6 @@
 import http.server, json, base64, hashlib, os, sys, urllib.parse, subprocess
-VAULT='/Users/moha/Proyectos/PKM'; APP='/Users/moha/Proyectos/contenido-movil'
-files=[p for p in subprocess.run(['git','-C',VAULT,'ls-files','-z'],capture_output=True).stdout.decode().split('\0') if p]
+VAULT='/Users/moha/Proyectos/PKM'; APP='/Users/moha/Proyectos/Apps/contenido-movil'
+files=[p for p in subprocess.run(['git','-C',VAULT,'ls-files','-z','--cached','--others','--exclude-standard'],capture_output=True).stdout.decode().split('\0') if p and os.path.isfile(os.path.join(VAULT,p))]
 mem={}  # escrituras en memoria (no toca la bóveda)
 def content(p):
     if p in mem: return mem[p]
