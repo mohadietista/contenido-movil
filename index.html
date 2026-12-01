@@ -206,8 +206,18 @@ h2.title{font-size:25px;line-height:1.22;margin:6px 0 4px;letter-spacing:-.3px;f
 .md h1{font-size:21px;margin:20px 0 6px}.md h2{font-size:19px;margin:22px 0 6px}.md h3{font-size:17px;margin:18px 0 4px}
 .md p{margin:8px 0}.md ul,.md ol{padding-left:22px;margin:8px 0}
 .md blockquote{margin:10px 0;padding:2px 12px;border-left:3px solid var(--line);color:var(--muted)}
-.md table{border-collapse:collapse;display:block;overflow-x:auto;font-size:14px;margin:10px 0}
-.md th,.md td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.md table{border-collapse:collapse;display:block;overflow-x:auto;font-size:14px;margin:10px 0;overflow-wrap:normal;word-break:normal;-webkit-overflow-scrolling:touch}
+.md th,.md td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:110px;max-width:340px}
+@media (max-width:700px){
+  .md table.rt{display:block;overflow:visible;font-size:14.5px}
+  .rt thead{display:none}.rt tbody,.rt tr{display:block}
+  .rt tr{border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:4px 13px;background:var(--card);box-shadow:var(--shadow)}
+  .md .rt td{display:block;border:0;border-top:1px solid var(--line);padding:9px 0;min-width:0;max-width:none}
+  .md .rt td:first-child{border-top:0}
+  .md .rt td::before{content:attr(data-label);display:block;font-size:11px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px}
+  .md .rt td:empty{display:none}
+}
+.md th{white-space:nowrap;background:var(--card2);font-weight:700}
 .md code{background:var(--accent-soft);padding:1px 5px;border-radius:5px;font-size:.9em}
 .md pre{background:var(--card);border:1px solid var(--line);padding:10px;border-radius:10px;overflow-x:auto}
 .md pre code{background:none;padding:0}
@@ -317,19 +327,25 @@ main.board-wrap{max-width:760px}
 .calbar .iconbtn svg.ui{width:20px;height:20px}
 .hoybtn{flex:none;padding:6px 12px;font-size:13.5px}
 .ctit{font-weight:780;font-size:18px;min-width:150px;letter-spacing:-.2px}
-.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
-.leg span{display:inline-flex;align-items:center;gap:5px}.leg i.ev{width:12px;height:12px;border-radius:4px;padding:0;margin:0;display:inline-block;border-left-width:3px}
-.leg .ic{width:18px;height:18px;border-radius:5px}
-.ev{--c:var(--accent);display:flex;gap:5px;align-items:center;text-decoration:none;color:var(--text);border-left:3px solid var(--c);
-  background:color-mix(in srgb,var(--c) 13%,var(--card));border-radius:7px;padding:3px 6px;font-size:12px;line-height:1.3;margin-top:3px;overflow:hidden;transition:filter .12s}
-.ev:hover{filter:brightness(1.06)}
-.ev.yt{--c:var(--yt)}.ev.ig{--c:var(--ig)}.ev.cl{--c:var(--clip)}
-.ev.plan{background:transparent;border:1px dashed var(--c);border-left:3px dashed var(--c)}
-.ev.pub{opacity:.6}
-.ev .eh{color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
-.ev .et{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-.ev .ep{flex:none;font-size:10.5px;color:var(--c);font-weight:750;text-transform:uppercase}
-.ev .ic{width:17px;height:17px;border-radius:5px}.ev .ics{gap:2px}
+.st{--s:#f08c00;display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--s);flex:none;box-shadow:0 0 0 2.5px color-mix(in srgb,var(--s) 22%,transparent)}
+.st.pub{--s:#2f9e44}.st.prog{--s:#3b82f6}.st.plan{--s:#f08c00}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.leg span{display:inline-flex;align-items:center;gap:7px}
+.ev{display:flex;gap:6px;align-items:center;text-decoration:none;color:var(--text);background:var(--card2);border:1px solid var(--line);
+  border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.3;margin-top:4px;overflow:hidden;transition:border-color .12s}
+.ev:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.ev .eh{color:var(--muted);flex:none;font-variant-numeric:tabular-nums;font-weight:600}
+.ev .et{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;font-weight:600}
+.ev .ic{width:16px;height:16px;border-radius:5px;box-shadow:none}.ev .ics{gap:2px}
+.row-ev{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:10px 11px 11px;margin-top:8px;border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.row-ev .evtop{display:flex;align-items:center;gap:6px}.row-ev .evtop .eh{margin-left:auto;font-weight:650}
+.row-ev .ic{width:22px;height:22px;border-radius:7px}
+.row-ev .et{white-space:normal;font-weight:650;font-size:14px;line-height:1.3;overflow-wrap:break-word}
+.row-ev .ek{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--text);font-weight:650}
+.row-ev .ek .tipo{color:var(--muted);font-weight:500}
+.row-ev .ex{font-size:12px;color:var(--muted)}
+.wd .row-ev{background:var(--card2);box-shadow:none;border:1px solid var(--line)}
+.cd .cdots{gap:4px!important;margin-top:5px!important}
 .cal-m .cw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;color:var(--muted);font-weight:700;text-align:center;margin-bottom:4px}
 .cal-m .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cd{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:110px;padding:5px 5px 6px;cursor:pointer;min-width:0;transition:border-color .12s}
@@ -343,19 +359,11 @@ main.board-wrap{max-width:760px}
 .wd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;min-height:240px;min-width:0}
 .wd.today{border-color:var(--accent)}
 .wh{font-size:13px;padding:2px 4px 6px;cursor:pointer;text-transform:capitalize}.wd.today .wh{color:var(--accent)}
-.row-ev{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:9px 10px 10px;font-size:13px;margin-top:8px;border-radius:12px}
-.row-ev .evtop{display:flex;align-items:center;gap:6px}.row-ev .evtop .eh{margin-left:auto;font-weight:650}
-.row-ev .et{white-space:normal;font-weight:650;font-size:14px;line-height:1.3}
-.row-ev .ek{font-size:11px;color:var(--c);font-weight:750;text-transform:uppercase;letter-spacing:.2px}
-.row-ev .ex{font-size:12px;color:var(--muted)}
 .cal-d{max-width:640px}.cal-d .row-ev{padding:12px 14px;margin-top:10px}.cal-d .row-ev .et{font-size:16px}
 .cal-w .empty,.cal-d .empty{padding:6px;font-size:12px}
 @media (max-width:520px){.top-extra .vsw button span{display:none}.top-extra .vsw button{padding:6px 10px}}
 @media (max-width:760px){
   .cd{min-height:60px;padding:3px}.cd .cev{display:none}.cd .cdots{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
-  .cd .cdots .mini{display:inline-flex;padding:0;margin:0;border:0;background:transparent}
-  .cd .cdots .mini.plan{opacity:.55}.cd .cdots .mini.pub{opacity:.5}
-  .cd .cdots .mini .ic{width:15px;height:15px;border-radius:4px;box-shadow:none}
   .cal-w{grid-template-columns:1fr}.wd{min-height:0}
   .htit h1{font-size:26px}
 }
@@ -404,7 +412,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='2.2';
+const APP_VERSION='2.3';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -582,6 +590,8 @@ function embedHtml(t){
   return `<button class="pdf" data-file="${esc(path)}">${ico('file')}${esc(base(path))}</button>`;
 }
 function hydrate(root,depth=0){
+  root.querySelectorAll('table:not(.rt)').forEach(tb=>{const hs=[...tb.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+    if(!hs.length)return;tb.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.label=hs[i]||''));tb.classList.add('rt')});
   root.querySelectorAll('.embed[data-embed]').forEach(el=>{
     const closed=el.closest('details:not([open])');
     if(closed&&root.contains(closed)){if(!closed._h){closed._h=1;closed.addEventListener('toggle',()=>hydrate(closed,depth),{once:true})}return}
@@ -798,11 +808,12 @@ async function viewList(){
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DOWS=['L','M','X','J','V','S','D'];
 function lunes(iso){const d=new Date(iso+'T12:00:00');const w=(d.getDay()+6)%7;return addDays(iso,-w)}
-function evClass(it){
-  const k=it.kind==='nota'?(it.red==='youtube'?'yt':'ig'):it.kind==='clip'?'cl':'yt';
-  const s=stageOf(it.fase)?.k;const st=s==='publicado'?'pub':s==='programado'?'prog':'plan';
-  return `ev ${k} ${st}`;
-}
+/* Estado de una pieza: verde publicado, azul programado, naranja planificado (con su fase) */
+function estado(it){const s=stageOf(it.fase)?.k;
+  if(s==='publicado')return {k:'pub',l:'Publicado'};if(s==='programado')return {k:'prog',l:'Programado'};
+  return {k:'plan',l:stageOf(it.fase)?.l||phaseLabel(it.fase)}}
+const stDot=e=>`<i class="st ${e.k}" title="${esc(e.l)}"></i>`;
+function evClass(it){return `ev ${estado(it).k}`}
 function evHref(it){
   if(it.kind==='nota')return `href="#/n/${encodeURIComponent(it.path)}"`;
   const u=it.kind==='clip'?((it.redes.youtube&&it.redes.youtube.url)||(it.redes.instagram&&it.redes.instagram.url)):it.url;
@@ -813,17 +824,16 @@ function evTipo(it){
   if(it.kind==='clip')return (it.redes.instagram&&it.redes.instagram.tipo==='trial_reel')?'Clip · trial reel':'Clip';
   return 'Short';
 }
-function evChip(it){
-  const s=stageOf(it.fase);const plan=s&&!['programado','publicado'].includes(s.k);
-  return `<a class="${evClass(it)}" ${evHref(it)} title="${esc(evTipo(it)+' · '+it.title)}">${icons(it.plats)}<span class="eh">${esc(it.hora||'')}</span><span class="et">${esc(it.title)}</span>${plan?`<span class="ep">${esc(s.l)}</span>`:''}</a>`;
+function evChip(it){const e=estado(it);
+  return `<a class="${evClass(it)}" ${evHref(it)} title="${esc(e.l+' · '+evTipo(it)+' · '+it.title)}">${stDot(e)}${it.hora?`<span class="eh">${esc(it.hora)}</span>`:''}<span class="et">${esc(it.title)}</span>${icons(it.plats)}</a>`;
 }
 function evRow(it){
-  const s=stageOf(it.fase);const extra=[];
+  const e=estado(it);const extra=[];
   if(it.kind==='clip'&&it.largo)extra.push(`de «${esc(it.largo)}»`);
   if(it.kind==='nota'&&it.clips.length)extra.push(`${it.clips.length} clip${it.clips.length>1?'s':''}`);
   if(it.kind==='nota'&&it.real&&it.objetivo&&it.objetivo!==it.real.fecha&&it.real.estado==='programado')extra.push(`<span class="warn">en la nota: ${fmtDate(it.objetivo)}</span>`);
-  return `<a class="${evClass(it)} row-ev" ${evHref(it)}><div class="evtop">${icons(it.plats)}<span class="eh">${esc(it.hora||'')}</span></div>
-    <div class="et">${esc(it.title)}</div><div class="ek">${esc(evTipo(it))} · ${esc(s?s.l:it.fase)}</div>${extra.length?`<div class="ex">${extra.join(' · ')}</div>`:''}</a>`;
+  return `<a class="${evClass(it)} row-ev" ${evHref(it)}><div class="evtop">${icons(it.plats)}${it.hora?`<span class="eh">${esc(it.hora)}</span>`:''}</div>
+    <div class="et">${esc(it.title)}</div><div class="ek">${stDot(e)}<span>${esc(e.l)}</span><span class="tipo">· ${esc(evTipo(it))}</span></div>${extra.length?`<div class="ex">${extra.join(' · ')}</div>`:''}</a>`;
 }
 async function viewCal(pubs){
   const modo=store.get('cal','mes');S.calDate=S.calDate||today();const d0=S.calDate;const hoy=today();
@@ -840,7 +850,7 @@ async function viewCal(pubs){
       const l=porDia.get(x)||[];const fuera=x.slice(0,7)!==d0.slice(0,7);
       celdas+=`<div class="cd${fuera?' out':''}${x===hoy?' today':''}" data-dia="${x}"><div class="cn">${+x.slice(8)}</div>
         <div class="cev">${l.slice(0,4).map(evChip).join('')}${l.length>4?`<span class="more">+${l.length-4} más</span>`:''}</div>
-        <div class="cdots">${l.map(it=>`<span class="${evClass(it)} mini">${icons(it.plats)}</span>`).join('')}</div></div>`}
+        <div class="cdots">${l.map(it=>stDot(estado(it))).join('')}</div></div>`}
     cuerpo=`<div class="cal-m"><div class="cw">${DOWS.map(x=>`<div>${x}</div>`).join('')}</div><div class="cg">${celdas}</div></div>`;
   }else if(modo==='semana'){
     const ini=lunes(d0);const fin=addDays(ini,6);const a=new Date(ini+'T12:00:00'),b=new Date(fin+'T12:00:00');
@@ -857,7 +867,7 @@ async function viewCal(pubs){
     <div class="calbar"><div class="vsw small">${[['mes','Mes'],['semana','Semana'],['dia','Día']].map(m=>`<button data-m="${m[0]}" class="${modo===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>
       <button class="iconbtn" data-mv="-1" aria-label="Anterior">${ico('back')}</button><button class="btn hoybtn" data-mv="0">Hoy</button><button class="iconbtn" data-mv="1" aria-label="Siguiente" style="transform:scaleX(-1)">${ico('back')}</button>
       <div class="ctit grow">${esc(titulo)}</div></div>
-    <div class="leg"><span>${icons(['youtube'])}Vídeo YouTube</span><span>${icons(['shorts'])}Short</span><span>${icons(['instagram'])}Instagram</span><span>${icons(['tiktok'])}TikTok</span><span><i class="ev yt plan"></i>Planificado (aún sin programar)</span><span><i class="ev yt pub"></i>Publicado</span></div>
+    <div class="leg"><span>${stDot({k:'pub',l:'Publicado'})}Publicado</span><span>${stDot({k:'prog',l:'Programado'})}Programado</span><span>${stDot({k:'plan',l:'Planificado'})}Planificado (aún sin programar)</span></div>
     ${cuerpo}</main>
     ${tabbar('contenido')}`;
   bindVista();
@@ -1201,9 +1211,9 @@ async function viewHome(){
   let right=`<section class="sec"><h3>${ico('cal')}Próximos 7 días<span class="n">${lista.length}</span></h3><div class="box">`;
   right+=lista.length?lista.map(({n,c,f})=>{const dd=new Date(f+'T12:00:00');const when=`<div class="when"><b>${dd.getDate()}</b><small>${MON[dd.getMonth()]}</small></div>`;
     if(c){const pl=[];if(c.redes.youtube)pl.push('shorts');if(c.redes.instagram)pl.push('instagram');
-      return `<a class="item" href="#/contenido">${when}<div class="w"><div class="t">${esc(c.titulo||c.texto)}</div><div class="m">${icons(pl)}<span>Clip programado · ${esc(c.hora)}</span></div></div></a>`}
+      return `<a class="item" href="#/contenido">${when}<div class="w"><div class="t">${esc(c.titulo||c.texto)}</div><div class="m">${stDot({k:'prog',l:'Programado'})}<span>Clip programado · ${esc(c.hora)}</span>${icons(pl)}</div></div></a>`}
     const fm=n.fm;const [pl]=platsDeNota(fm);const r=empar[n.path];
-    return `<a class="item" href="#/n/${encodeURIComponent(n.path)}">${when}<div class="w"><div class="t">${esc(fm.titulo_publicado||n.title)}</div><div class="m">${icons(pl)}<span>${esc(r&&r.estado==='programado'?'Programado':phaseLabel(fm.fase))}${r&&r.hora?' · '+esc(r.hora):''}</span></div></div></a>`}).join('')
+    return `<a class="item" href="#/n/${encodeURIComponent(n.path)}">${when}<div class="w"><div class="t">${esc(fm.titulo_publicado||n.title)}</div><div class="m">${stDot(r&&r.estado==='programado'?{k:'prog',l:'Programado'}:{k:'plan',l:phaseLabel(fm.fase)})}<span>${esc(r&&r.estado==='programado'?'Programado':phaseLabel(fm.fase))}${r&&r.hora?' · '+esc(r.hora):''}</span>${icons(pl)}</div></div></a>`}).join('')
     :'<div class="empty">Nada con fecha esta semana.</div>';
   right+='</div></section>';
 
