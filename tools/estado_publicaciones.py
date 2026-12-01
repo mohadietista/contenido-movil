@@ -188,7 +188,7 @@ def emparejar(notas, videos, clips):
             v = mismo[0] if len(mismo) == 1 else None
         if v:
             usados.add(v['id'])
-            pares.append((n, dict(estado=v['estado'], fecha=v['fecha'], url=v['url'], fuente='YouTube', id=v['id'])))
+            pares.append((n, dict(estado=v['estado'], fecha=v['fecha'], hora=v['hora'], url=v['url'], fuente='YouTube', id=v['id'])))
     reels = [c for c in clips if c['clase'] == 'reel']
     for n in (n for n in notas if n['fm']['formato'] == 'reel'):
         fm, c = n['fm'], None
@@ -200,7 +200,7 @@ def emparejar(notas, videos, clips):
         if c:
             usados.add(id(c))
             ig = c['redes'].get('instagram', {})
-            pares.append((n, dict(estado=c['estado'], fecha=c['fecha'], url=ig.get('url', ''), fuente='Metricool')))
+            pares.append((n, dict(estado=c['estado'], fecha=c['fecha'], hora=c['hora'], url=ig.get('url', ''), fuente='Metricool')))
             c['nota'] = n['rel']
     return pares
 

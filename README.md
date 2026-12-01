@@ -3,7 +3,7 @@
 App web personal para ver la bóveda de Obsidian desde cualquier dispositivo:
 
 - **Hoy** (pantalla de inicio): las tareas del «Plan del día» de la nota diaria (se marcan desde aquí), lo pendiente de ayer, lo que se publica en los próximos 7 días, los proyectos activos y el panel de negocio.
-- **Contenido** (desde el 01-12-2026): tablero por red (YouTube, Shorts y clips, Reels de Instagram) y por fase (Ideas → Guion → Por grabar → Edición → Programado → Publicado, últimos 30 días). En pantalla ancha, seis columnas; en el móvil, apartados plegables.
+- **Contenido** (desde el 01-12-2026): tablero por red (YouTube, Shorts y clips, Reels de Instagram) y por fase (Ideas → Guion → Por grabar → Edición → Programado → Publicado, últimos 30 días). En pantalla ancha, seis columnas; en el móvil, apartados plegables. Botón **Calendario** (desde el 01-12-2026): vista de mes, semana y día con cada pieza en su fecha y hora (vídeos, clips, reels; lo planificado con borde discontinuo y la fase, lo publicado atenuado). En el móvil, el mes lleva puntos de color y al tocar un día se abre ese día.
 
 ## De dónde sale cada dato (una sola fuente por dato)
 

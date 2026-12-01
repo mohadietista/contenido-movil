@@ -199,6 +199,50 @@ details.more .md{background:var(--card);border:1px solid var(--line);border-radi
   .col>summary{pointer-events:none}.col>summary::after{display:none}
   .col .card{font-size:14px}.col .card .t{font-size:14.5px}
 }
+
+/* ---------- Calendario ---------- */
+.vsw{display:inline-flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;flex:none}
+.vsw button{border:0;background:transparent;border-radius:8px;padding:6px 11px;font-size:14px;font-weight:650;color:var(--muted);cursor:pointer}
+.vsw button.on{background:var(--accent);color:#fff}
+.vsw.small button{padding:4px 10px;font-size:13px}
+.calbar{display:flex;align-items:center;gap:6px;margin:4px 0 8px;flex-wrap:wrap}
+.calbar .iconbtn{font-size:24px;padding:2px 10px}
+.hoybtn{flex:none;padding:5px 12px;font-size:13.5px}
+.ctit{font-weight:750;font-size:17px;min-width:150px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+.leg span{display:inline-flex;align-items:center;gap:5px}.leg i.ev{width:12px;height:12px;border-radius:4px;padding:0;margin:0;display:inline-block;border-left-width:3px}
+.ev{--c:var(--accent);display:flex;gap:5px;align-items:baseline;text-decoration:none;color:var(--text);border-left:3px solid var(--c);
+  background:color-mix(in srgb,var(--c) 14%,var(--card));border-radius:6px;padding:2px 6px;font-size:12px;line-height:1.3;margin-top:3px;overflow:hidden}
+.ev.yt{--c:var(--yt)}.ev.ig{--c:var(--ig)}.ev.cl{--c:#4263eb}
+.ev.plan{background:transparent;border:1px dashed var(--c);border-left:3px dashed var(--c)}
+.ev.pub{opacity:.62}
+.ev .eh{color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.ev .et{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.ev .ep{flex:none;font-size:10.5px;color:var(--c);font-weight:700;text-transform:uppercase}
+.cal-m .cw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;color:var(--muted);font-weight:700;text-align:center;margin-bottom:4px}
+.cal-m .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:108px;padding:4px 5px 6px;cursor:pointer;min-width:0}
+.cd.out{opacity:.45}.cd.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cd .cn{font-size:12.5px;font-weight:700;color:var(--muted)}.cd.today .cn{color:var(--accent)}
+.cd .more{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.cd .cdots{display:none}
+.cal-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-height:240px;min-width:0}
+.wd.today{border-color:var(--accent)}
+.wh{font-size:13px;padding:2px 4px 6px;cursor:pointer;text-transform:capitalize}.wd.today .wh{color:var(--accent)}
+.row-ev{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;font-size:13px;margin-top:6px}
+.row-ev .grow{display:flex;flex-direction:column;min-width:0}
+.row-ev .ek{font-size:11px;color:var(--c);font-weight:700;text-transform:uppercase;letter-spacing:.2px}
+.row-ev .et{white-space:normal;font-weight:600}
+.row-ev .ex{font-size:12px;color:var(--muted)}
+.cal-d{max-width:640px}.cal-d .row-ev{font-size:15px;padding:10px 12px;margin-top:8px}
+.cal-w .empty,.cal-d .empty{padding:6px;font-size:12px}
+@media (max-width:760px){
+  .cd{min-height:58px;padding:3px}.cd .cev{display:none}.cd .cdots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+  .cd .cdots i{width:7px;height:7px;border-radius:50%;padding:0;margin:0;border:0;background:var(--c)}
+  .cd .cdots i.plan{background:transparent;border:1.5px solid var(--c);width:6px;height:6px}
+  .cal-w{grid-template-columns:1fr}.wd{min-height:0}
+}
 </style>
 </head>
 <body>
@@ -477,8 +521,8 @@ function buildItems(pubs){
     if(real&&['programado','publicado'].includes(real.estado)&&!['publicado','analizado','aparcado'].includes(fase))fase=real.estado;
     const fecha=real?real.fecha:(fm.fecha_publicacion||fm.fecha_objetivo||'');
     const mis=real?clips.filter(c=>c.largo===real.id):[];
-    items.push({kind:'nota',red,fase,path:n.path,title:fm.titulo_publicado||n.title,fecha:String(fecha||''),
-      real,objetivo:fm.fecha_objetivo?String(fm.fecha_objetivo):'',formato:fm.formato,clips:mis,url:real?real.url:fm.url});
+    items.push({kind:'nota',red,fase,path:n.path,title:fm.titulo_publicado||(real&&real.id&&yt.get(real.id)?yt.get(real.id).titulo:'')||n.title,fecha:String(fecha||''),
+      real,objetivo:fm.fecha_objetivo?String(fm.fecha_objetivo):'',formato:fm.formato,clips:mis,url:real?real.url:fm.url,hora:real&&real.hora||''});
   }
   const mcYt=new Set();
   for(const c of clips){
@@ -520,9 +564,13 @@ function itemCard(it){
   const tag=href?`a class="card" href="${href}"`:ext?`a class="card" href="${esc(ext)}" target="_blank" rel="noopener"`:'div class="card static"';
   return `<${tag}><div class="lab">${lab}</div><div class="t">${esc(it.title)}</div>${meta.map(m=>`<div class="m">${m}</div>`).join('')}</${tag.split(' ')[0]}>`;
 }
+function vistaSwitch(){const v=store.get('vista','tablero');
+  return `<div class="vsw"><button data-v="tablero" class="${v==='tablero'?'on':''}">Tablero</button><button data-v="cal" class="${v==='cal'?'on':''}">Calendario</button></div>`}
+function bindVista(){document.querySelectorAll('.vsw button').forEach(b=>b.onclick=()=>{store.set('vista',b.dataset.v);viewList()})}
 async function viewList(){
   const pubs=await loadPubs();S.pubs=pubs;
   if(!REDES.some(r=>r[0]===S.tab))S.tab='todo';
+  if(store.get('vista','tablero')==='cal')return viewCal(pubs);
   const q=nfc(S.q).toLowerCase();const d=today();const desde=addDays(d,-RECIENTE);
   let items=buildItems(pubs).filter(it=>(S.tab==='todo'||it.red===S.tab)&&(!q||nfc(it.title).toLowerCase().includes(q)));
   const aparcados=items.filter(it=>it.fase==='aparcado');
@@ -544,7 +592,7 @@ async function viewList(){
   $('#app').innerHTML=`<header class="top"><div class="row"><div class="grow">${navBar('contenido')}</div>
     <button class="iconbtn" aria-label="Actualizar" onclick="refresh()">↻</button><button class="iconbtn" aria-label="Ajustes" onclick="go('#/ajustes')">⚙︎</button></div>
     <div class="tabs">${REDES.map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]} <span class="tn">${counts.find(c=>c[0]===t[0])[1]}</span></button>`).join('')}</div>
-    <input class="search" type="search" placeholder="Buscar" value="${esc(S.q)}"></header>
+    <div class="row" style="margin-top:10px">${vistaSwitch()}<input class="search grow" style="margin-top:0" type="search" placeholder="Buscar" value="${esc(S.q)}"></div></header>
     <main class="board-wrap">${S.lastMove?`<div class="undo"><span class="grow">«${esc(S.lastMove.title)}» descartado</span><button class="btn" id="undo">Deshacer</button></div>`:''}
     <div class="sync ${avisos.length?'bad':''}">${esc(st)}${avisos.length?' · '+esc(avisos.join(' · ')):''}<span class="grow"></span><span class="muted">Publicado: últimos ${RECIENTE} días</span></div>
     <div class="board">${board}</div>
@@ -552,10 +600,89 @@ async function viewList(){
     </main>
     <button class="fab" aria-label="Nueva idea" onclick="go('#/nueva')">+</button>`;
   document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;store.set('tab',S.tab);viewList()});
+  bindVista();
   if(!ancho)document.querySelectorAll('details.col').forEach(el=>el.addEventListener('toggle',()=>{const o=store.get('cols',{});o[el.dataset.k]=el.open;store.set('cols',o)}));
   const u=$('#undo');if(u)u.onclick=async()=>{const m=S.lastMove;u.disabled=true;toast('Recuperando…');
     try{await moveFiles(m.pairs.map(([a,b])=>[b,a]),`Móvil: recupera «${m.title}»`);S.lastMove=null;toast('Recuperado');viewList()}
     catch(e){toast('No se ha podido deshacer: '+e.message,1);u.disabled=false}};
+  const s=$('.search');s.oninput=()=>{S.q=s.value;const pos=s.selectionStart;viewList().then(()=>{const s2=$('.search');s2.focus();s2.setSelectionRange(pos,pos)})};
+}
+
+/* ---------- Calendario (mes, semana, día) ---------- */
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DOWS=['L','M','X','J','V','S','D'];
+function lunes(iso){const d=new Date(iso+'T12:00:00');const w=(d.getDay()+6)%7;return addDays(iso,-w)}
+function evClass(it){
+  const k=it.kind==='nota'?(it.red==='youtube'?'yt':'ig'):it.kind==='clip'?'cl':'yt';
+  const s=stageOf(it.fase)?.k;const st=s==='publicado'?'pub':s==='programado'?'prog':'plan';
+  return `ev ${k} ${st}`;
+}
+function evHref(it){
+  if(it.kind==='nota')return `href="#/n/${encodeURIComponent(it.path)}"`;
+  const u=it.kind==='clip'?((it.redes.youtube&&it.redes.youtube.url)||(it.redes.instagram&&it.redes.instagram.url)):it.url;
+  return u?`href="${esc(u)}" target="_blank" rel="noopener"`:'';
+}
+function evTipo(it){
+  if(it.kind==='nota')return it.red==='youtube'?'Vídeo YouTube':(it.formato==='carrusel'?'Carrusel':'Reel');
+  if(it.kind==='clip'){const p=[];if(it.redes.instagram)p.push(it.redes.instagram.tipo==='trial_reel'?'Trial reel':'Reel');if(it.redes.youtube)p.push('Short');return 'Clip · '+p.join(' + ')}
+  return 'Short';
+}
+function evChip(it){
+  const s=stageOf(it.fase);const plan=s&&!['programado','publicado'].includes(s.k);
+  return `<a class="${evClass(it)}" ${evHref(it)} title="${esc(evTipo(it)+' · '+it.title)}"><span class="eh">${esc(it.hora||'')}</span><span class="et">${esc(it.title)}</span>${plan?`<span class="ep">${esc(s.l)}</span>`:''}</a>`;
+}
+function evRow(it){
+  const s=stageOf(it.fase);const extra=[];
+  if(it.kind==='clip'&&it.largo)extra.push(`de «${esc(it.largo)}»`);
+  if(it.kind==='nota'&&it.clips.length)extra.push(`${it.clips.length} clip${it.clips.length>1?'s':''}`);
+  if(it.kind==='nota'&&it.real&&it.objetivo&&it.objetivo!==it.real.fecha&&it.real.estado==='programado')extra.push(`<span class="warn">en la nota: ${fmtDate(it.objetivo)}</span>`);
+  return `<a class="${evClass(it)} row-ev" ${evHref(it)}><span class="eh">${esc(it.hora||'—')}</span><span class="grow"><span class="ek">${esc(evTipo(it))} · ${esc(s?s.l:it.fase)}</span><span class="et">${esc(it.title)}</span>${extra.length?`<span class="ex">${extra.join(' · ')}</span>`:''}</span></a>`;
+}
+async function viewCal(pubs){
+  const modo=store.get('cal','mes');S.calDate=S.calDate||today();const d0=S.calDate;const hoy=today();
+  const q=nfc(S.q).toLowerCase();
+  const items=buildItems(pubs).filter(it=>it.fecha&&it.fase!=='aparcado'&&(S.tab==='todo'||it.red===S.tab)&&(!q||nfc(it.title).toLowerCase().includes(q)));
+  const porDia=new Map();for(const it of items){if(!porDia.has(it.fecha))porDia.set(it.fecha,[]);porDia.get(it.fecha).push(it)}
+  for(const l of porDia.values())l.sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
+  const dd=new Date(d0+'T12:00:00');let titulo='',cuerpo='';
+  if(modo==='mes'){
+    const primero=d0.slice(0,8)+'01';let ini=lunes(primero);
+    const ult=new Date(dd.getFullYear(),dd.getMonth()+1,0);const finMes=d0.slice(0,8)+String(ult.getDate()).padStart(2,'0');
+    titulo=`${MESES[dd.getMonth()][0].toUpperCase()+MESES[dd.getMonth()].slice(1)} ${dd.getFullYear()}`;
+    let celdas='';for(let x=ini;x<=finMes||((new Date(x+'T12:00:00').getDay()+6)%7)!==0;x=addDays(x,1)){
+      const l=porDia.get(x)||[];const fuera=x.slice(0,7)!==d0.slice(0,7);
+      celdas+=`<div class="cd${fuera?' out':''}${x===hoy?' today':''}" data-dia="${x}"><div class="cn">${+x.slice(8)}</div>
+        <div class="cev">${l.slice(0,4).map(evChip).join('')}${l.length>4?`<span class="more">+${l.length-4} más</span>`:''}</div>
+        <div class="cdots">${l.map(it=>`<i class="${evClass(it)}"></i>`).join('')}</div></div>`}
+    cuerpo=`<div class="cal-m"><div class="cw">${DOWS.map(x=>`<div>${x}</div>`).join('')}</div><div class="cg">${celdas}</div></div>`;
+  }else if(modo==='semana'){
+    const ini=lunes(d0);const fin=addDays(ini,6);const a=new Date(ini+'T12:00:00'),b=new Date(fin+'T12:00:00');
+    titulo=`${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]} ${b.getFullYear()}`;
+    let cols='';for(let i=0;i<7;i++){const x=addDays(ini,i);const l=porDia.get(x)||[];const dx=new Date(x+'T12:00:00');
+      cols+=`<div class="wd${x===hoy?' today':''}"><div class="wh" data-dia="${x}"><b>${DOW[dx.getDay()].slice(0,3)}</b> ${dx.getDate()}</div>${l.map(evRow).join('')||'<div class="empty">—</div>'}</div>`}
+    cuerpo=`<div class="cal-w">${cols}</div>`;
+  }else{
+    titulo=niceDate(d0)+(d0===hoy?' · hoy':'');const l=porDia.get(d0)||[];
+    cuerpo=`<div class="cal-d">${l.map(evRow).join('')||'<div class="box"><div class="empty">Nada este día.</div></div>'}</div>`;
+  }
+  $('#app').innerHTML=`<header class="top"><div class="row"><div class="grow">${navBar('contenido')}</div>
+    <button class="iconbtn" aria-label="Actualizar" onclick="refresh()">↻</button><button class="iconbtn" aria-label="Ajustes" onclick="go('#/ajustes')">⚙︎</button></div>
+    <div class="tabs">${REDES.map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px">${vistaSwitch()}<input class="search grow" style="margin-top:0" type="search" placeholder="Buscar" value="${esc(S.q)}"></div></header>
+    <main class="board-wrap cal">
+    <div class="calbar"><div class="vsw small">${[['mes','Mes'],['semana','Semana'],['dia','Día']].map(m=>`<button data-m="${m[0]}" class="${modo===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>
+      <button class="iconbtn" data-mv="-1" aria-label="Anterior">‹</button><button class="btn hoybtn" data-mv="0">Hoy</button><button class="iconbtn" data-mv="1" aria-label="Siguiente">›</button>
+      <div class="ctit grow">${esc(titulo)}</div></div>
+    <div class="leg"><span><i class="ev yt prog"></i>Vídeo YouTube</span><span><i class="ev cl prog"></i>Clip (trial reel + Short)</span><span><i class="ev ig prog"></i>Reel Instagram</span><span><i class="ev yt plan"></i>Planificado (aún sin programar)</span><span><i class="ev yt pub"></i>Publicado</span></div>
+    ${cuerpo}</main>
+    <button class="fab" aria-label="Nueva idea" onclick="go('#/nueva')">+</button>`;
+  bindVista();
+  document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;store.set('tab',S.tab);viewList()});
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{store.set('cal',b.dataset.m);viewList()});
+  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.mv;
+    if(!n)S.calDate=hoy;else if(modo==='mes'){const x=new Date(d0.slice(0,8)+'15T12:00:00');x.setMonth(x.getMonth()+n);S.calDate=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-01'}
+    else S.calDate=addDays(d0,modo==='semana'?7*n:n);viewList()});
+  document.querySelectorAll('[data-dia]').forEach(el=>el.onclick=e=>{if(e.target.closest('a.ev'))return;S.calDate=el.dataset.dia;store.set('cal','dia');viewList()});
   const s=$('.search');s.oninput=()=>{S.q=s.value;const pos=s.selectionStart;viewList().then(()=>{const s2=$('.search');s2.focus();s2.setSelectionRange(pos,pos)})};
 }
 function backBar(title,right=''){
