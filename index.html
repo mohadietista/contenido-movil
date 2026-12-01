@@ -413,7 +413,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='2.4.1';
+const APP_VERSION='2.5';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -681,7 +681,7 @@ const STAGES=[
   {k:'publicado',l:'Publicado',fases:['publicado','analizado'],c:'#2f9e44'},
 ];
 const REDES=[['todo','Todo'],['youtube','YouTube'],['clips','Shorts y clips'],['reels','Instagram']];
-const RECIENTE=30;const PUB_MAX=6; // «Publicado» enseña los 6 últimos; el resto, con «Ver los anteriores» // días de «Publicado» que se ven
+const RECIENTE=30;const COL_MAX=6; // cada columna enseña 6 piezas; el resto, con «Ver N más» // días de «Publicado» que se ven
 async function loadPubs(){
   if(!S.tree.has(PUBS))return null;
   try{return JSON.parse(await getText(PUBS))}catch(e){console.warn(e);return null}
@@ -779,9 +779,11 @@ async function viewList(){
   const sinFase=items.filter(it=>!stageOf(it.fase));if(sinFase.length)cols[0].list.push(...sinFase);
   for(const c of cols)c.list.sort((a,b)=>{const ka=(a.fecha||'9999')+(a.hora||''),kb=(b.fecha||'9999')+(b.hora||'');return c.k==='publicado'?kb.localeCompare(ka):ka.localeCompare(kb)});
   const ancho=matchMedia('(min-width:1000px)').matches;const open=ancho?{}:store.get('cols',{publicado:false});
-  const board=cols.map(c=>`<details class="col" data-k="${c.k}" ${open[c.k]===false?'':'open'}><summary><span class="dot" style="background:${c.c}"></span>${c.l}<span class="count">${c.k==='publicado'&&!S.pubTodo&&!q?Math.min(PUB_MAX,c.list.length):c.list.length}</span></summary>
-    <div class="colbody">${(c.k==='publicado'&&!S.pubTodo&&!q?c.list.slice(0,PUB_MAX):c.list).map(itemCard).join('')||'<div class="empty">Nada</div>'}
-    ${c.k==='publicado'&&!q&&c.list.length>PUB_MAX?`<button class="btn ghost masbtn" id="pubmas">${S.pubTodo?'Ver menos':`Ver los ${c.list.length-PUB_MAX} anteriores`}</button>`:''}</div></details>`).join('');
+  S.colTodo=S.colTodo||new Set();
+  const board=cols.map(c=>{const todo=S.colTodo.has(c.k)||!!q;const ver=todo?c.list:c.list.slice(0,COL_MAX);const resto=c.list.length-COL_MAX;
+    const mas=!q&&resto>0?`<button class="btn ghost masbtn" data-mas="${c.k}">${todo?'Ver menos':`Ver ${resto} ${c.k==='publicado'?'anteriores':'más'}`}</button>`:'';
+    return `<details class="col" data-k="${c.k}" ${open[c.k]===false?'':'open'}><summary><span class="dot" style="background:${c.c}"></span>${c.l}<span class="count">${ver.length}</span></summary>
+    <div class="colbody">${ver.map(itemCard).join('')||'<div class="empty">Nada</div>'}${mas}</div></details>`}).join('');
   const counts=REDES.map(r=>[r[0],buildItems(pubs).filter(it=>it.fase!=='aparcado'&&!['publicado'].includes(stageOf(it.fase)?.k)&&(r[0]==='todo'||it.reds.includes(r[0]))).length]);
   // Estado del volcado automático
   let st='';const avisos=[];
@@ -792,14 +794,14 @@ async function viewList(){
     if(g&&g<addDays(d,-1))avisos.push('el volcado tiene más de un día')}
   $('#app').innerHTML=contentHeader(counts)+`
     <main class="board-wrap">${S.lastMove?`<div class="undo"><span class="grow">«${esc(S.lastMove.title)}» descartado</span><button class="btn" id="undo">Deshacer</button></div>`:''}
-    <div class="sync ${avisos.length?'bad':''}">${esc(st)}${avisos.length?' · '+esc(avisos.join(' · ')):''}<span class="grow"></span><span class="muted">Publicado: los ${PUB_MAX} últimos de 30 días</span></div>
+    <div class="sync ${avisos.length?'bad':''}">${esc(st)}${avisos.length?' · '+esc(avisos.join(' · ')):''}<span class="grow"></span><span class="muted">Publicado: últimos 30 días</span></div>
     <div class="board">${board}</div>
     ${aparcados.length?`<details class="group"><summary><span class="dot" style="background:#adb5bd"></span>Aparcados <span class="count">${aparcados.length}</span></summary>${aparcados.map(itemCard).join('')}</details>`:''}
     </main>
     ${tabbar('contenido')}`;
   document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;store.set('tab',S.tab);viewList()});
   bindVista();
-  const pm=$('#pubmas');if(pm)pm.onclick=e=>{e.preventDefault();S.pubTodo=!S.pubTodo;const y=scrollY;viewList().then(()=>scrollTo(0,y))};
+  document.querySelectorAll('[data-mas]').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.mas;S.colTodo.has(k)?S.colTodo.delete(k):S.colTodo.add(k);const y=scrollY;viewList().then(()=>scrollTo(0,y))});
   if(!ancho)document.querySelectorAll('details.col').forEach(el=>el.addEventListener('toggle',()=>{const o=store.get('cols',{});o[el.dataset.k]=el.open;store.set('cols',o)}));
   const u=$('#undo');if(u)u.onclick=async()=>{const m=S.lastMove;u.disabled=true;toast('Recuperando…');
     try{await moveFiles(m.pairs.map(([a,b])=>[b,a]),`Móvil: recupera «${m.title}»`);S.lastMove=null;toast('Recuperado');viewList()}
