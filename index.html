@@ -404,7 +404,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='2.1';
+const APP_VERSION='2.2';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -694,8 +694,8 @@ function buildItems(pubs){
     if(real&&['programado','publicado'].includes(real.estado)&&!['publicado','analizado','aparcado'].includes(fase))fase=real.estado;
     const fecha=real?real.fecha:(fm.fecha_publicacion||fm.fecha_objetivo||'');
     const mis=real?clips.filter(c=>c.largo===real.id):[];
-    const plats=red==='youtube'?['youtube']:['instagram'];if(fm.tiktok===true||String(fm.plataforma).includes('tiktok'))plats.push('tiktok');
-    items.push({kind:'nota',red,reds:[red],plats,fase,path:n.path,title:fm.titulo_publicado||(real&&real.id&&yt.get(real.id)?yt.get(real.id).titulo:'')||n.title,fecha:String(fecha||''),
+    const plats=red==='youtube'?['youtube']:redesNota(fm);
+    items.push({kind:'nota',red,reds:plats.includes('shorts')&&red!=='youtube'?[red,'clips']:[red],plats,fase,path:n.path,title:fm.titulo_publicado||(real&&real.id&&yt.get(real.id)?yt.get(real.id).titulo:'')||n.title,fecha:String(fecha||''),
       real,objetivo:fm.fecha_objetivo?String(fm.fecha_objetivo):'',formato:fm.formato,clips:mis,url:real?real.url:fm.url,hora:real&&real.hora||''});
   }
   const mcYt=new Set();
@@ -873,10 +873,15 @@ function backBar(title,right=''){
   return `<header class="top"><div class="hrow"><button class="iconbtn back" onclick="goBack()">${ico('back')}<span>Volver</span></button>
     <div class="htit grow small-t"><div class="hsub">${esc(title||'')}</div></div><div class="hact" style="min-width:84px;justify-content:flex-end">${right}</div></div></header>`;
 }
+/* Redes de un reel: Short si lleva youtube_shorts (o shorts), Instagram y TikTok si lleva tiktok */
+function redesNota(fm){const r=[];const pl=String(fm.plataforma||'');
+  if(fm.youtube_shorts===true||fm.shorts===true)r.push('shorts');
+  if(pl.includes('instagram'))r.push('instagram');
+  if(fm.tiktok===true||pl.includes('tiktok'))r.push('tiktok');return r}
 function platsDeNota(fm){
   const pl=String(fm.plataforma||'');
   if(pl==='youtube')return fm.formato==='largo'?[['youtube'],'Vídeo de YouTube']:[['shorts'],'Short'];
-  if(pl.includes('instagram'))return [['instagram'],fm.formato==='carrusel'?'Carrusel de Instagram':'Reel de Instagram'];
+  if(pl.includes('instagram'))return [redesNota(fm),fm.formato==='carrusel'?'Carrusel de Instagram':'Reel de Instagram'];
   if(pl==='web')return [[],'Artículo del blog'];
   return [[],FORMATO[fm.formato]||fm.formato||''];
 }
