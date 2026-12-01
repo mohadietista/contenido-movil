@@ -413,7 +413,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='2.5.1';
+const APP_VERSION='2.6';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1083,19 +1083,40 @@ ${idea?'\n'+idea+'\n':''}
 ## Publicación y resultado
 `;
 }
+const COLA_VIDEOS='01 Entrada/Vídeos para analizar.md'; // 2.6: el Mac transcribe y Claude hace la ficha en 02 Fuentes
+async function encolarVideo(url,para){
+  const f=await getFresh(COLA_VIDEOS);
+  if(f.text.includes(url))throw new Error('ese enlace ya está en la cola');
+  const hoy=new Date();const dd=String(hoy.getDate()).padStart(2,'0')+'-'+String(hoy.getMonth()+1).padStart(2,'0');
+  const linea=`- [ ] ${url}${para?' · '+para.replace(/\s+/g,' '):''} · (${dd})`;
+  await putText(COLA_VIDEOS,f.text.replace(/\s*$/,'\n')+linea+'\n',`Móvil: vídeo para analizar`,f.sha);
+}
 function viewNew(){
-  const K=[['largo','Vídeo de YouTube',['youtube']],['reel','Reel de Instagram',['instagram']],['carrusel','Carrusel de Instagram',['instagram']]];
+  const K=[['largo','Vídeo de YouTube',['youtube']],['reel','Reel de Instagram',['instagram']],['carrusel','Carrusel de Instagram',['instagram']],['analizar','Analizar un vídeo o artículo',['link']]];
   let kind=store.get('lastKind','reel');if(!K.some(k=>k[0]===kind))kind='reel';
   $('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Nueva idea</h1><div class="hsub">Aparece en «Ideas» del tablero y en Obsidian</div></div></div></header>
-    <main><div class="kinds">${K.map(k=>`<label><input type="radio" name="kind" value="${k[0]}" ${k[0]===kind?'checked':''}>${icons(k[2])}<span>${k[1]}</span></label>`).join('')}</div>
-    <label class="f">Título<input class="inp" id="n_title" placeholder="De qué va, en pocas palabras" autocomplete="off" enterkeyhint="next"></label>
-    <label class="f">La idea en una frase<textarea class="inp" id="n_idea" placeholder="Qué quiero contar y a quién"></textarea></label>
-    <p class="help">Se guarda en «${NEW_FOLDER}» con fase Idea y tu plantilla.</p></main>
+    <main><div class="kinds">${K.map(k=>`<label><input type="radio" name="kind" value="${k[0]}" ${k[0]===kind?'checked':''}>${k[0]==='analizar'?`<span class="ics">${ico('link')}</span>`:icons(k[2])}<span>${k[1]}</span></label>`).join('')}</div>
+    <label class="f"><span id="l_title">Título</span><input class="inp" id="n_title" placeholder="De qué va, en pocas palabras" autocomplete="off" enterkeyhint="next"></label>
+    <label class="f"><span id="l_idea">La idea en una frase</span><textarea class="inp" id="n_idea" placeholder="Qué quiero contar y a quién"></textarea></label>
+    <p class="help" id="n_help">Se guarda en «${NEW_FOLDER}» con fase Idea y tu plantilla.</p></main>
     <div class="actions"><button class="btn primary" id="save">${ico('plus')}Guardar idea</button></div>${tabbar('nueva')}`;
+  const modo=()=>{const a=document.querySelector('input[name=kind]:checked').value==='analizar';
+    $('#l_title').textContent=a?'Enlace':'Título';$('#n_title').placeholder=a?'Pega el enlace de YouTube o del artículo':'De qué va, en pocas palabras';
+    $('#n_title').inputMode=a?'url':'text';$('#l_idea').textContent=a?'Para qué lo quiero':'La idea en una frase';
+    $('#n_idea').placeholder=a?'Qué quiero sacar de aquí: ideas para el negocio, para un vídeo, para un cliente…':'Qué quiero contar y a quién';
+    $('#n_help').textContent=a?'Va a la cola «Vídeos para analizar». El Mac lo transcribe y Claude hace la ficha en 02 Fuentes y la relaciona con tus notas (10-20 min con el Mac encendido).':`Se guarda en «${NEW_FOLDER}» con fase Idea y tu plantilla.`;
+    $('#save').innerHTML=a?`${ico('plus')}Mandar a analizar`:`${ico('plus')}Guardar idea`};
+  document.querySelectorAll('input[name=kind]').forEach(r=>r.onchange=modo);modo();
   if(matchMedia('(min-width:1000px)').matches)$('#n_title').focus();
   $('#n_title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#n_idea').focus()}};
   $('#save').onclick=async()=>{
     const k=document.querySelector('input[name=kind]:checked').value;
+    if(k==='analizar'){const url=($('#n_title').value.match(/https?:\/\/\S+/)||[''])[0];
+      if(!url){toast('Pega un enlace que empiece por http',1);$('#n_title').focus();return}
+      $('#save').disabled=true;toast('Mandando…');store.set('lastKind',k);
+      try{await encolarVideo(url,$('#n_idea').value.trim());toast('En la cola: te aviso en la nota cuando esté');$('#n_title').value='';$('#n_idea').value=''}
+      catch(e){toast('No se ha mandado: '+e.message,1)}
+      $('#save').disabled=false;return}
     const title=$('#n_title').value.replace(/[\\/:*?"<>|#^\[\]]/g,' ').replace(/\s+/g,' ').trim();
     const idea=$('#n_idea').value.trim();
     if(!title){toast('Ponle un título',1);$('#n_title').focus();return}

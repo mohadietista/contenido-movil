@@ -1,5 +1,7 @@
 # Panel móvil (antes «Contenido móvil»)
 
+**Versión 2.6 (01-12-2026):** en «Nueva idea», opción **Analizar un vídeo o artículo**: pegas el enlace y para qué lo quieres, y va como línea `- [ ]` a `01 Entrada/Vídeos para analizar.md` de la bóveda. El Mac (`.claude/herramientas/cola_videos.py` de la bóveda, launchd cada 10 min) lo transcribe y Claude hace la ficha en `02 Fuentes`.
+
 **Versión 2.3 (01-12-2026):** el estado se ve con una bolita: verde publicado, azul programado y naranja planificado (con su fase); tarjetas de la semana más limpias; en el móvil las tablas de las notas salen como tarjetas; la app siempre pide la versión nueva (`sw.js` sin caché HTTP).
 
 **Versión 2.0 (01-12-2026):** diseño nuevo tipo app: barra de pestañas abajo en el móvil y lateral en el ordenador (Hoy, Contenido, Nueva idea, Ajustes), apariencia automática, clara u oscura (Ajustes), arranque instantáneo desde una copia local de las notas que se pone al día sola en segundo plano, iconos propios sin emojis, ficha de nota con las fases como botones, y funciona sin conexión (`sw.js`, siempre red primero).
