@@ -1,5 +1,5 @@
 import http.server, json, base64, hashlib, os, sys, urllib.parse, subprocess
-VAULT='/Users/moha/Proyectos/PKM'; APP='/Users/moha/Proyectos/Apps/contenido-movil'
+VAULT=os.path.expanduser(os.environ.get('PKM_DIR','~/Proyectos/PKM')); APP=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 files=[p for p in subprocess.run(['git','-C',VAULT,'ls-files','-z','--cached','--others','--exclude-standard'],capture_output=True).stdout.decode().split('\0') if p and os.path.isfile(os.path.join(VAULT,p))]
 mem={}  # escrituras en memoria (no toca la bóveda)
 def content(p):
