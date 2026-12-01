@@ -239,10 +239,18 @@ details.more .md{background:var(--card);border:1px solid var(--line);border-radi
 .cal-w .empty,.cal-d .empty{padding:6px;font-size:12px}
 @media (max-width:760px){
   .cd{min-height:58px;padding:3px}.cd .cev{display:none}.cd .cdots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
-  .cd .cdots i{width:7px;height:7px;border-radius:50%;padding:0;margin:0;border:0;background:var(--c)}
-  .cd .cdots i.plan{background:transparent;border:1.5px solid var(--c);width:6px;height:6px}
   .cal-w{grid-template-columns:1fr}.wd{min-height:0}
 }
+
+/* Iconos de red */
+.ics{display:inline-flex;gap:2px;flex:none;vertical-align:-2px}
+.ic{display:inline-block;width:15px;height:15px;line-height:0}.ic svg{width:100%;height:100%}
+.card .lab{display:flex;align-items:center;gap:6px}
+.ev .ics{align-self:center}.ev .ic{width:13px;height:13px}
+.row-ev .ek{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.row-ev .ic{width:16px;height:16px}
+.cd .cdots .mini{display:inline-flex;padding:0;margin:0;border:0;background:transparent}
+.cd .cdots .mini.plan{opacity:.55}.cd .cdots .mini.pub{opacity:.5}
+.cd .cdots .mini .ic{width:12px;height:12px}
 </style>
 </head>
 <body>
@@ -496,7 +504,7 @@ const STAGES=[
   {k:'programado',l:'Programado',fases:['programado'],c:'#4263eb'},
   {k:'publicado',l:'Publicado',fases:['publicado','analizado'],c:'#2f9e44'},
 ];
-const REDES=[['todo','Todo'],['youtube','YouTube'],['clips','Shorts y clips'],['reels','Reels Instagram']];
+const REDES=[['todo','Todo'],['youtube','YouTube'],['clips','Shorts y clips'],['reels','Instagram']];
 const RECIENTE=30; // días de «Publicado» que se ven
 async function loadPubs(){
   if(!S.tree.has(PUBS))return null;
@@ -521,7 +529,8 @@ function buildItems(pubs){
     if(real&&['programado','publicado'].includes(real.estado)&&!['publicado','analizado','aparcado'].includes(fase))fase=real.estado;
     const fecha=real?real.fecha:(fm.fecha_publicacion||fm.fecha_objetivo||'');
     const mis=real?clips.filter(c=>c.largo===real.id):[];
-    items.push({kind:'nota',red,fase,path:n.path,title:fm.titulo_publicado||(real&&real.id&&yt.get(real.id)?yt.get(real.id).titulo:'')||n.title,fecha:String(fecha||''),
+    const plats=red==='youtube'?['youtube']:['instagram'];if(fm.tiktok===true||String(fm.plataforma).includes('tiktok'))plats.push('tiktok');
+    items.push({kind:'nota',red,reds:[red],plats,fase,path:n.path,title:fm.titulo_publicado||(real&&real.id&&yt.get(real.id)?yt.get(real.id).titulo:'')||n.title,fecha:String(fecha||''),
       real,objetivo:fm.fecha_objetivo?String(fm.fecha_objetivo):'',formato:fm.formato,clips:mis,url:real?real.url:fm.url,hora:real&&real.hora||''});
   }
   const mcYt=new Set();
@@ -530,14 +539,24 @@ function buildItems(pubs){
     const v=c.largo&&yt.get(c.largo);const rel=c.largo&&notaDeVideo.get(c.largo);
     const nota=rel&&S.notes.find(n=>n.path===rel);
     for(const r of Object.values(c.redes))if(r.url)mcYt.add(r.url);
-    items.push({kind:'clip',red:'clips',fase:f,title:c.titulo||c.texto,fecha:c.fecha,hora:c.hora,redes:c.redes,estado:c.estado,
+    const plats=[];if(c.redes.youtube)plats.push('shorts');if(c.redes.instagram)plats.push('instagram');if(c.redes.tiktok)plats.push('tiktok');
+    items.push({kind:'clip',red:'clips',reds:c.redes.instagram?['clips','reels']:['clips'],plats,fase:f,title:c.titulo||c.texto,fecha:c.fecha,hora:c.hora,redes:c.redes,estado:c.estado,
       largo:nota?(nota.fm.titulo_publicado||nota.title):(v?v.titulo:''),largoPath:rel||'',deducido:!!c.largo_deducido});
   }
   // Shorts subidos a YouTube sin pasar por Metricool
   for(const v of yt.values())if(v.tipo==='short'&&v.estado==='publicado'&&!mcYt.has(v.url))
-    items.push({kind:'short',red:'clips',fase:'publicado',title:v.titulo,fecha:v.fecha,hora:v.hora,url:v.url});
+    items.push({kind:'short',red:'clips',reds:['clips'],plats:['shorts'],fase:'publicado',title:v.titulo,fecha:v.fecha,hora:v.hora,url:v.url});
   return items;
 }
+
+/* Iconos de red (SVG propios, sin emojis) */
+const ICON={
+  youtube:'<svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="4" fill="#FF0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>',
+  shorts:'<svg viewBox="0 0 24 24"><rect x="6" y="1.5" width="12" height="21" rx="4" fill="#FF0033"/><path d="M10.5 9.2l4 2.8-4 2.8z" fill="#fff"/></svg>',
+  instagram:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#E1306C"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="#fff"/></svg>',
+  tiktok:'<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#111"/><path d="M14.2 5h2.3c.2 1.6 1.3 2.8 2.9 3v2.3c-1.1 0-2.1-.3-2.9-.9v4.9a4.4 4.4 0 1 1-4.4-4.4h.4v2.4h-.4a2 2 0 1 0 2.1 2V5z" fill="#fff"/></svg>'};
+const ICON_TXT={youtube:'YouTube',shorts:'Short',instagram:'Instagram',tiktok:'TikTok'};
+const icons=pl=>`<span class="ics">${(pl||[]).map(p=>`<i class="ic" title="${ICON_TXT[p]}">${ICON[p]}</i>`).join('')}</span>`;
 function stageOf(f){return STAGES.find(s=>s.fases.includes(f))}
 function itemCard(it){
   const meta=[];let href='',ext='',lab='';
@@ -562,7 +581,7 @@ function itemCard(it){
     lab='<span class="plat youtube">Short · subido en YouTube</span>';meta.push(hm(it.fecha,it.hora));ext=it.url;
   }
   const tag=href?`a class="card" href="${href}"`:ext?`a class="card" href="${esc(ext)}" target="_blank" rel="noopener"`:'div class="card static"';
-  return `<${tag}><div class="lab">${lab}</div><div class="t">${esc(it.title)}</div>${meta.map(m=>`<div class="m">${m}</div>`).join('')}</${tag.split(' ')[0]}>`;
+  return `<${tag}><div class="lab">${icons(it.plats)}${lab}</div><div class="t">${esc(it.title)}</div>${meta.map(m=>`<div class="m">${m}</div>`).join('')}</${tag.split(' ')[0]}>`;
 }
 function vistaSwitch(){const v=store.get('vista','tablero');
   return `<div class="vsw"><button data-v="tablero" class="${v==='tablero'?'on':''}">Tablero</button><button data-v="cal" class="${v==='cal'?'on':''}">Calendario</button></div>`}
@@ -572,7 +591,7 @@ async function viewList(){
   if(!REDES.some(r=>r[0]===S.tab))S.tab='todo';
   if(store.get('vista','tablero')==='cal')return viewCal(pubs);
   const q=nfc(S.q).toLowerCase();const d=today();const desde=addDays(d,-RECIENTE);
-  let items=buildItems(pubs).filter(it=>(S.tab==='todo'||it.red===S.tab)&&(!q||nfc(it.title).toLowerCase().includes(q)));
+  let items=buildItems(pubs).filter(it=>(S.tab==='todo'||it.reds.includes(S.tab))&&(!q||nfc(it.title).toLowerCase().includes(q)));
   const aparcados=items.filter(it=>it.fase==='aparcado');
   items=items.filter(it=>it.fase!=='aparcado'&&!(stageOf(it.fase)?.k==='publicado'&&(!it.fecha||it.fecha<desde)&&!q));
   const cols=STAGES.map(s=>({...s,list:items.filter(it=>stageOf(it.fase)===s)}));
@@ -581,7 +600,7 @@ async function viewList(){
   const ancho=matchMedia('(min-width:1000px)').matches;const open=ancho?{}:store.get('cols',{publicado:false});
   const board=cols.map(c=>`<details class="col" data-k="${c.k}" ${open[c.k]===false?'':'open'}><summary><span class="dot" style="background:${c.c}"></span>${c.l}<span class="count">${c.list.length}</span></summary>
     <div class="colbody">${c.list.map(itemCard).join('')||'<div class="empty">Nada</div>'}</div></details>`).join('');
-  const counts=REDES.map(r=>[r[0],buildItems(pubs).filter(it=>it.fase!=='aparcado'&&!['publicado'].includes(stageOf(it.fase)?.k)&&(r[0]==='todo'||it.red===r[0])).length]);
+  const counts=REDES.map(r=>[r[0],buildItems(pubs).filter(it=>it.fase!=='aparcado'&&!['publicado'].includes(stageOf(it.fase)?.k)&&(r[0]==='todo'||it.reds.includes(r[0]))).length]);
   // Estado del volcado automático
   let st='';const avisos=[];
   if(!pubs)st='Aún no hay datos de YouTube ni de Metricool: se actualizan cada mañana.';
@@ -624,24 +643,24 @@ function evHref(it){
 }
 function evTipo(it){
   if(it.kind==='nota')return it.red==='youtube'?'Vídeo YouTube':(it.formato==='carrusel'?'Carrusel':'Reel');
-  if(it.kind==='clip'){const p=[];if(it.redes.instagram)p.push(it.redes.instagram.tipo==='trial_reel'?'Trial reel':'Reel');if(it.redes.youtube)p.push('Short');return 'Clip · '+p.join(' + ')}
+  if(it.kind==='clip')return (it.redes.instagram&&it.redes.instagram.tipo==='trial_reel')?'Clip · trial reel':'Clip';
   return 'Short';
 }
 function evChip(it){
   const s=stageOf(it.fase);const plan=s&&!['programado','publicado'].includes(s.k);
-  return `<a class="${evClass(it)}" ${evHref(it)} title="${esc(evTipo(it)+' · '+it.title)}"><span class="eh">${esc(it.hora||'')}</span><span class="et">${esc(it.title)}</span>${plan?`<span class="ep">${esc(s.l)}</span>`:''}</a>`;
+  return `<a class="${evClass(it)}" ${evHref(it)} title="${esc(evTipo(it)+' · '+it.title)}">${icons(it.plats)}<span class="eh">${esc(it.hora||'')}</span><span class="et">${esc(it.title)}</span>${plan?`<span class="ep">${esc(s.l)}</span>`:''}</a>`;
 }
 function evRow(it){
   const s=stageOf(it.fase);const extra=[];
   if(it.kind==='clip'&&it.largo)extra.push(`de «${esc(it.largo)}»`);
   if(it.kind==='nota'&&it.clips.length)extra.push(`${it.clips.length} clip${it.clips.length>1?'s':''}`);
   if(it.kind==='nota'&&it.real&&it.objetivo&&it.objetivo!==it.real.fecha&&it.real.estado==='programado')extra.push(`<span class="warn">en la nota: ${fmtDate(it.objetivo)}</span>`);
-  return `<a class="${evClass(it)} row-ev" ${evHref(it)}><span class="eh">${esc(it.hora||'—')}</span><span class="grow"><span class="ek">${esc(evTipo(it))} · ${esc(s?s.l:it.fase)}</span><span class="et">${esc(it.title)}</span>${extra.length?`<span class="ex">${extra.join(' · ')}</span>`:''}</span></a>`;
+  return `<a class="${evClass(it)} row-ev" ${evHref(it)}><span class="eh">${esc(it.hora||'—')}</span><span class="grow"><span class="ek">${icons(it.plats)}${esc(evTipo(it))} · ${esc(s?s.l:it.fase)}</span><span class="et">${esc(it.title)}</span>${extra.length?`<span class="ex">${extra.join(' · ')}</span>`:''}</span></a>`;
 }
 async function viewCal(pubs){
   const modo=store.get('cal','mes');S.calDate=S.calDate||today();const d0=S.calDate;const hoy=today();
   const q=nfc(S.q).toLowerCase();
-  const items=buildItems(pubs).filter(it=>it.fecha&&it.fase!=='aparcado'&&(S.tab==='todo'||it.red===S.tab)&&(!q||nfc(it.title).toLowerCase().includes(q)));
+  const items=buildItems(pubs).filter(it=>it.fecha&&it.fase!=='aparcado'&&(S.tab==='todo'||it.reds.includes(S.tab))&&(!q||nfc(it.title).toLowerCase().includes(q)));
   const porDia=new Map();for(const it of items){if(!porDia.has(it.fecha))porDia.set(it.fecha,[]);porDia.get(it.fecha).push(it)}
   for(const l of porDia.values())l.sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
   const dd=new Date(d0+'T12:00:00');let titulo='',cuerpo='';
@@ -653,7 +672,7 @@ async function viewCal(pubs){
       const l=porDia.get(x)||[];const fuera=x.slice(0,7)!==d0.slice(0,7);
       celdas+=`<div class="cd${fuera?' out':''}${x===hoy?' today':''}" data-dia="${x}"><div class="cn">${+x.slice(8)}</div>
         <div class="cev">${l.slice(0,4).map(evChip).join('')}${l.length>4?`<span class="more">+${l.length-4} más</span>`:''}</div>
-        <div class="cdots">${l.map(it=>`<i class="${evClass(it)}"></i>`).join('')}</div></div>`}
+        <div class="cdots">${l.map(it=>`<span class="${evClass(it)} mini">${icons(it.plats)}</span>`).join('')}</div></div>`}
     cuerpo=`<div class="cal-m"><div class="cw">${DOWS.map(x=>`<div>${x}</div>`).join('')}</div><div class="cg">${celdas}</div></div>`;
   }else if(modo==='semana'){
     const ini=lunes(d0);const fin=addDays(ini,6);const a=new Date(ini+'T12:00:00'),b=new Date(fin+'T12:00:00');
@@ -673,7 +692,7 @@ async function viewCal(pubs){
     <div class="calbar"><div class="vsw small">${[['mes','Mes'],['semana','Semana'],['dia','Día']].map(m=>`<button data-m="${m[0]}" class="${modo===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>
       <button class="iconbtn" data-mv="-1" aria-label="Anterior">‹</button><button class="btn hoybtn" data-mv="0">Hoy</button><button class="iconbtn" data-mv="1" aria-label="Siguiente">›</button>
       <div class="ctit grow">${esc(titulo)}</div></div>
-    <div class="leg"><span><i class="ev yt prog"></i>Vídeo YouTube</span><span><i class="ev cl prog"></i>Clip (trial reel + Short)</span><span><i class="ev ig prog"></i>Reel Instagram</span><span><i class="ev yt plan"></i>Planificado (aún sin programar)</span><span><i class="ev yt pub"></i>Publicado</span></div>
+    <div class="leg"><span>${icons(['youtube'])}Vídeo YouTube</span><span>${icons(['shorts'])}Short</span><span>${icons(['instagram'])}Instagram</span><span>${icons(['tiktok'])}TikTok</span><span><i class="ev yt plan"></i>Planificado (aún sin programar)</span><span><i class="ev yt pub"></i>Publicado</span></div>
     ${cuerpo}</main>
     <button class="fab" aria-label="Nueva idea" onclick="go('#/nueva')">+</button>`;
   bindVista();
