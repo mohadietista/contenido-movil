@@ -428,6 +428,12 @@ main.board-wrap{max-width:760px}
 .resumen button span{font-size:12px}
 .resumen button b{font-size:22px;letter-spacing:-.4px}
 .resumen button.hot{border-color:color-mix(in srgb,var(--c) 70%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent)}
+.estcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 6px}
+.estcard .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.estgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.estgrid div{display:flex;flex-direction:column;gap:2px}.estgrid span{font-size:12px;color:var(--muted);font-weight:600}
+.estgrid b{font-size:20px;letter-spacing:-.3px}.estgrid em{font-style:normal;font-size:12px;font-weight:650}
+.estgrid em.up{color:#2f9e44}.estgrid em.down{color:#e03131}.esttop{margin-top:8px;font-size:13px}.estpie{font-size:11.5px;margin-top:6px}
 /* Columnas */
 .col>summary{padding:6px 2px;gap:8px}
 .col>summary .count{background:none;border:0;padding:0;color:var(--faint);font-weight:600}
@@ -615,7 +621,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='2.8.1';
+const APP_VERSION='2.9.0';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -663,7 +669,7 @@ async function loadTree(){
   rebuildNames();
 }
 function saveSnap(){
-  const keepP=p=>(p.endsWith('.md')&&SCAN.some(s=>p.startsWith(s)))||/\/Fotogramas\/[^/]+\.jpg$/.test(p)||p===PUBS||p===PANEL||(p.startsWith('06 Diario/')&&p>='06 Diario/'+addDays(today(),-3));
+  const keepP=p=>(p.endsWith('.md')&&SCAN.some(s=>p.startsWith(s)))||/\/Fotogramas\/[^/]+\.jpg$/.test(p)||p===PUBS||p===STATS||p===PANEL||(p.startsWith('06 Diario/')&&p>='06 Diario/'+addDays(today(),-3));
   const lite=n=>({path:n.path,fm:n.fm,title:n.title});
   const o={repo:cfg.repo,branch:cfg.branch,treeSha:S.treeSha,at:Date.now(),tree:[...S.tree].filter(([p])=>keepP(p)),notes:S.notes.map(lite),projects:S.projects.map(lite)};
   if(!store.set('snap',o)){clearBlobCache();store.set('snap',o)}
@@ -881,6 +887,26 @@ async function refresh(){
 }
 /* ---------- Contenido: tablero por red y por fase ---------- */
 const PUBS='07 Sistema/Panel/Publicaciones.json';
+/* 2.9.0: estadísticas de la semana y del mes (las escribe la tarea «controles-semanales» de los domingos) */
+const STATS='07 Sistema/Panel/Estadisticas.json';
+async function loadStats(){if(!S.tree.has(STATS))return null;try{return JSON.parse(await getText(STATS))}catch(e){console.warn(e);return null}}
+function statsCard(e){
+  if(!e)return '';
+  const sel=store.get('est','todo');const n=x=>x==null?'—':Number(x).toLocaleString('es-ES',{maximumFractionDigits:1});
+  const media=(arr,k)=>{const v=(arr||[]).filter(x=>x&&x[k]!=null).map(x=>x[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const tend=(act,prev)=>{if(act==null||!prev)return '';const p=Math.round(100*(act-prev)/prev);return `<em class="${p>=0?'up':'down'}">${p>=0?'+':''}${p} %</em>`};
+  const y=e.youtube||{},i=e.instagram||{},ys=y.semana||{},is=i.semana||{},m=e.mes||{};
+  const yv=(k)=>[ys[k],media(y.previas,k)],iv=(k)=>[is[k],media(i.previas,k)];
+  const tot=[(ys.vistas||0)+(is.vistas||0),(media(y.previas,'vistas')||0)+(media(i.previas,'vistas')||0)];
+  const T={todo:[['Vistas semana (YT + IG)',...tot],['Vistas YouTube',...yv('vistas')],['Vistas Instagram',...iv('vistas')],['Vistas del mes (YT + IG)',m.total,null]],
+    youtube:[['Vistas largos',...yv('largos')],['Vistas Shorts',...yv('shorts')],['Horas vistas',...yv('horas')],['Suscriptores netos',...yv('subs')],['Suscriptores',y.suscriptores,null],['Vistas del mes',m.youtube&&m.youtube.vistas,null]],
+    instagram:[['Vistas de la cuenta',...iv('vistas')],['Alcance (suma diaria)',...iv('alcance')],['Seguidores netos',...iv('netos')],['Seguidores',is.seguidores,null],['Vistas del mes',m.instagram&&m.instagram.vistas,null]]}[sel]||[];
+  const top=(e.mejores||[]).filter(x=>sel==='todo'||x.red===sel).slice(0,3);
+  return `<section class="estcard"><div class="row"><b>Estadísticas</b><span class="muted">semana ${esc(fmtDate(y.desde||''))} – ${esc(fmtDate(y.hasta||''))}</span><span class="grow"></span>
+  <div class="vsw">${[['todo','Todo'],['youtube','YouTube'],['instagram','Instagram']].map(([k,l])=>`<button data-est="${k}" class="${sel===k?'on':''}">${l}</button>`).join('')}</div></div>
+  <div class="estgrid">${T.map(([l,v,p])=>`<div><span>${esc(l)}</span><b>${n(v)}</b>${p!=null?tend(v,p):''}</div>`).join('')}</div>
+  ${top.length?`<div class="esttop"><span class="muted">Mejor frente a su mediana:</span> ${top.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc((x.titulo||'pieza').slice(0,48))}</a> ×${n(x.ratio)}`).join(' · ')}</div>`:''}
+  <div class="muted estpie">Tendencia frente a la media de las 4 semanas anteriores. Detalle en «${esc((e.nota_semana||'').split('/').pop().replace('.md',''))}».</div></section>`}
 const STAGES=[
   {k:'idea',l:'Ideas',fases:['idea','validacion','investigacion','por_revisar'],c:'#94a3b8'},
   {k:'guion',l:'Guion',fases:['guion'],c:'#1c7ed6'},
@@ -1034,7 +1060,7 @@ function contentHeader(counts){
   <div class="row" style="margin-top:10px">${vistaSwitch()}<div class="searchwrap">${ico('search')}<input class="search" type="search" placeholder="Buscar" value="${esc(S.q)}"></div></div></div></header>`}
 function bindVista(){document.querySelectorAll('.vsw button').forEach(b=>b.onclick=()=>{store.set('vista',b.dataset.v);viewList()})}
 async function viewList(){
-  const pubs=await loadPubs();S.pubs=pubs;
+  const pubs=await loadPubs();S.pubs=pubs;const est=await loadStats();
   if(!REDES.some(r=>r[0]===S.tab))S.tab='todo';
   if(store.get('vista','tablero')==='cal')return viewCal(pubs);
   const q=nfc(S.q).toLowerCase();const d=today();const desde=addDays(d,-RECIENTE);
@@ -1065,12 +1091,13 @@ async function viewList(){
   $('#app').innerHTML=contentHeader(counts)+`
     <main class="board-wrap">${S.lastMove?`<div class="undo"><span class="grow">«${esc(S.lastMove.title)}» descartado</span><button class="btn" id="undo">Deshacer</button></div>`:''}
     <div class="sync ${avisos.length?'bad':''}">${esc(st)}${avisos.length?' · '+esc(avisos.join(' · ')):''}<span class="grow"></span><span class="muted">Publicado: últimos 30 días</span></div>
-    ${resHtml}${store.get('vista','tablero')==='lista'?listHtml(cols):`<div class="board">${board}</div>`}
+    ${resHtml}${q?'':statsCard(est)}${store.get('vista','tablero')==='lista'?listHtml(cols):`<div class="board">${board}</div>`}
     ${aparcados.length?`<details class="group"><summary>${pill('Aparcados','#adb5bd')}<span class="count">${aparcados.length}</span></summary><div class="gcards">${aparcados.map(itemCard).join('')}</div></details>`:''}
     </main>
     ${tabbar('contenido')}`;
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;store.set('tab',S.tab);viewList()});
   bindVista();fotos($('main'));
+  document.querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>{store.set('est',b.dataset.est);viewList()});
   document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=async()=>{let c=document.querySelector(`details.col[data-k="${b.dataset.ir}"]`);
     if(!c){store.set('vista','tablero');await viewList();c=document.querySelector(`details.col[data-k="${b.dataset.ir}"]`);if(!c)return}
     c.open=true;c.scrollIntoView({behavior:'smooth',block:'start',inline:'start'})});
