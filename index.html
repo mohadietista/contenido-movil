@@ -615,7 +615,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='2.8';
+const APP_VERSION='2.8.1';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -885,7 +885,7 @@ const STAGES=[
   {k:'idea',l:'Ideas',fases:['idea','validacion','investigacion','por_revisar'],c:'#94a3b8'},
   {k:'guion',l:'Guion',fases:['guion'],c:'#1c7ed6'},
   {k:'grabar',l:'Por grabar',fases:['por_grabar'],c:'#f76707'},
-  {k:'grabado',l:'Grabado',fases:['por_editar','indicaciones'],c:'#e8590c'},
+  {k:'grabado',l:'Grabado · falta tu OK',lc:'Grabado',fases:['por_editar','indicaciones'],c:'#e8590c'}, // 2.8.1: el Mac deja aquí los brutos organizados; no se editan hasta que Moha da a Editar
   {k:'edicion',l:'Editando',fases:['montaje'],c:'#7048e8'},
   {k:'revisar',l:'Para revisar',fases:['para_revisar'],c:'#d6336c'},
   {k:'listo',l:'Listo',fases:['programar'],c:'#12b886'},
@@ -1392,8 +1392,9 @@ function editPanel(path,fm,body){
   const trabajando=['pedido','editando','corregir'].includes(e);const revisar=f==='para_revisar';
   let h=`<section class="edit" id="edit"><div class="bhd"><h2>Indicaciones y edición</h2>${st?`<span class="edst ${st[1]}"><i></i>${esc(st[0])}</span>`:''}</div><div class="ein">`;
   if(dice)h+=`<div class="dice">${inlineMd(dice)}</div>`;
-  if(!fm.bruto)h+=`<p class="help">Aún no hay bruto. Súbelo a Drive (EDITOR DE VIDEOS → 1 · Brutos REELS): el Mac le hace su ficha «Grabado» y desde ella lo unes a esta idea. Ya puedes dejar tus indicaciones.</p>`;
-  else if(/^Grabado /.test(base(path))&&!revisar&&!trabajando){
+  const largo=redDeNota(fm)==='youtube';
+  if(!fm.bruto)h+=`<p class="help">Aún no hay bruto. Súbelo a Drive (EDITOR DE VIDEOS → 1 · Brutos ${largo?'YOUTUBE':'REELS'}): el Mac lo reconoce, lo une a esta ficha, la pasa a «Grabado» y renombra el archivo con su nombre. Si no está seguro, te pregunta en una ficha «Grabado» aparte. ${largo?'':'Ya puedes dejar tus indicaciones.'}</p>`;
+  else if((/^Grabado /.test(base(path))||fm.ficha_suelta)&&!revisar&&!trabajando){
     const pos=fm.posible_idea?linkName(fm.posible_idea):'';const pp=pos&&resolve(pos);
     h+=`<div class="aviso">${pp?`¿Es tu idea «${esc(pos)}»?`:'Este bruto aún no está unido a ninguna idea.'}<div class="eb">${pp?`<button class="btn primary" id="e_unir1" data-to="${esc(pp)}">${ico('link')}Unir</button>`:''}<button class="btn" onclick="go('#/unir/${encodeURIComponent(path)}')">${ico('link')}${pp?'Otra idea':'Unir a una idea'}</button></div></div>`}
   if(trabajando){
@@ -1410,6 +1411,9 @@ function editPanel(path,fm,body){
     h+=`<label class="f">Correcciones<textarea class="inp" id="e_corr" placeholder="Qué cambiar, con tus palabras. Una corrección por línea."></textarea></label>
       <div class="eb"><button class="btn" id="e_corregir">${ico('undo')}Corregir</button><button class="btn primary" id="e_aprobar">${ico('check')}Aprobar</button></div>
       <p class="help">Corregir: vuelve a Editando con lo que escribas y cada corrección se guarda como regla de gusto. Aprobar: pasa a Listo.</p>`;
+    if(ind)h+=`<details class="more"><summary>Indicaciones que diste</summary><div class="md">${renderMd(ind)}</div></details>`;
+  }else if(largo&&!trabajando){
+    if(f==='por_editar'||f==='indicaciones')h+=`<p class="help">Bruto recogido${fm.bruto_original?' ('+esc(fm.bruto_original)+')':''}. Los vídeos largos los editamos juntos en una sesión: dime en el chat «tengo el bruto de ${esc(base(path).replace(/\.md$/,'').replace(/^\d{4}-\d{2}-\d{2} - /,''))}».</p>`;
     if(ind)h+=`<details class="more"><summary>Indicaciones que diste</summary><div class="md">${renderMd(ind)}</div></details>`;
   }else if(!trabajando&&!['programar','programado','publicado','analizado'].includes(f)){
     h+=`<label class="f">Indicaciones para el editor<textarea class="inp" id="e_ind" placeholder="Cómo lo quieres: estilo, orden, qué quitar, textos, música… (p. ej. «tier list en este orden: creatina, cafeína…»)">${esc(ind)}</textarea></label>
@@ -1444,7 +1448,7 @@ async function unir(gPath,iPath){
   try{
     const G=await getFresh(gPath),I=await getFresh(iPath);const gfm=parseNote(gPath,G.text).fm,ifm=parseNote(iPath,I.text).fm;
     let t=I.text;
-    for(const k of ['bruto','fotograma','editado','editado_url'])if(gfm[k]!=null&&gfm[k]!=='')t=setFM(t,k,gfm[k]);
+    for(const k of ['bruto','fotograma','editado','editado_url','bruto_original'])if(gfm[k]!=null&&gfm[k]!=='')t=setFM(t,k,gfm[k]);
     if(gfm.estilo&&!ifm.estilo)t=setFM(t,'estilo',gfm.estilo);
     const ed=ifm.editar==='pedido'?'pedido':(gfm.editar||null);t=setFM(t,'editar',ed);
     t=setFM(t,'fase',ed==='pedido'?'montaje':(gfm.fase&&!ANTES_DE_GRABAR.includes(gfm.fase)?gfm.fase:'por_editar'));
@@ -1467,9 +1471,10 @@ async function unir(gPath,iPath){
 function viewUnir(path){
   const g=S.notes.find(x=>x.path===path);if(!g){go('#/contenido');return}
   const pos=g.fm.posible_idea?resolve(linkName(g.fm.posible_idea)):null;
-  const cands=S.notes.filter(n=>n.path!==path&&redDeNota(n.fm)==='reels'&&ANTES_DE_GRABAR.includes(n.fm.fase||'idea')&&!n.fm.bruto)
+  const red=redDeNota(g.fm)||'reels';
+  const cands=S.notes.filter(n=>n.path!==path&&redDeNota(n.fm)===red&&ANTES_DE_GRABAR.includes(n.fm.fase||'idea')&&!n.fm.bruto)
     .sort((a,b)=>(b.path===pos)-(a.path===pos)||String(b.fm.creado||'').localeCompare(String(a.fm.creado||'')));
-  const lista=q=>cands.filter(n=>!q||nfc(n.title).toLowerCase().includes(q)).map(n=>`<button class="card cand" data-to="${esc(n.path)}"><div class="lab">${icons(redesNota(n.fm))}<span class="muted">${esc(phaseLabel(n.fm.fase))}</span>${n.path===pos?'<span class="ok">· parece esta</span>':''}</div><div class="t">${esc(n.title)}</div></button>`).join('')||'<div class="empty">No hay ideas de reel sin grabar.</div>';
+  const lista=q=>cands.filter(n=>!q||nfc(n.title).toLowerCase().includes(q)).map(n=>`<button class="card cand" data-to="${esc(n.path)}"><div class="lab">${icons(redesNota(n.fm))}<span class="muted">${esc(phaseLabel(n.fm.fase))}</span>${n.path===pos?'<span class="ok">· parece esta</span>':''}</div><div class="t">${esc(n.title)}</div></button>`).join('')||`<div class="empty">No hay ideas ${red==='youtube'?'de vídeo largo':'de reel'} sin grabar.</div>`;
   $('#app').innerHTML=backBar('Unir a una idea')+`<main><h2 class="title">¿De qué idea es este bruto?</h2><p class="help">${esc(g.title)}</p>
     <div class="searchwrap" style="margin:10px 0">${ico('search')}<input class="search" type="search" placeholder="Buscar idea"></div><div id="cands">${lista('')}</div></main>`;
   const bind=()=>document.querySelectorAll('.cand').forEach(b=>b.onclick=()=>unir(path,b.dataset.to));bind();
@@ -1741,7 +1746,7 @@ async function viewHome(){
 
   {const its=buildItems(pj).filter(it=>it.fase!=='aparcado');const desde=addDays(d,-RECIENTE);
     const cnt=k=>its.filter(it=>stageOf(it.fase)?.k===k&&(k!=='publicado'||(it.fecha&&it.fecha>=desde))).length;
-    right+=`<section class="sec"><h3>${ico('board')}Contenido en marcha<span class="n"><a href="#/contenido">Ver tablero</a></span></h3><div class="pipe">${STAGES.map(s=>`<a href="#/contenido"><b>${cnt(s.k)}</b><span><i class="dot" style="background:${s.c}"></i>${s.k==='publicado'?'Publicado 30 d':s.l}</span></a>`).join('')}</div></section>`}
+    right+=`<section class="sec"><h3>${ico('board')}Contenido en marcha<span class="n"><a href="#/contenido">Ver tablero</a></span></h3><div class="pipe">${STAGES.map(s=>`<a href="#/contenido"><b>${cnt(s.k)}</b><span><i class="dot" style="background:${s.c}"></i>${s.k==='publicado'?'Publicado 30 d':(s.lc||s.l)}</span></a>`).join('')}</div></section>`}
   right+=`<section class="sec"><h3>${ico('target')}Proyectos activos<span class="n">${S.projects.length}/3</span></h3><div class="box">`;
   right+=S.projects.length?S.projects.map(p=>`<a class="item" href="#/n/${encodeURIComponent(p.path)}"><div class="w"><div class="t">${esc(p.title)}</div>
       <div class="m">→ ${esc(p.fm.siguiente_accion||'Sin siguiente acción')}${p.fm.fecha_objetivo?' · hasta '+fmtDate(p.fm.fecha_objetivo):''}</div></div></a>`).join('')
