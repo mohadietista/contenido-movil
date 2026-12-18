@@ -621,7 +621,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='2.9.0';
+const APP_VERSION='2.9.1';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -643,7 +643,7 @@ const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path 
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',down:'<path d="M7 10l5 5 5-5"/>',
   info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
 const ico=n=>`<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[n]||''}</svg>`;
-function tabbar(on){const T=[['hoy','#/','Hoy','home'],['contenido','#/contenido','Contenido','board'],['nueva','#/nueva','Nueva idea','plus'],['ajustes','#/ajustes','Ajustes','gear']];
+function tabbar(on){const T=[['contenido','#/contenido','Contenido','board'],['nueva','#/nueva','Nueva idea','plus'],['ajustes','#/ajustes','Ajustes','gear']];
   return `<nav class="tabbar" aria-label="Secciones">${T.map(x=>`<a href="${x[1]}" class="tb${x[0]==='nueva'?' add':''}${on===x[0]?' on':''}">${ico(x[3])}<span>${x[2]}</span></a>`).join('')}</nav>`}
 const refreshBtn=()=>`<button class="iconbtn" aria-label="Actualizar" onclick="refresh()">${ico('refresh')}</button>`;
 function goBack(){history.length>1?history.back():go('#/')}
@@ -854,9 +854,9 @@ window.addEventListener('hashchange',()=>{S.scroll[S.cur]=scrollY;S.cur=location
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&S.loaded&&Date.now()-S.loadedAt>60000&&LIST.includes(location.hash||'#/'))bgRefresh()});
 function skeleton(h){
-  const tit=h==='#/contenido'?'Contenido':h==='#/nueva'?'Nueva idea':'Hoy';
+  const tit=h==='#/nueva'?'Nueva idea':'Contenido';
   $('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>${tit}</h1><div class="hsub" id="status">Conectando con GitHub…</div></div></div></header>
-    <main>${[110,64,64,64,140].map(hh=>`<span class="skel" style="height:${hh}px;margin-top:12px"></span>`).join('')}</main>${tabbar(h==='#/contenido'?'contenido':h==='#/nueva'?'nueva':'hoy')}`;
+    <main>${[110,64,64,64,140].map(hh=>`<span class="skel" style="height:${hh}px;margin-top:12px"></span>`).join('')}</main>${tabbar(h==='#/nueva'?'nueva':'contenido')}`;
 }
 async function render(keep){
   const h=location.hash||'#/';const y=keep?scrollY:(LIST.includes(h)&&S.scroll[h])||0;
@@ -875,7 +875,7 @@ async function render(keep){
     else if(h.startsWith('#/unir/'))viewUnir(decodeURIComponent(h.slice(7)));
     else if(h==='#/nueva')viewNew();
     else if(h==='#/contenido')await viewList();
-    else await viewHome();
+    else await viewList(); // 2.9.1: la app es solo de contenido; «Hoy» (viewHome) queda sin enlace
     done();
   }catch(e){console.error(e);$('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Panel</h1></div></div></header><main><div class="center">No he podido cargar los datos.<br><span class="small">${esc(e.message)}</span><br><br>
     <button class="btn primary inline" onclick="refresh()">${ico('refresh')}Reintentar</button> <button class="btn inline" onclick="go('#/ajustes')">${ico('gear')}Ajustes</button></div></main>${cfg.token?tabbar(''):''}`}
