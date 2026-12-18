@@ -19,7 +19,9 @@ class H(http.server.SimpleHTTPRequestHandler):
         if not p.startswith('/repos/'): return super().do_GET()
         if '/git/ref/heads/' in p: return s.js({'object':{'sha':'mockhead'}})
         if '/git/commits/' in p: return s.js({'tree':{'sha':'mocktree'}})
-        if '/git/trees/' in p:
+        if '/git/trees/' in p:  # la lista se rehace en cada lectura: la bóveda puede cambiar mientras el simulador corre
+            vivos=[q for q in subprocess.run(['git','-C',VAULT,'ls-files','-z','--cached','--others','--exclude-standard'],capture_output=True).stdout.decode().split('\0') if q and os.path.isfile(os.path.join(VAULT,q))]
+            files[:]=vivos+[q for q in mem if q not in vivos]
             return s.js({'sha':'mock'+str(len(mem)+len(gone)),'tree':[{'path':f,'type':'blob','sha':sha(content(f)),'mode':'100644'} for f in files if f not in gone]})
         if '/git/blobs/' in p:
             h=p.rsplit('/',1)[1]
