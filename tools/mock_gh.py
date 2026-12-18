@@ -2,6 +2,7 @@ import http.server, json, base64, hashlib, os, sys, urllib.parse, subprocess
 VAULT=os.path.expanduser(os.environ.get('PKM_DIR','~/Proyectos/PKM')); APP=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 files=[p for p in subprocess.run(['git','-C',VAULT,'ls-files','-z','--cached','--others','--exclude-standard'],capture_output=True).stdout.decode().split('\0') if p and os.path.isfile(os.path.join(VAULT,p))]
 mem={}  # escrituras en memoria (no toca la bóveda)
+gone=set()  # movidos o borrados con la API de git (moveFiles), también en memoria
 def content(p):
     if p in mem: return mem[p]
     return open(os.path.join(VAULT,p),'rb').read()
@@ -16,8 +17,10 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(s):
         u=urllib.parse.urlparse(s.path); p=urllib.parse.unquote(u.path)
         if not p.startswith('/repos/'): return super().do_GET()
+        if '/git/ref/heads/' in p: return s.js({'object':{'sha':'mockhead'}})
+        if '/git/commits/' in p: return s.js({'tree':{'sha':'mocktree'}})
         if '/git/trees/' in p:
-            return s.js({'tree':[{'path':f,'type':'blob','sha':sha(content(f)),'mode':'100644'} for f in files]})
+            return s.js({'sha':'mock'+str(len(mem)+len(gone)),'tree':[{'path':f,'type':'blob','sha':sha(content(f)),'mode':'100644'} for f in files if f not in gone]})
         if '/git/blobs/' in p:
             h=p.rsplit('/',1)[1]
             for f in files:
@@ -32,5 +35,21 @@ class H(http.server.SimpleHTTPRequestHandler):
         body=json.loads(s.rfile.read(int(s.headers['Content-Length']))); c=base64.b64decode(body['content']); mem[f]=c
         if f not in files: files.append(f)
         sys.stderr.write('PUT '+f+'\n'); s.js({'content':{'sha':sha(c)}})
+    def do_POST(s):  # árboles y commits de moveFiles: se aplican al momento, en memoria
+        p=urllib.parse.unquote(urllib.parse.urlparse(s.path).path); body=json.loads(s.rfile.read(int(s.headers['Content-Length'])))
+        if p.endswith('/git/trees'):
+            byhash={}
+            for f in files:
+                if f not in gone: byhash[sha(content(f))]=f
+            for e in body['tree']:
+                if e['sha'] is None: gone.add(e['path'])
+                else:
+                    mem[e['path']]=content(byhash[e['sha']]); gone.discard(e['path'])
+                    if e['path'] not in files: files.append(e['path'])
+                sys.stderr.write(('DEL ' if e['sha'] is None else 'MOVE→ ')+e['path']+'\n')
+            return s.js({'sha':'t2'})
+        if p.endswith('/git/commits'): return s.js({'sha':'c2'})
+        s.js({'message':'?'},404)
+    def do_PATCH(s): s.rfile.read(int(s.headers['Content-Length'])); s.js({})
     def log_message(s,*a): pass
 http.server.ThreadingHTTPServer(('127.0.0.1',8787),H).serve_forever()
