@@ -702,6 +702,89 @@ h1.ptitle{font-weight:750;letter-spacing:-.7px}
 .aviso.nofi svg.ui{width:18px;height:18px;color:var(--accent);margin-top:1px}
 /* Carga */
 .skel{border-radius:10px;border-color:var(--line2)}
+/* ==================== 3.0: Métricas y Rendimiento ==================== */
+main.wide{max-width:1240px}
+.mfil{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mfil .vsw{overflow-x:auto;max-width:100%;scrollbar-width:none}.mfil .vsw::-webkit-scrollbar{display:none}
+.mfil .vsw button{white-space:nowrap}
+@media (max-width:699px){.mfil{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:0 16px}.mfil::-webkit-scrollbar{display:none}.mfil .vsw{flex:none;overflow:visible}.mtab td:first-child{min-width:170px}}
+.mper{display:flex;gap:6px;align-items:flex-start;margin:10px 0 4px}.mper svg.ui{width:16px;height:16px;margin-top:2px;flex:none}
+.c-up{color:var(--ok)}.c-down{color:var(--danger)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1000px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.kpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .kl,.kl{font-size:11.5px;font-weight:650;color:var(--faint);letter-spacing:.3px;text-transform:uppercase}
+.kpi>b{font-size:24px;font-weight:720;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi>b .faint{font-size:15px;font-weight:600}
+.kpi.na>b{font-size:15px;color:var(--muted)}
+.kd{font-size:12.5px;min-height:18px}.kd em{font-style:normal;font-weight:700}.kd em.up{color:var(--ok)}.kd em.down{color:var(--danger)}
+.kn{font-size:11.5px;color:var(--faint);line-height:1.35;margin-top:2px}
+.spark{width:100%;height:26px;margin-top:4px}.spark path{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.mhasta{margin:6px 2px 0}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
+@media (min-width:1000px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mblk.wide{grid-column:1/-1}}
+@media (min-width:700px){.mblk .rep{display:block;columns:3 300px;column-gap:28px}.mblk .repd{break-inside:avoid;margin-bottom:16px}}
+@media (min-width:1000px){.mom .mbody{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}.mom .mhora{margin-top:0}}
+.mblk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);min-width:0}
+.mbh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.mbh h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.2px}
+.mh3{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14.5px;font-weight:680;margin:14px 0 6px}
+.nodata{display:flex;gap:8px;align-items:flex-start;background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px;color:var(--muted);margin:6px 0}
+.nodata svg.ui{width:17px;height:17px;flex:none;margin-top:1px;color:var(--faint)}
+.chart{width:100%;height:auto;display:block}
+.chart .gl{stroke:var(--line2);stroke-width:1}.chart .ax{fill:var(--faint);font-size:11px;font-family:inherit}
+.chart .b-yt{fill:var(--yt)}.chart .b-ig{fill:var(--accent);opacity:.75}.chart .part{opacity:.4}
+.chart path.ln{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round}.chart .lp{fill:var(--card);stroke:var(--text);stroke-width:1.6}
+.chart text.ln{fill:var(--muted)}.chart path.area{fill:var(--accent);opacity:.12}
+.rend .chart path.ln,.rcard .chart path.ln{stroke:var(--accent)}
+.ley{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:4px}
+.ley span{display:inline-flex;align-items:center;gap:5px}.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sw.yt{background:var(--yt)}.sw.ig{background:var(--accent);opacity:.75}.sw.ln{height:2px;width:14px;background:var(--text);border-radius:1px}
+.tp{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.rrow,.repr{display:grid;grid-template-columns:auto minmax(0,1fr) 72px 52px;align-items:center;gap:8px;padding:6px 4px;text-decoration:none;color:inherit;border-bottom:1px solid var(--line2);font-size:13.5px}
+.rrow:hover{background:var(--hover)}
+.rt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb{position:relative;height:8px;background:var(--card2);border-radius:4px;display:block}.rb::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--faint)}
+.rb i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--faint)}.rb i.up{background:var(--ok)}.rb i.down{background:var(--danger)}
+.rv{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;color:var(--muted)}.rv.up{color:var(--ok)}.rv.down{color:var(--danger)}
+.rall{margin-top:8px}.rall summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--accent);padding:4px 0}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+.mtab{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.mtab th{font-size:11.5px;font-weight:650;color:var(--faint);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--card)}
+.mtab th.on{color:var(--text)}.mtab th:first-child{text-align:left}
+.mtab td{padding:6px 8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+.mtab td:first-child{text-align:left;white-space:normal;min-width:200px;max-width:360px}
+.mtab td:first-child a{display:flex;gap:6px;align-items:center;text-decoration:none;color:var(--text);font-weight:600}
+.mtab td:first-child a span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media (min-width:1000px){.mtab td:first-child a span{-webkit-line-clamp:1}.mtab td:first-child{max-width:320px}}
+.mtab td:first-child a:hover span{text-decoration:underline}
+.tcl{display:block;font-size:11.5px;color:var(--faint);margin-left:26px}
+.mtab tr.grp td{text-align:left;font-weight:700;font-size:12.5px;background:var(--card2);color:var(--text)}
+.mtab.esc td.on{background:var(--accent-soft);font-weight:700}
+.rep{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.repd .kl{display:block;margin-bottom:2px}
+.repr{grid-template-columns:minmax(0,1fr) 72px 52px;row-gap:0}.repr .rn{grid-column:1/-1;font-size:11.5px;color:var(--faint);margin-top:-2px}
+.repr.pocos .rt{color:var(--muted)}.repr.pocos .rb i{opacity:.45}
+.heat{border-collapse:separate;border-spacing:3px;width:100%;font-size:12px}
+.heat th{font-weight:650;color:var(--faint);font-size:11.5px;padding:2px 4px;text-align:center}.heat tbody th{text-align:left}
+.heat td{border:1px solid var(--line2);border-radius:6px;height:38px;text-align:center;vertical-align:middle;min-width:44px}
+.heat td b{display:block;font-size:12px;font-variant-numeric:tabular-nums}.heat td span{display:block;font-size:10px;color:var(--muted)}
+.mhora{margin-top:12px}.mhr{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px 8px;margin-top:8px}
+.mhr .mini{grid-column:1/-1;width:100%;height:52px}
+.emb{display:flex;flex-direction:column;gap:12px}.embv{font-size:18px;font-variant-numeric:tabular-nums}
+.embb{display:block;height:8px;background:var(--card2);border-radius:4px;overflow:hidden;margin:4px 0}.embb i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.rend{display:flex;flex-direction:column;gap:10px}.rend>.mh3{margin:0}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.rchips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.rchip{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;background:var(--card2)}
+.rchip b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.rchip.up{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 8%,var(--card))}.rchip.up b{color:var(--ok)}
+.rchip.down{border-color:color-mix(in srgb,var(--danger) 45%,var(--line));background:color-mix(in srgb,var(--danger) 7%,var(--card))}.rchip.down b{color:var(--danger)}
+.rchip.mid b{color:var(--text)}
+.redad{margin-top:8px}.redad summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--accent)}
+.rimp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.rimp b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.rimp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.traf{display:flex;flex-direction:column;gap:4px}.trr{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}.trr b{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -749,7 +832,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='2.10.0';
+const APP_VERSION='3.0.0';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -771,7 +854,7 @@ const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path 
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',down:'<path d="M7 10l5 5 5-5"/>',
   info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
 const ico=n=>`<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[n]||''}</svg>`;
-function tabbar(on){const T=[['contenido','#/contenido','Contenido','board'],['nueva','#/nueva','Nueva idea','plus'],['ajustes','#/ajustes','Ajustes','gear']];
+function tabbar(on){const T=[['contenido','#/contenido','Contenido','board'],['metricas','#/metricas','Métricas','chart'],['nueva','#/nueva','Nueva idea','plus'],['ajustes','#/ajustes','Ajustes','gear']];
   return `<nav class="tabbar" aria-label="Secciones">${T.map(x=>`<a href="${x[1]}" class="tb${x[0]==='nueva'?' add':''}${on===x[0]?' on':''}">${ico(x[3])}<span>${x[2]}</span></a>`).join('')}</nav>`}
 const refreshBtn=()=>`<button class="iconbtn" aria-label="Actualizar" onclick="refresh()">${ico('refresh')}</button>`;
 function goBack(){history.length>1?history.back():go('#/')}
@@ -976,15 +1059,15 @@ function setFM(text,key,value){
 
 /* ---------- Vistas ---------- */
 function go(h){if(location.hash===h)render();else location.hash=h}
-const LIST=['#/','#/contenido'];
+const LIST=['#/','#/contenido','#/metricas'];
 S.scroll={};S.cur=location.hash||'#/';
 window.addEventListener('hashchange',()=>{S.scroll[S.cur]=scrollY;S.cur=location.hash||'#/';render()});
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&S.loaded&&Date.now()-S.loadedAt>60000&&LIST.includes(location.hash||'#/'))bgRefresh()});
 function skeleton(h){
-  const tit=h==='#/nueva'?'Nueva idea':'Contenido';
+  const tit=h==='#/nueva'?'Nueva idea':h==='#/metricas'?'Métricas':'Contenido';
   $('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>${tit}</h1><div class="hsub" id="status">Conectando con GitHub…</div></div></div></header>
-    <main>${[110,64,64,64,140].map(hh=>`<span class="skel" style="height:${hh}px;margin-top:12px"></span>`).join('')}</main>${tabbar(h==='#/nueva'?'nueva':'contenido')}`;
+    <main>${[110,64,64,64,140].map(hh=>`<span class="skel" style="height:${hh}px;margin-top:12px"></span>`).join('')}</main>${tabbar(h==='#/nueva'?'nueva':h==='#/metricas'?'metricas':'contenido')}`;
 }
 async function render(keep){
   const h=location.hash||'#/';const y=keep?scrollY:(LIST.includes(h)&&S.scroll[h])||0;
@@ -1004,6 +1087,7 @@ async function render(keep){
     else if(h.startsWith('#/unir/'))viewUnir(decodeURIComponent(h.slice(7)));
     else if(h==='#/nueva')viewNew();
     else if(h==='#/contenido')await viewList();
+    else if(h==='#/metricas')await viewMetricas();
     else await viewList(); // 2.9.1: la app es solo de contenido; «Hoy» (viewHome) queda sin enlace
     done();
   }catch(e){console.error(e);$('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Panel</h1></div></div></header><main><div class="center">No he podido cargar los datos.<br><span class="small">${esc(e.message)}</span><br><br>
@@ -1449,13 +1533,267 @@ async function statsBlock(keys,notePath){
   const nombre=notePath?base(notePath).replace(/\.md$/,''):'';
   const cs=C.filter(c=>keys.includes(String(c.fm.pieza_id||''))||(nombre&&linkName(c.fm.contenido)===nombre));
   const ps=piezasDe(M,keys);
-  let h='';
+  let h=rendimientoHtml(ps,M); // 3.0: encima de los controles
   if(cs.length)h+=`<div class="ctls">${controlesHtml(cs)}</div>`;
   if(ps.length)h+=metricasHtml(ps);
   if(!h)h=`<p class="help">Aún no hay estadísticas de esta pieza. Llegan el domingo con la tarea de los controles semanales (YouTube y Instagram), y a los 7 y 28 días se hace su control.</p>`;
   else if(!cs.length&&notePath)h+=`<p class="help">El control de 7 días se hace el primer domingo después de que cumpla una semana.</p>`;
   return `<section class="blk stats" data-cat="resultado"><div class="bhd"><h2>Estadísticas</h2>${M&&M.generado?`<span class="muted small">al ${esc(fmtDate(String(M.generado).slice(0,10)))}</span>`:''}</div><div class="sbody">${h}</div></section>`;
 }
+/* ==================== 3.0: panel de métricas y rendimiento de cada pieza ====================
+   Moha (19-12-2026): «poder ver estadísticas mucho mejor, incluso tener un panel solo para métricas. Que sea una combinación
+   entre Metricool y Notion». Diseño: «07 Sistema/Panel/Diseño Panel 3.0.md». Cada pieza se mide contra la mediana de su
+   formato a 7 días (como la tarea de los domingos) y la pregunta que contesta el panel es «¿qué repito?».
+   Datos: Estadisticas.json (diario, serie, mejor_hora) y Metricas.json (piezas), los dos de controles_semanales.py.
+   La app solo lee: si un dato no existe aún, lo dice; nunca enseña un cero inventado. Gráficos en SVG propio. */
+const RELANZ='2026-09-24'; // largos de la etapa actual (la misma mediana que el script)
+const M_PER=[['7','7 d'],['28','28 d'],['90','90 d'],['mes','Este mes'],['mesant','Mes anterior']];
+const M_RED=[['todo','Todo'],['youtube','YouTube'],['instagram','Instagram']];
+const M_FMT=[['todos','Todos'],['largo','Largos'],['short','Shorts'],['reel','Reels'],['clip_ig','Clips']];
+const CL_RED={largo:'youtube',short:'youtube',reel:'instagram',clip_ig:'instagram',carrusel:'instagram',foto:'instagram'};
+const CL_TXT={largo:'Largo',short:'Short',reel:'Reel',clip_ig:'Clip',carrusel:'Carrusel',foto:'Foto'};
+const DSEM=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const FRANJAS=[['6-10',6,10],['10-14',10,14],['14-18',14,18],['18-22',18,22],['22-6',22,30]];
+const diasEntre=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const mediana=a=>{a=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const nES=(x,d=0)=>x==null||!isFinite(x)?'—':Number(x).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:0});
+const xES=r=>r==null?'—':'×'+Number(r).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+const banda=r=>r==null?'':r>=1.15?'up':r<=0.85?'down':'mid';
+const sinDato=t=>`<p class="nodata">${ico('info')}<span>${t}</span></p>`;
+function mPeriodo(k){const t=today();
+  if(k==='mes'){const a=t.slice(0,8)+'01';const n=diasEntre(a,t);const pa=addDays(a,-1).slice(0,8)+'01';return {a,b:t,pa,pb:addDays(pa,n),txt:'este mes',ptxt:'los mismos días del mes anterior'}}
+  if(k==='mesant'){const b=addDays(t.slice(0,8)+'01',-1);const a=b.slice(0,8)+'01';const pb=addDays(a,-1);return {a,b,pa:pb.slice(0,8)+'01',pb,txt:'el mes anterior',ptxt:'el mes de antes'}}
+  const n=+k;const a=addDays(t,-(n-1));return {a,b:t,pa:addDays(a,-n),pb:addDays(a,-1),txt:`los últimos ${n} días`,ptxt:`los ${n} días anteriores`}}
+/* Mediana de vistas de un formato a n días (misma regla que base_mediana del script) */
+function medClase(M,clase,n){S.medC=S.medC&&S.medC.M===M?S.medC:{M};const k=clase+n;if(k in S.medC)return S.medC[k];
+  const P=Object.values(M.piezas||{}).filter(p=>p.clase===clase&&(clase!=='largo'||p.fecha>=RELANZ));
+  const ex=P.map(p=>(p.ventanas||{})[n]).filter(Boolean);let vals,aprox=false;
+  if(clase==='largo'||clase==='short'||ex.length>=3)vals=ex.map(m=>m.vistas);
+  else{aprox=true;vals=P.filter(p=>p.ahora&&diasEntre(p.fecha,today())>=n).map(p=>p.ahora.vistas)}
+  return S.medC[k]={med:mediana(vals),n:vals.filter(v=>v!=null).length,aprox}}
+/* Lo medido de una pieza a n días: su ventana; en Instagram, si no la tiene y ya cumplió n días, el acumulado (aproximado) */
+function aN(p,n){const v=(p.ventanas||{})[n];if(v)return {m:v,aprox:p.red==='instagram'&&v.dias_reales&&v.dias_reales!==n};
+  if(p.red==='instagram'&&p.ahora&&diasEntre(p.fecha,today())>=n)return {m:p.ahora,aprox:true};return null}
+function ratioN(M,p,n){const x=aN(p,n);if(!x||x.m.vistas==null)return null;const b=medClase(M,p.clase,n);return b.med?x.m.vistas/b.med:null}
+function filaPieza(M,p){const P=M.piezas||{};const q=P[p.pareja]||{};
+  const titulo=p.titulo||q.titulo||(p.ficha?base(p.ficha).replace(/\.md$/,''):'')||CL_TXT[p.clase]+' del '+fmtDate(p.fecha);
+  return {p,titulo,href:p.ficha?'#/n/'+encodeURIComponent(p.ficha):'#/p/'+encodeURIComponent(p.id),r7:ratioN(M,p,'7'),r28:ratioN(M,p,'28'),
+    m7:aN(p,'7'),m28:aN(p,'28'),edad:diasEntre(p.fecha,today())}}
+function filtraPiezas(M,f){return Object.values(M.piezas||{}).filter(p=>(f.red==='todo'||CL_RED[p.clase]===f.red)&&(f.fmt==='todos'||p.clase===f.fmt)).map(p=>filaPieza(M,p))}
+const icoPieza=p=>icons([p.red==='youtube'?(p.clase==='largo'?'youtube':'shorts'):'instagram']);
+/* ---------- Gráficos SVG ---------- */
+function sparkSvg(vals){const v=vals.map(x=>x==null?null:+x);const ok=v.filter(x=>x!=null);if(ok.length<2)return '';
+  const mx=Math.max(...ok),mn=Math.min(...ok),W=96,H=26,st=W/(v.length-1);let d='',on=false;
+  v.forEach((x,i)=>{if(x==null){on=false;return}const y=H-2-(mx===mn?.5:(x-mn)/(mx-mn))*(H-4);d+=(on?'L':'M')+(i*st).toFixed(1)+' '+y.toFixed(1);on=true});
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`}
+function evolSvg(sem,red,fmt){const W=innerWidth<700?400:720,H=230,L=46,R=46,T=14,B=34;const iw=W-L-R,ih=H-T-B;const n=sem.length;const bw=iw/n;
+  const yt=s=>!s.yt||red==='instagram'?0:fmt==='largo'?s.yt.largos:fmt==='short'?s.yt.shorts:(fmt==='todos'?s.yt.vistas:0);
+  const ig=s=>!s.ig||red==='youtube'||!['todos'].includes(fmt)?0:s.ig.vistas;
+  const seg=s=>{const a=red!=='instagram'&&s.yt?s.yt.suscriptores:null,b=red!=='youtube'&&s.ig?s.ig.seguidores:null;return a==null&&b==null?null:(a||0)+(b||0)};
+  const mx=Math.max(1,...sem.map(s=>yt(s)+ig(s)));const sv=sem.map(seg).filter(x=>x!=null);const smn=Math.min(...sv),smx=Math.max(...sv);
+  const ty=v=>T+ih-(v/mx)*ih;const sy=v=>T+ih-(smx===smn?.5:(v-smn)/(smx-smn))*ih*.9-ih*.05;
+  let g='';for(let i=0;i<=4;i++){const v=mx*i/4,y=ty(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+4}" text-anchor="end">${nES(v>=1000?Math.round(v/100)/10:v,1)}${v>=1000?' k':''}</text>`}
+  let bars='',lbl='';sem.forEach((s,i)=>{const x=L+i*bw+bw*.18,w=bw*.64;const a=yt(s),b=ig(s);const part=i===n-1&&(s.dias_yt<7||s.dias_ig<7);
+    if(b)bars+=`<rect class="b-ig${part?' part':''}" x="${x}" y="${ty(b)}" width="${w}" height="${ih-(ty(b)-T)}" rx="2"><title>Instagram ${nES(b)} vistas</title></rect>`;
+    if(a)bars+=`<rect class="b-yt${part?' part':''}" x="${x}" y="${ty(a+b)}" width="${w}" height="${ty(b)-ty(a+b)}" rx="2"><title>YouTube ${nES(a)} vistas</title></rect>`;
+    if(i%2===n%2||n<8)lbl+=`<text class="ax" x="${x+w/2}" y="${H-12}" text-anchor="middle">${esc(ddmmDe(s.desde))}</text>`});
+  let line='',pts='';if(sv.length>1){sem.forEach((s,i)=>{const v=seg(s);if(v==null)return;const x=L+i*bw+bw/2,y=sy(v);line+=(line?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);pts+=`<circle class="lp" cx="${x}" cy="${y}" r="3"><title>${nES(v)} seguidores</title></circle>`});
+    lbl+=`<text class="ax ln" x="${W-R+6}" y="${sy(smx)+4}">${nES(smx)}</text><text class="ax ln" x="${W-R+6}" y="${sy(smn)+4}">${nES(smn)}</text>`}
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vistas por semana y seguidores">${g}${bars}${line?`<path class="ln" d="${line}"/>${pts}`:''}${lbl}</svg>`}
+function retSvg(curva){const W=innerWidth<700?380:640,H=200,L=38,R=26,T=12,B=28,iw=W-L-R,ih=H-T-B;const mx=Math.max(100,...curva.map(c=>c[1]));
+  const x=f=>L+f*iw,y=v=>T+ih-(v/mx)*ih;let g='';[0,25,50,75,100].forEach(v=>{g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-5}" y="${y(v)+4}" text-anchor="end">${v} %</text>`});
+  [0,.25,.5,.75,1].forEach(f=>g+=`<text class="ax" x="${x(f)}" y="${H-8}" text-anchor="middle">${Math.round(f*100)} %</text>`);
+  const d=curva.map((c,i)=>(i?'L':'M')+x(c[0]).toFixed(1)+' '+y(c[1]).toFixed(1)).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de retención">${g}<path class="area" d="${d}L${x(curva[curva.length-1][0])} ${y(0)}L${x(curva[0][0])} ${y(0)}Z"/><path class="ln" d="${d}"/></svg>`}
+/* Barra ×mediana centrada en ×1 (escala logarítmica, de ×0,25 a ×4) */
+function rbar(r){if(r==null)return '<span class="rb"></span>';const l=Math.max(-2,Math.min(2,Math.log2(r)));const w=Math.abs(l)/2*50;
+  return `<span class="rb"><i class="${banda(r)}" style="${l>=0?`left:50%`:`left:${50-w}%`};width:${Math.max(w,1.5)}%"></i></span>`}
+/* ---------- Pantalla ---------- */
+async function viewMetricas(){
+  const [E,M]=await Promise.all([loadStats(),loadMetr()]);
+  const f={per:store.get('m_per','28'),red:store.get('m_red','todo'),fmt:store.get('m_fmt','todos')};
+  if(f.red==='youtube'&&['reel','clip_ig'].includes(f.fmt))f.fmt='todos';
+  if(f.red==='instagram'&&['largo','short'].includes(f.fmt))f.fmt='todos';
+  const seg=(k,opts,cur)=>`<div class="vsw small" data-mf="${k}">${opts.filter(o=>k!=='fmt'||f.red==='todo'||o[0]==='todos'||CL_RED[o[0]]===f.red).map(([v,l])=>`<button data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
+  const filtros=`<div class="mfil">${seg('per',M_PER,f.per)}${seg('red',M_RED,f.red)}${seg('fmt',M_FMT,f.fmt)}</div>`;
+  const gen=[E&&E.generado,M&&M.generado].filter(Boolean).sort()[0];
+  const head=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Métricas</h1><div class="hsub">${gen?`Datos del ${esc(fmtDate(String(gen).slice(0,10)))} · se actualizan los domingos`:'Sin datos todavía'}</div></div><div class="hact">${refreshBtn()}</div></div><div class="top-extra">${filtros}</div></header>`;
+  let body;
+  if(!M||!M.piezas)body=sinDato('Aún no hay métricas. Las genera la tarea de los domingos («controles-semanales») en «07 Sistema/Panel/Metricas.json».');
+  else{const P=mPeriodo(f.per);const todas=filtraPiezas(M,f);const enP=todas.filter(x=>x.p.fecha>=P.a&&x.p.fecha<=P.b);
+    body=`<p class="mper muted small">${ico('cal')}<span>${esc(fmtDate(P.a))} – ${esc(fmtDate(P.b))} (${esc(P.txt)}) frente a ${esc(P.ptxt)}. Cada pieza, contra la mediana de su formato a 7 días: <b class="c-up">verde ≥ ×1,15</b> · <b class="c-down">rojo ≤ ×0,85</b>.</span></p>
+    ${mKpis(E,M,f,P,todas)}
+    <div class="mgrid">
+      ${mBlk('Evolución','12 semanas',mEvol(E,f),'wide')}
+      ${mBlk('Frente a tu mediana','a 7 días',mFrente(enP),'')}
+      ${mBlk('Embudo','seguidores por cada 1.000 vistas',mEmbudo(E,M,f,P,enP),'')}
+      ${mBlk('Qué repetir','todas las piezas medidas desde el '+fmtDate(RELANZ),mRepetir(todas.filter(x=>x.p.fecha>=RELANZ)),'wide')}
+      ${mBlk('Piezas','toca una columna para ordenar',mTabla(enP,f),'wide')}
+      ${mBlk('Por objetivo del escalón','vídeos largos',mEscalon(M),'wide')}
+      ${mBlk('Mejor momento','tus piezas y Metricool',mMomento(E,todas.filter(x=>x.p.fecha>=RELANZ),f),'wide mom')}
+    </div>`}
+  $('#app').innerHTML=`${head}<main class="wide metr">${body}</main>${tabbar('metricas')}`;
+  document.querySelectorAll('[data-mf] button').forEach(b=>b.onclick=()=>{store.set('m_'+b.parentNode.dataset.mf,b.dataset.v);viewMetricas()});
+  document.querySelectorAll('[data-sort]').forEach(th=>th.onclick=()=>{const s=S.msort||{};S.msort={t:th.dataset.t,k:th.dataset.sort,d:s.k===th.dataset.sort&&s.t===th.dataset.t?-s.d:-1};viewMetricas()});
+  document.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>{S.mmas=S.mmas||{};S.mmas[b.dataset.mas]=1;viewMetricas()});
+}
+const mBlk=(t,sub,html,cls)=>`<section class="mblk ${cls}"><div class="mbh"><h2>${t}</h2><span class="muted small">${esc(sub)}</span></div>${html}</section>`;
+/* 1. Cifras clave */
+function sumDiario(E,red,fmt,a,b){const D=(E&&E.diario)||[];const out={yt:null,ig:null};
+  if(red!=='instagram'&&(fmt==='todos'||fmt==='largo'||fmt==='short')){const f=D.filter(x=>x.fecha>=a&&x.fecha<=b&&x.yt);if(f.length)out.yt={dias:f.length,hasta:f[f.length-1].fecha,
+    vistas:f.reduce((s,x)=>s+(fmt==='largo'?x.yt.largos:fmt==='short'?x.yt.shorts:x.yt.largos+x.yt.shorts),0),horas:f.reduce((s,x)=>s+x.yt.horas,0),netos:f.reduce((s,x)=>s+x.yt.subs,0)}}
+  if(red!=='youtube'&&fmt==='todos'){const f=D.filter(x=>x.fecha>=a&&x.fecha<=b&&x.ig&&x.ig.vistas!=null);if(f.length)out.ig={dias:f.length,hasta:f[f.length-1].fecha,
+    vistas:f.reduce((s,x)=>s+x.ig.vistas,0),netos:f.reduce((s,x)=>s+(x.ig.netos||0),0)}}
+  return out}
+function ultimoDia(E,k){const D=(E&&E.diario)||[];for(let i=D.length-1;i>=0;i--)if(D[i][k]&&(k==='yt'||D[i].ig.vistas!=null))return D[i].fecha;return null}
+function mKpis(E,M,f,P,todas){
+  /* Si una red va por detrás (YouTube, 2-3 días), se comparan los mismos días: el periodo se corta en su último día con datos */
+  const corta=k=>{const u=ultimoDia(E,k);if(!u||u>=P.b)return [P.b,P.pb];const n=diasEntre(P.a,u);return u<P.a?[null,null]:[u,addDays(P.pa,n)]};
+  const [byt,pbyt]=corta('yt'),[big,pbig]=corta('ig');
+  const cur={yt:byt?sumDiario(E,f.red,f.fmt,P.a,byt).yt:null,ig:big?sumDiario(E,f.red,f.fmt,P.a,big).ig:null};
+  const prev={yt:pbyt?sumDiario(E,f.red,f.fmt,P.pa,pbyt).yt:null,ig:pbig?sumDiario(E,f.red,f.fmt,P.pa,pbig).ig:null};
+  const igPiezas=f.red!=='youtube'&&['reel','clip_ig'].includes(f.fmt);
+  const vPiezas=(a,b)=>{const xs=todas.filter(x=>x.p.fecha>=a&&x.p.fecha<=b&&x.p.ahora&&x.p.ahora.vistas!=null);return xs.length?xs.reduce((s,x)=>s+x.p.ahora.vistas,0):null};
+  const suma=(o,k)=>{const v=[o.yt&&o.yt[k],o.ig&&o.ig[k]].filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null};
+  const sem=((E&&E.serie)||[]).slice(-12);
+  const sSem=fn=>sem.map(fn);
+  const ytW=s=>!s.yt||f.red==='instagram'?null:f.fmt==='largo'?s.yt.largos:f.fmt==='short'?s.yt.shorts:f.fmt==='todos'?s.yt.vistas:null;
+  const igW=s=>!s.ig||f.red==='youtube'||f.fmt!=='todos'?null:s.ig.vistas;
+  const sumN=(...v)=>{v=v.filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null};
+  const enRango=(a,b)=>todas.filter(x=>x.p.fecha>=a&&x.p.fecha<=b);
+  const medP=(a,b)=>mediana(enRango(a,b).map(x=>x.m7&&x.m7.m.vistas));
+  const K=[];
+  K.push({l:'Vistas',v:igPiezas?vPiezas(P.a,P.b):suma(cur,'vistas'),p:igPiezas?vPiezas(P.pa,P.pb):suma(prev,'vistas'),
+    s:sSem(s=>sumN(ytW(s),igW(s))),nota:igPiezas?'Acumuladas de las piezas publicadas en el periodo (Metricool no separa la cuenta por formato).':
+      f.fmt==='todos'&&f.red!=='youtube'?'YouTube: reproducciones. Instagram: veces que se mostró la cuenta (también historias).':''});
+  K.push(f.red==='instagram'?{l:'Horas vistas',na:'Instagram no da horas vistas.'}:{l:'Horas vistas',v:cur.yt&&cur.yt.horas,p:prev.yt&&prev.yt.horas,d:1,s:sSem(s=>s.yt&&s.yt.horas),nota:f.fmt!=='todos'?'De todo el canal de YouTube.':''});
+  const nC=sumN(f.red!=='instagram'?(sumDiario(E,'youtube','todos',P.a,byt||P.b).yt||{}).netos:null,f.red!=='youtube'?(sumDiario(E,'instagram','todos',P.a,big||P.b).ig||{}).netos:null);
+  const nP=sumN(f.red!=='instagram'&&pbyt?(sumDiario(E,'youtube','todos',P.pa,pbyt).yt||{}).netos:null,f.red!=='youtube'&&pbig?(sumDiario(E,'instagram','todos',P.pa,pbig).ig||{}).netos:null);
+  K.push({l:'Seguidores netos',v:nC,p:nP,signo:1,s:sSem(s=>sumN(f.red!=='instagram'&&s.yt?s.yt.subs:null,f.red!=='youtube'&&s.ig?s.ig.netos:null)),nota:'Suscriptores de YouTube + seguidores de Instagram (de la cuenta, no por formato).'});
+  K.push({l:'Piezas publicadas',v:enRango(P.a,P.b).length,p:enRango(P.pa,P.pb).length,s:sSem(s=>{const c=s.piezas||{};return Object.entries(c).filter(([k])=>(f.red==='todo'||CL_RED[k]===f.red)&&(f.fmt==='todos'||k===f.fmt)).reduce((a,[,v])=>a+v,0)}),
+    nota:'Shorts de los últimos 120 días e Instagram de los últimos 75 (lo que guarda Metricas.json).'});
+  K.push({l:'Vistas medianas por pieza',v:medP(P.a,P.b),p:medP(P.pa,P.pb),s:sSem(s=>medP(s.desde,s.hasta)),nota:'A 7 días. Las piezas con menos de 7 días aún no cuentan.'});
+  const yH=ultimoDia(E,'yt'),iH=ultimoDia(E,'ig');
+  return `<div class="kpis">${K.map(k=>{if(k.na)return `<div class="kpi na"><span class="kl">${k.l}</span><b>No aplica</b><span class="kn">${esc(k.na)}</span></div>`;
+    const dif=k.v!=null&&k.p!=null&&k.p!==0?Math.round(100*(k.v-k.p)/Math.abs(k.p)):null;
+    return `<div class="kpi"><span class="kl">${k.l}</span><b>${k.v==null?'<span class="faint">Sin dato</span>':(k.signo&&k.v>0?'+':'')+nES(k.v,k.d||0)}</b>
+      <span class="kd">${dif==null?(k.v!=null&&k.p==null?'<span class="faint">sin periodo anterior</span>':''):`<em class="${dif>=0?'up':'down'}">${dif>=0?'+':''}${dif} %</em> <span class="faint">vs ${nES(k.p,k.d||0)}</span>`}</span>
+      ${sparkSvg(k.s||[])}${k.nota?`<span class="kn">${esc(k.nota)}</span>`:''}</div>`}).join('')}</div>
+    <p class="muted small mhasta">YouTube con datos hasta el ${esc(fmtDate(yH)||'—')} (va 2-3 días por detrás; el periodo anterior se corta igual) · Instagram hasta el ${esc(fmtDate(iH)||'—')}.</p>`}
+/* 2. Evolución */
+function mEvol(E,f){const sem=((E&&E.serie)||[]).slice(-12);
+  if(!sem.length)return sinDato('Falta la serie semanal en Estadisticas.json: la añade la tarea de los domingos desde la 3.0.');
+  const leyenda=`<div class="ley">${f.red!=='instagram'&&f.fmt!=='reel'&&f.fmt!=='clip_ig'?`<span><i class="sw yt"></i>YouTube${f.fmt==='largo'?' · largos':f.fmt==='short'?' · Shorts':''}</span>`:''}${f.red!=='youtube'&&f.fmt==='todos'?'<span><i class="sw ig"></i>Instagram (cuenta)</span>':''}<span><i class="sw ln"></i>Seguidores totales</span><span class="faint">La última semana va en curso (más clara).</span></div>`;
+  const nota=['reel','clip_ig'].includes(f.fmt)?sinDato('Instagram no separa las vistas de la cuenta por formato: con Reels o Clips solo sale la línea de seguidores.'):'';
+  return evolSvg(sem,f.red,f.fmt)+leyenda+nota}
+/* 3. Frente a tu mediana */
+function mFrente(enP){const xs=enP.filter(x=>x.r7!=null).sort((a,b)=>b.r7-a.r7);const jov=enP.filter(x=>x.r7==null).length;
+  if(!xs.length)return sinDato(`Ninguna pieza del periodo tiene aún su medida de 7 días${jov?` (${jov} más recientes)`:''}.`);
+  const fila=x=>`<a class="rrow" href="${x.href}">${icoPieza(x.p)}<span class="rt">${esc(x.titulo)}</span>${rbar(x.r7)}<b class="rv ${banda(x.r7)}">${xES(x.r7)}</b></a>`;
+  const top=xs.slice(0,3),peor=xs.length>3?xs.slice(-3).reverse():[];const mas=S.mmas&&S.mmas.frente;
+  return `<div class="tp"><div><span class="kl">Mejores</span>${top.map(fila).join('')}</div>${peor.length?`<div><span class="kl">Peores</span>${peor.map(fila).join('')}</div>`:''}</div>
+    <details class="rall"${mas?' open':''}><summary>Todas (${xs.length})</summary>${xs.map(fila).join('')}</details>
+    ${jov?`<p class="muted small">${jov} pieza${jov>1?'s':''} del periodo aún sin 7 días.</p>`:''}`}
+/* 4. Tabla de piezas */
+const T_YT=[['titulo','Pieza'],['r7','× mediana'],['fecha','Fecha'],['v7','Vistas 7 d'],['v28','Vistas 28 d'],['pv','% visto'],['r30','Siguen a 30 s'],['ctr','CTR'],['imp','Impresiones'],['spm','Subs / 1.000']];
+const T_IG=[['titulo','Pieza'],['r7','× mediana'],['fecha','Fecha'],['v','Vistas'],['alc','Alcance'],['m3','Más de 3 s'],['tm','Tiempo medio'],['gc','Guard. + comp. / 1.000'],['seg','Seguidores']];
+function valT(x,k){const m=(x.m7||{}).m||{},m28=(x.m28||{}).m||{},a=x.p.ahora||{};const ig=x.m7?m:a;
+  switch(k){case 'titulo':return x.titulo;case 'fecha':return x.p.fecha+(x.p.hora||'');case 'v7':return m.vistas;case 'v28':return m28.vistas;case 'pv':return m.porcentaje_visto;
+    case 'r30':return m.retencion_30s;case 'ctr':return m.ctr;case 'imp':return m.impresiones;case 'spm':return m.vistas&&m.subs!=null?1000*m.subs/m.vistas:null;case 'r7':return x.r7;
+    case 'v':return ig.vistas;case 'alc':return ig.alcance;case 'm3':return ig.pct_mas_3s;case 'tm':return ig.tiempo_medio_seg;
+    case 'gc':return ig.vistas&&(ig.guardados!=null||ig.compartidos!=null)?1000*((ig.guardados||0)+(ig.compartidos||0))/ig.vistas:null;case 'seg':return ig.seguidores}}
+function fmtT(k,v){if(v==null)return '<span class="faint">—</span>';if(k==='r7')return `<b class="rv ${banda(v)}">${xES(v)}</b>`;if(k==='fecha')return esc(fmtDate(v.slice(0,10)));
+  if(['pv','r30','ctr','m3'].includes(k))return nES(v,1)+' %';if(k==='tm')return nES(v,1)+' s';if(['spm','gc'].includes(k))return nES(v,1);return nES(v)}
+function tabla(xs,cols,t){const s=S.msort&&S.msort.t===t?S.msort:{k:'r7',d:-1};
+  xs=xs.slice().sort((a,b)=>{const va=valT(a,s.k),vb=valT(b,s.k);if(va==null&&vb==null)return 0;if(va==null)return 1;if(vb==null)return -1;return (typeof va==='string'?va.localeCompare(vb):va-vb)*s.d});
+  const tot=xs.length,lim=S.mmas&&S.mmas['t'+t]?tot:12;xs=xs.slice(0,lim);
+  return `<div class="tscroll"><table class="mtab"><thead><tr>${cols.map(([k,l])=>`<th data-t="${t}" data-sort="${k}" class="${s.k===k?'on':''}">${l}${s.k===k?(s.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead>
+    <tbody>${xs.map(x=>`<tr><td><a href="${x.href}">${icoPieza(x.p)}<span>${esc(x.titulo.slice(0,70))}</span></a><span class="tcl">${CL_TXT[x.p.clase]}${x.m7&&x.m7.aprox?' · aprox.':''}</span></td>${cols.slice(1).map(([k])=>`<td>${fmtT(k,valT(x,k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${tot>lim?`<button class="btn subbtn" data-mas="t${t}">Ver las ${tot} piezas</button>`:''}`}
+function mTabla(enP,f){const yt=enP.filter(x=>x.p.red==='youtube'),ig=enP.filter(x=>x.p.red==='instagram');let h='';
+  if(f.red!=='instagram'&&!['reel','clip_ig'].includes(f.fmt))h+=`<h3 class="mh3">${icons(['youtube'])}YouTube <span class="muted small">${yt.length} piezas · a 7 y 28 días exactos</span></h3>`+(yt.length?tabla(yt,T_YT,'yt'):sinDato('Ninguna pieza de YouTube en el periodo.'));
+  if(f.red!=='youtube'&&!['largo','short'].includes(f.fmt))h+=`<h3 class="mh3">${icons(['instagram'])}Instagram <span class="muted small">${ig.length} piezas · a 7 días o, si aún no, al momento</span></h3>`+(ig.length?tabla(ig,T_IG,'ig'):sinDato('Ninguna pieza de Instagram en el periodo.'));
+  return h+'<p class="muted small">CTR e impresiones, solo de los largos (los Shorts no tienen miniatura). Metricool no da seguidores por reel: solo de carruseles y fotos.</p>'}
+/* 5. Por objetivo del escalón (§5 de «Estrategia del canal») */
+const ESCALON=[['1','Que te descubran','impresiones y suscriptores'],['2','Autoridad','% de tráfico de búsqueda'],['3','Que te conozcan','comentarios'],['4','Convertir','leads (llegan con la 3.2)']];
+function mEscalon(M){const L=Object.values(M.piezas||{}).filter(p=>p.clase==='largo'&&p.fecha>=RELANZ).sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(p=>filaPieza(M,p));
+  if(!L.length)return sinDato('Sin vídeos largos medidos.');
+  const busq=p=>{const t=p.trafico||((p.ventanas||{})['28']||(p.ventanas||{})['7']||{}).trafico;if(!t)return null;const tot=Object.values(t).reduce((a,b)=>a+b,0);return tot?100*(t['Búsqueda de YouTube']||0)/tot:null};
+  const grupos=[...ESCALON.map(e=>[e,L.filter(x=>String((x.p.props||{}).escalon||'').startsWith(e[0]))]),[['','Sin escalón',''],L.filter(x=>!/^[1-4]/.test(String((x.p.props||{}).escalon||'')))]].filter(g=>g[1].length);
+  const sinEsc=!L.some(x=>(x.p.props||{}).escalon);
+  const fila=(x,e)=>{const p=x.p,a=p.alcance||{},m=(x.m28||x.m7||{}).m||{};const on=k=>e===k?' class="on"':'';
+    return `<tr><td><a href="${x.href}">${icoPieza(p)}<span>${esc(x.titulo.slice(0,64))}</span></a><span class="tcl">${esc(fmtDate(p.fecha))}</span></td>
+      <td${on('1')}>${a.impresiones!=null?nES(a.impresiones):'<span class="faint">—</span>'}</td><td${on('1')}>${a.ctr!=null?nES(a.ctr,1)+' %':'<span class="faint">—</span>'}</td><td${on('1')}>${m.subs!=null?nES(m.subs):'<span class="faint">—</span>'}</td>
+      <td${on('2')}>${busq(p)!=null?nES(busq(p),0)+' %':'<span class="faint">—</span>'}</td><td${on('3')}>${p.ahora&&p.ahora.comentarios!=null?nES(p.ahora.comentarios):'<span class="faint">—</span>'}</td><td${on('4')}><span class="faint">3.2</span></td><td>${fmtT('r7',x.r7)}</td></tr>`};
+  return `${sinEsc?sinDato('Ningún vídeo tiene aún `escalon` en su ficha (las listas cerradas llegan con la 3.1). Mientras, salen todos juntos con las cuatro medidas.'):''}
+    <div class="tscroll"><table class="mtab esc"><thead><tr><th>Vídeo</th><th>Impresiones</th><th>CTR</th><th>Subs (a 28 d o 7 d)</th><th>% búsqueda</th><th>Comentarios</th><th>Leads</th><th>× mediana</th></tr></thead>
+    <tbody>${grupos.map(([e,xs])=>`<tr class="grp"><td colspan="8">${e[0]?`Escalón ${e[0]} · ${esc(e[1])} <span class="muted">se mide por ${esc(e[2])}</span>`:'Sin escalón en la ficha'}</td></tr>${xs.map(x=>fila(x,e[0])).join('')}`).join('')}</tbody></table></div>
+    <p class="muted small">Impresiones y CTR desde la publicación; % de búsqueda, del tráfico desde la publicación; comentarios, al momento. Leads por vídeo, cuando Nutri OS guarde de dónde viene cada lead (3.2).</p>`}
+/* 6. Qué repetir */
+function tramoDur(p){const s=p.seg;if(!s)return null;if(p.clase==='largo')return s<480?'Largo · menos de 8 min':s<720?'Largo · 8-12 min':s<960?'Largo · 12-16 min':'Largo · más de 16 min';
+  if(p.clase==='short')return s<30?'Short · menos de 30 s':s<45?'Short · 30-45 s':s<60?'Short · 45-60 s':'Short · más de 60 s';return null}
+const franjaDe=h=>{const x=+String(h||'').slice(0,2);if(isNaN(x))return null;const y=x<6?x+24:x;return (FRANJAS.find(f=>y>=f[1]&&y<f[2])||[])[0]||null};
+const diaDe=f=>DSEM[(new Date(f+'T12:00:00').getDay()+6)%7];
+function mRepetir(xs){xs=xs.filter(x=>x.r7!=null);if(!xs.length)return sinDato('Aún no hay piezas con su medida de 7 días.');
+  const pr=(x,k)=>{const v=(x.p.props||{})[k];return v?String(v):null};
+  const D=[['Estilo de edición',x=>{const v=pr(x,'estilo');return v?((ESTILOS.find(e=>e[0]===v)||[v,v])[1]):null},'estilo'],['Pilar',x=>pr(x,'pilar'),'pilar'],['Tipo de gancho',x=>pr(x,'tipo_gancho'),'tipo_gancho'],
+    ['Duración',x=>tramoDur(x.p),'seg'],['Día de publicación',x=>diaDe(x.p.fecha)],['Franja horaria',x=>{const f=franjaDe(x.p.hora);return f?f+' h':null}],['Escalón',x=>{const v=pr(x,'escalon');return v?'Escalón '+v:null},'escalon'],['Formato',x=>CL_TXT[x.p.clase]]];
+  return `<div class="rep">${D.map(([t,fn,campo])=>{const g={};xs.forEach(x=>{const k=fn(x);if(k)(g[k]=g[k]||[]).push(x.r7)});
+    const G=Object.entries(g).map(([k,v])=>[k,mediana(v),v.length]).sort((a,b)=>b[1]-a[1]);
+    return `<div class="repd"><span class="kl">${t}</span>${G.length?G.map(([k,m,n])=>`<div class="repr${n<4?' pocos':''}"><span class="rt">${esc(k)}</span>${rbar(m)}<b class="rv ${banda(m)}">${xES(m)}</b><span class="rn">${n} pieza${n>1?'s':''}${n<4?' · pocos datos':''}</span></div>`).join('')
+      :`<p class="nodata small">${ico('info')}<span>Ninguna pieza medida tiene ${campo==='seg'?'duración (Metricool no la da para los reels)':`\`${campo}\` en su ficha todavía`}.</span></p>`}</div>`}).join('')}</div>
+    <p class="muted small">Mediana de ×mediana de cada grupo. Con menos de 4 piezas, «pocos datos»: es una pista, no una conclusión.</p>`}
+/* 7. Mejor momento */
+function heatColor(r){if(r==null)return 'transparent';const l=Math.max(-1.5,Math.min(1.5,Math.log2(r)))/1.5;return l>=0?`color-mix(in srgb,var(--ok) ${Math.round(18+l*62)}%,transparent)`:`color-mix(in srgb,var(--danger) ${Math.round(18-l*62)}%,transparent)`}
+function mMomento(E,xs,f){xs=xs.filter(x=>x.r7!=null);const g={};xs.forEach(x=>{const fr=franjaDe(x.p.hora);if(!fr)return;const k=diaDe(x.p.fecha)+'|'+fr;(g[k]=g[k]||[]).push(x.r7)});
+  let h=xs.length?`<div><div class="tscroll"><table class="heat"><thead><tr><th></th>${FRANJAS.map(f=>`<th>${f[0]}</th>`).join('')}</tr></thead><tbody>${DSEM.map(d=>`<tr><th>${d.slice(0,3)}</th>${FRANJAS.map(fr=>{const v=g[d+'|'+fr[0]];const m=v?mediana(v):null;
+    return `<td style="background:${heatColor(m)}" title="${v?`${d} ${fr[0]} h: ${xES(m)} (${v.length} pieza${v.length>1?'s':''})`:'Sin piezas'}">${v?`<b>${xES(m).slice(1)}</b><span>${v.length}</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="muted small">Tus piezas: ×mediana a 7 días por día y franja (número pequeño = piezas). Con 1-3 piezas por casilla, es solo una pista.</p></div>`:sinDato('Aún no hay piezas medidas para el mapa.');
+  const mh=E&&E.mejor_hora;const redes=[['youtube','YouTube'],['instagram','Instagram']].filter(r=>f.red==='todo'||f.red===r[0]);
+  h+=`<div class="mhora"><span class="kl">Mejor hora según Metricool</span>${!mh?sinDato('Falta en Estadisticas.json: la guarda la tarea de los domingos (getBestTimeToPostByNetwork).'):redes.map(([k,l])=>{const m=mh[k];if(!m)return `<p class="small muted">${l}: sin dato.</p>`;
+    const cells=[];m.forEach((r,d)=>r.forEach((v,hh)=>cells.push([v,d,hh])));const mx=Math.max(...cells.map(c=>c[0])),mn=Math.min(...cells.map(c=>c[0]));
+    const top=cells.slice().sort((a,b)=>b[0]-a[0]).slice(0,3).map(c=>`${DSEM[c[1]].slice(0,3)} ${String(c[2]).padStart(2,'0')}:00`);
+    return `<div class="mhr">${icons([k])}<b>${l}</b><span class="muted small">${top.join(' · ')}</span>
+      <svg class="mini" viewBox="0 0 240 70" preserveAspectRatio="none" aria-label="Mapa de ${l}">${cells.map(([v,d,hh])=>`<rect x="${hh*10}" y="${d*10}" width="9.4" height="9.4" rx="1.5" fill="var(--accent)" fill-opacity="${(.08+.92*(v-mn)/(mx-mn||1)).toFixed(2)}"/>`).join('')}</svg></div>`}).join('')}
+    ${mh&&mh.leido?`<p class="muted small">Lunes a domingo, de 0 a 23 h (hora de Madrid). Leído el ${esc(fmtDate(mh.leido))}.</p>`:''}</div>`;
+  return `<div class="mbody">${h}</div>`}
+/* 8. Embudo */
+function mEmbudo(E,M,f,P,enP){const R=[];const pm=(s,v)=>v?1000*s/v:null;
+  const acc=(red,l)=>{const x=sumDiario(E,red,'todos',P.a,P.b)[red==='youtube'?'yt':'ig'];if(x)R.push([l,x.vistas,x.netos,pm(x.netos,x.vistas),'cuenta'])};
+  if(f.red!=='instagram'&&f.fmt==='todos')acc('youtube','YouTube · canal');
+  for(const c of ['largo','short'])if(f.red!=='instagram'&&(f.fmt==='todos'||f.fmt===c)){const xs=enP.filter(x=>x.p.clase===c&&(x.m28||x.m7));if(xs.length){const v=xs.reduce((s,x)=>s+((x.m28||x.m7).m.vistas||0),0),s=xs.reduce((s,x)=>s+((x.m28||x.m7).m.subs||0),0);R.push([`YouTube · ${c==='largo'?'largos':'Shorts'}`,v,s,pm(s,v),`${xs.length} piezas del periodo`])}}
+  if(f.red!=='youtube'&&f.fmt==='todos')acc('instagram','Instagram · cuenta');
+  if(f.red!=='youtube')for(const c of ['reel','clip_ig'])if(f.fmt==='todos'||f.fmt===c){const xs=enP.filter(x=>x.p.clase===c&&x.p.ahora);if(xs.length)R.push([`Instagram · ${c==='reel'?'reels':'clips'}`,xs.reduce((s,x)=>s+(x.p.ahora.vistas||0),0),null,null,'Metricool no da seguidores por reel'])}
+  if(f.red!=='youtube'&&f.fmt==='todos'){const xs=enP.filter(x=>['carrusel','foto'].includes(x.p.clase)&&x.p.ahora);if(xs.length){const v=xs.reduce((s,x)=>s+(x.p.ahora.vistas||0),0),s=xs.reduce((s,x)=>s+(x.p.ahora.seguidores||0),0);R.push(['Instagram · carruseles',v,s,pm(s,v),`${xs.length} piezas`])}}
+  if(!R.length)return sinDato('Sin vistas en el periodo con este filtro.');
+  const mx=Math.max(...R.map(r=>r[3]||0));
+  return `<div class="emb">${R.map(([l,v,s,p,n])=>`<div class="embr"><div class="row"><b>${esc(l)}</b><span class="grow"></span>${p!=null?`<b class="embv">${nES(p,1)}</b><span class="muted small">por 1.000</span>`:'<span class="faint small">sin dato</span>'}</div>
+    <div class="embb"><i style="width:${p!=null&&mx?Math.max(2,100*p/mx):0}%"></i></div><span class="muted small">${nES(v)} vistas → ${s==null?'—':(s>0?'+':'')+nES(s)} seguidores · ${esc(n)}</span></div>`).join('')}</div>
+    <p class="muted small">Leads por pieza, con la 3.2 (Nutri OS).</p>`}
+/* ---------- Ficha publicada: bloque Rendimiento (apartado 2 del diseño) ---------- */
+function rendimientoHtml(ps,M){if(!M||!ps.length)return '';
+  const card=p=>{const x=filaPieza(M,p);const b7=medClase(M,p.clase,'7'),b28=medClase(M,p.clase,'28');
+    const chip=(r,n,b)=>`<div class="rchip ${banda(r)}"><span class="kl">A ${n} días</span><b>${r==null?'—':xES(r)}</b><span class="kn">${r==null?(x.edad<+n?`aún tiene ${x.edad} día${x.edad===1?'':'s'}`:'sin medida'):`mediana de ${b.n} ${CL_TXT[p.clase].toLowerCase()}s: ${nES(b.med)} vistas${b.aprox?' (aprox.)':''}`}</span></div>`;
+    const edades=[['1'],['2'],['3'],['7'],['28']].map(([n])=>{if(+n<7)return `<tr><td>${n} d</td><td colspan="3" class="faint">llega con la 3.2</td></tr>`;
+      const m=aN(p,n),b=medClase(M,p.clase,n),r=ratioN(M,p,n);return `<tr><td>${n} d</td><td>${m?nES(m.m.vistas)+(m.aprox?'*':''):'—'}</td><td>${nES(b.med)}</td><td>${fmtT('r7',r)}</td></tr>`}).join('');
+    let largo='';
+    if(p.clase==='largo'){const a=p.alcance||{},v7=(p.ventanas||{})['7']||{},v28=(p.ventanas||{})['28']||{};
+      largo+=`<div class="rimp">${[['Impresiones',a.impresiones,''],['CTR',a.ctr,' %'],['CTR a 7 d',v7.ctr,' %'],['CTR a 28 d',v28.ctr,' %']].map(([l,v,u])=>`<div><span class="kl">${l}</span><b>${v==null?'<span class="faint">—</span>':nES(v,u?2:0)+u}</b></div>`).join('')}</div>
+        ${a.hasta?`<p class="muted small">Impresiones y CTR desde la publicación hasta el ${esc(fmtDate(a.hasta))}.</p>`:'<p class="muted small">Impresiones y CTR: aún no los da el informe de alcance de YouTube.</p>'}`;
+      largo+=p.retencion&&p.retencion.length>2?`<h3 class="mh3">Curva de retención <span class="muted small">% de espectadores que siguen en cada punto del vídeo${p.seg?` (${Math.round(p.seg/60)} min)`:''}</span></h3>${retSvg(p.retencion)}`
+        :sinDato('Curva de retención: aún no la hay. Se rellena el domingo.');
+      const t=p.trafico||(v28.trafico||v7.trafico);if(t){const tot=Object.values(t).reduce((a,b)=>a+b,0)||1;const tt=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,6);
+        largo+=`<h3 class="mh3">Tráfico por fuente <span class="muted small">${p.trafico?'desde la publicación':'en su ventana'}</span></h3><div class="traf">${tt.map(([k,v])=>`<div class="trr"><span>${esc(k)}</span><span class="embb"><i style="width:${100*v/tot}%"></i></span><b>${Math.round(100*v/tot)} %</b></div>`).join('')}</div>`}}
+    return `<div class="rcard"><div class="mhd">${icoPieza(p)}<b>${esc(RED_TXT[p.red]||p.red)}</b><span class="muted">${esc(CL_TXT[p.clase])} · ${esc(fmtDate(p.fecha))}${p.hora?' · '+esc(p.hora):''}</span></div>
+      <div class="rchips">${chip(x.r7,'7',b7)}${chip(x.r28,'28',b28)}</div>
+      <details class="redad"><summary>Comparar a la misma edad</summary><table class="mt"><thead><tr><th>Edad</th><th>Esta pieza</th><th>Mediana</th><th>×</th></tr></thead><tbody>${edades}</tbody></table>${p.red==='instagram'?'<p class="muted small">* Instagram: acumulado leído a esa edad o después (Metricool no da ventanas por días).</p>':''}</details>${largo}</div>`};
+  let h=ps.map(card).join('');
+  const yt=ps.find(p=>p.red==='youtube'),ig=ps.find(p=>p.red==='instagram');
+  if(yt&&ig){const a=(aN(yt,'7')||{m:yt.ahora||{}}).m,b=(aN(ig,'7')||{m:ig.ahora||{}}).m;
+    const F=[['Vistas','vistas'],['Me gusta','likes'],['Comentarios','comentarios'],['Compartidos','compartidos'],['Guardados','guardados']];
+    h+=`<div class="rcard"><div class="mhd"><b>Pareja: el mismo vídeo en las dos redes</b></div><table class="mt"><thead><tr><th></th><th>${icons([yt.clase==='largo'?'youtube':'shorts'])} ${CL_TXT[yt.clase]}</th><th>${icons(['instagram'])} ${CL_TXT[ig.clase]}</th></tr></thead>
+      <tbody>${F.map(([l,k])=>`<tr><td>${l}</td><td>${nES(a[k])}</td><td>${nES(b[k])}</td></tr>`).join('')}<tr><td>× mediana a 7 d</td><td>${fmtT('r7',ratioN(M,yt,'7'))}</td><td>${fmtT('r7',ratioN(M,ig,'7'))}</td></tr></tbody></table>
+      <p class="muted small">A 7 días si ya los tiene; si no, al momento.</p></div>`}
+  return `<div class="rend"><h3 class="mh3">Rendimiento <span class="muted small">frente a la mediana de su formato</span></h3>${h}</div>`}
 /* Carpeta de contenido vertical (se busca, por si cambia de sitio) */
 function carpetaVertical(){for(const p of S.tree.keys()){const m=p.match(/^(04 Proyectos\/(?:[^/]+\/)*Contenido vertical)\//);if(m)return m[1]}return NEW_FOLDER}
 function fichaDePieza(it,M){
