@@ -638,8 +638,18 @@ a{color:var(--accent)}
 .tetoca{display:inline-flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.2px;text-transform:uppercase;color:#fff;background:#C8507A;border-radius:5px;padding:1px 7px;line-height:1.6}
 :root[data-theme=dark] .tetoca{background:#B8456D}
 .colnote{font-size:12px;color:var(--muted);font-weight:500}
+/* 3.1.5: en columnas estrechas la nota baja a su propia línea en vez de apretarse */
+.col>summary{flex-wrap:wrap;row-gap:2px;min-width:0}
+.col>summary .colnote{white-space:nowrap}
+.col>summary .count{white-space:nowrap}
 .subbtn{width:100%;max-width:none;margin-top:12px}
 .col-hid{padding:0!important;background:none!important}
+/* 3.1.5: los botones de las columnas nunca se salen de su caja: el número baja a otra línea si no cabe */
+.subbtn,.masbtn{min-width:0;white-space:normal;flex-wrap:wrap;text-align:center;line-height:1.25}
+.subbtn .bl,.masbtn .bl{white-space:nowrap}
+.subbtn .bn{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--line2);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.col-hid .subbtn{font-size:14px;padding:9px 8px;gap:4px 6px}
+.col-hid .subbtn svg.ui{width:17px;height:17px}
 @media (max-width:999px){.col.col-hot{background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:12px;padding:4px 8px 8px}}
 @media (min-width:1000px){
   .board{grid-template-columns:repeat(5,minmax(220px,340px));grid-auto-flow:row;grid-auto-columns:auto;gap:12px}
@@ -906,7 +916,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.1.4';
+const APP_VERSION='3.1.5';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1433,7 +1443,7 @@ async function viewList(){
   const ancho=matchMedia('(min-width:1000px)').matches;const open=ancho?{}:store.get('cols3',{});
   S.colTodo=S.colTodo||new Set();const verSub=!!store.get('verSubidos',false)||!!q;
   const board=cols.map(c=>{
-    if(c.k==='subidos'&&!verSub)return `<div class="col col-hid" data-k="subidos" style="--c:${c.c}"><button class="btn subbtn" data-versub="1">${ico('check')}Ver subidos (${c.list.length})</button></div>`;
+    if(c.k==='subidos'&&!verSub)return `<div class="col col-hid" data-k="subidos" style="--c:${c.c}"><button class="btn subbtn" data-versub="1">${ico('check')}<span class="bl">Ver subidos</span><span class="bn">${c.list.length}</span></button></div>`;
     const todo=S.colTodo.has(c.k)||!!q;const ver=todo?c.list:c.list.slice(0,COL_MAX);const resto=c.list.length-COL_MAX;
     const mas=!q&&resto>0?`<button class="btn ghost masbtn" data-mas="${c.k}">${todo?'Ver menos':`Ver ${resto} ${c.k==='subidos'?'anteriores':'más'}`}</button>`:'';
     const ocultar=c.k==='subidos'&&!q?`<button class="btn ghost masbtn" data-versub="0">Ocultar subidos</button>`:'';
@@ -1456,7 +1466,7 @@ async function viewList(){
   $('#app').innerHTML=contentHeader(counts)+`
     <main class="board-wrap">${S.lastMove?`<div class="undo"><span class="grow">«${esc(S.lastMove.title)}» descartado</span><button class="btn" id="undo">Deshacer</button></div>`:''}
     <div class="sync ${avisos.length?'bad':''}">${esc(st)}${avisos.length?' · '+esc(avisos.join(' · ')):''}</div>
-    ${q?'':bandejaHtml(buildItems(pubs))+editorLinea(ed)}${resHtml}${q?'':statsLine(est)}${store.get('vista','tablero')==='lista'?listHtml(cols.filter(c=>c.k!=='subidos'||verSub))+(verSub||q?'':`<button class="btn subbtn" data-versub="1">${ico('check')}Ver subidos (${L('subidos').length})</button>`):`<div class="board">${board}</div>`}
+    ${q?'':bandejaHtml(buildItems(pubs))+editorLinea(ed)}${resHtml}${q?'':statsLine(est)}${store.get('vista','tablero')==='lista'?listHtml(cols.filter(c=>c.k!=='subidos'||verSub))+(verSub||q?'':`<button class="btn subbtn" data-versub="1">${ico('check')}<span class="bl">Ver subidos</span><span class="bn">${L('subidos').length}</span></button>`):`<div class="board">${board}</div>`}
     ${aparcados.length?`<details class="group"><summary>${pill('Aparcados','#adb5bd')}<span class="count">${aparcados.length}</span></summary><div class="gcards">${aparcados.map(itemCard).join('')}</div></details>`:''}
     </main>
     ${tabbar('contenido')}`;
