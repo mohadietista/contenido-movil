@@ -1,5 +1,7 @@
 # Panel móvil (antes «Contenido móvil»)
 
+**Controles de los domingos y fichas creadas solas (19-12-2026, Moha: «Sí, hazlo así»):** las fichas con `ficha_auto: true` ya no llevan notas de control de 7 ni de 28 días (sus cifras salen en Rendimiento y en Métricas); a los 28 días de publicarse, `controles_semanales.py` las pasa a `analizado`. Los largos y las fichas hechas a mano siguen igual.
+
 **Versión 3.1.1 (19-12-2026): una ficha por pieza.** Decisión de Moha: «Sí, opción A» (se trabaja desde la app y la bóveda es el almacén; apartado «Dónde se guarda el contenido» del diseño). La rutina de la nube del Panel (`estado_publicaciones.py` → `fichas_auto.py` de la bóveda) crea la ficha ligera de cada reel, Short, reel + Short, clip o carrusel publicado o programado sin ficha, en `Contenido vertical/AAAA-MM/` (`ficha_auto: true`, enlaces, fecha y `hora_publicacion`, título publicado, `## Resumen`, `## Notas` y `## Texto publicado`; el reel y su Short en una sola; los clips con `derivado_de` a su vídeo). Relleno hecho el 19-12: 83 fichas. En la app: tablero, calendario y Métricas abren siempre la ficha; la página `#/p/` y «Crear ficha» quedan de respaldo para lo que llegue entre dos pasadas; las fichas publicadas sin bruto no llevan panel de edición; la portada de un reel usa la miniatura de su Short. Caché `panel-v15`.
 
 **Versión 3.1.0 (19-12-2026): contenido completo.** Encargo aprobado por Moha («Sí, mándaselo») tras revisar las 88 piezas con el simulador; la parte de calidad del diseño (pilares, escalón, calendario con huecos) pasa a ser la 3.2.
