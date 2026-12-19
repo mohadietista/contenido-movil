@@ -707,7 +707,9 @@ main.wide{max-width:1240px}
 .mfil{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mfil .vsw{overflow-x:auto;max-width:100%;scrollbar-width:none}.mfil .vsw::-webkit-scrollbar{display:none}
 .mfil .vsw button{white-space:nowrap}
-@media (max-width:699px){.mfil{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:0 16px}.mfil::-webkit-scrollbar{display:none}.mfil .vsw{flex:none;overflow:visible}.mtab td:first-child{min-width:170px}}
+/* 3.0.1: en el móvil, los tres filtros a la vista (Moha no veía Red ni Formato, quedaban fuera por la derecha), uno por fila */
+@media (max-width:699px){.mfil{flex-direction:column;gap:6px}.mfil .vsw{display:flex;width:100%}.mfil .vsw button{flex:1;justify-content:center;padding:6px 4px;font-size:13px}
+  body.metr-pg header.top{position:static}.mtab td:first-child{min-width:170px}}
 .mper{display:flex;gap:6px;align-items:flex-start;margin:10px 0 4px}.mper svg.ui{width:16px;height:16px;margin-top:2px;flex:none}
 .c-up{color:var(--ok)}.c-down{color:var(--danger)}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
@@ -832,7 +834,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.0.0';
+const APP_VERSION='3.0.1';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1072,6 +1074,7 @@ function skeleton(h){
 async function render(keep){
   const h=location.hash||'#/';const y=keep?scrollY:(LIST.includes(h)&&S.scroll[h])||0;
   const detail=/^#\/(n|p|raw|datos|descartar|unir)\//.test(h);
+  document.body.classList.remove('metr-pg');
   document.body.classList.toggle('has-tabbar',!detail&&!!cfg.token);
   document.body.classList.toggle('has-actions',detail||h==='#/nueva');
   const done=()=>{const m=document.querySelector('main');if(m&&!keep){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}window.scrollTo(0,y)};
@@ -1633,6 +1636,7 @@ async function viewMetricas(){
       ${mBlk('Mejor momento','tus piezas y Metricool',mMomento(E,todas.filter(x=>x.p.fecha>=RELANZ),f),'wide mom')}
     </div>`}
   $('#app').innerHTML=`${head}<main class="wide metr">${body}</main>${tabbar('metricas')}`;
+  document.body.classList.add('metr-pg');
   document.querySelectorAll('[data-mf] button').forEach(b=>b.onclick=()=>{store.set('m_'+b.parentNode.dataset.mf,b.dataset.v);viewMetricas()});
   document.querySelectorAll('[data-sort]').forEach(th=>th.onclick=()=>{const s=S.msort||{};S.msort={t:th.dataset.t,k:th.dataset.sort,d:s.k===th.dataset.sort&&s.t===th.dataset.t?-s.d:-1};viewMetricas()});
   document.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>{S.mmas=S.mmas||{};S.mmas[b.dataset.mas]=1;viewMetricas()});
