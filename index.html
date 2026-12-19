@@ -879,7 +879,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.1.0';
+const APP_VERSION='3.1.1';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1326,7 +1326,7 @@ const tagHtml=t=>`<span class="tag ${t[1]}">${esc(t[0])}</span>`;
 /* Portada: el fotograma del bruto; si no, la miniatura de YouTube; si no, el degradado de marca */
 function coverOf(it){
   if(it.foto)return {path:it.foto};
-  const id=it.kind==='nota'?(it.red==='youtube'&&it.real&&it.real.id?it.real.id:''):it.redes?ytId(it.redes.youtube&&it.redes.youtube.url):ytId(it.url);
+  const id=it.kind==='nota'?(it.red==='youtube'&&it.real&&it.real.id?it.real.id:(it.keys||[]).find(k=>/^[\w-]{11}$/.test(k))||''):it.redes?ytId(it.redes.youtube&&it.redes.youtube.url):ytId(it.url);
   return id?{url:ytThumb(id)}:null;
 }
 const coverImgTag=(cv,cls)=>cv.path?`<img class="blobimg ${cls}" data-path="${esc(cv.path)}" alt="">`
@@ -1666,8 +1666,12 @@ function aN(p,n){const v=(p.ventanas||{})[n];if(v)return {m:v,aprox:p.red==='ins
 function ratioN(M,p,n){const x=aN(p,n);if(!x||x.m.vistas==null)return null;const b=medClase(M,p.clase,n);return b.med?x.m.vistas/b.med:null}
 function filaPieza(M,p){const P=M.piezas||{};const q=P[p.pareja]||{};
   const titulo=p.titulo||q.titulo||(p.ficha?base(p.ficha).replace(/\.md$/,''):'')||CL_TXT[p.clase]+' del '+fmtDate(p.fecha);
-  return {p,titulo,href:p.ficha?'#/n/'+encodeURIComponent(p.ficha):'#/p/'+encodeURIComponent(p.id),r7:ratioN(M,p,'7'),r28:ratioN(M,p,'28'),
+  return {p,titulo,href:hrefPieza(p),r7:ratioN(M,p,'7'),r28:ratioN(M,p,'28'),
     m7:aN(p,'7'),m28:aN(p,'28'),edad:diasEntre(p.fecha,today())}}
+/* 3.1.1: cada pieza abre su ficha (las crea sola la rutina del Panel); la página #/p/ queda de respaldo */
+function hrefPieza(p){if(!S.notaDe||S.notaDe.pubs!==S.pubs||S.notaDe.metr!==S.metr){const m=new Map();
+    for(const it of buildItems(S.pubs))if(it.kind==='nota')for(const k of it.keys||[])m.set(k,it.path);S.notaDe={pubs:S.pubs,metr:S.metr,m}}
+  const path=S.notaDe.m.get(p.id)||(p.pareja&&S.notaDe.m.get(p.pareja))||p.ficha;return path?'#/n/'+encodeURIComponent(path):'#/p/'+encodeURIComponent(p.id)}
 function filtraPiezas(M,f){return Object.values(M.piezas||{}).filter(p=>(f.red==='todo'||CL_RED[p.clase]===f.red)&&(f.fmt==='todos'||p.clase===f.fmt)).map(p=>filaPieza(M,p))}
 const icoPieza=p=>icons([p.red==='youtube'?(p.clase==='largo'?'youtube':'shorts'):'instagram']);
 /* ---------- Gráficos SVG (3.0.2: interactivos y más finos). Moha: «Haz los gráficos interactivos es decir que pueda pasar e raton
@@ -1726,6 +1730,7 @@ function rbar(r){if(r==null)return '<span class="rb"></span>';const l=Math.max(-
   return `<span class="rb"><i class="${banda(r)}" style="${l>=0?`left:50%`:`left:${50-w}%`};width:${Math.max(w,1.5)}%"></i></span>`}
 /* ---------- Pantalla ---------- */
 async function viewMetricas(){
+  if(!S.pubs)S.pubs=await loadPubs(); // 3.1.1: para abrir la ficha de cada pieza
   const [E,M]=await Promise.all([loadStats(),loadMetr()]);
   const f={per:store.get('m_per','28'),red:store.get('m_red','todo'),fmt:store.get('m_fmt','todos')};
   if(f.red==='youtube'&&['reel','clip_ig'].includes(f.fmt))f.fmt='todos';
@@ -1979,7 +1984,7 @@ async function viewPieza(key){
   const st=await statsBlock(keys,'');
   $('#app').innerHTML=backBar(e.l)+`${cover}<main class="page">${pchips(plats,tipo)}<h1 class="ptitle ro">${esc(title)}</h1>
     <div class="pprops">${P.join('')}</div>
-    <div class="aviso nofi">${ico('info')}<span>Esta pieza aún no tiene ficha en la bóveda. Créala para escribir tus notas; desde entonces se une sola a sus estadísticas.</span></div>
+    <div class="aviso nofi">${ico('info')}<span>Esta pieza aún no tiene ficha. La rutina del Panel la crea sola en su siguiente pasada (7:15, 15:15 y 20:15); si la necesitas ya, créala aquí.</span></div>
     <div id="md">${st}</div></main>
     ${it?`<div class="actions"><button class="btn primary" id="mkficha">${ico('plus')}Crear ficha</button></div>`:''}`;
   hydrate($('#app'));
@@ -2016,7 +2021,7 @@ async function viewNote(path){
   const publicado=['publicado','analizado','programado'].includes(fase)||(real&&real.estado==='publicado');
   /* Portada */
   const foto=fm.fotograma&&S.tree.has(String(fm.fotograma))?String(fm.fotograma):'';
-  const ytid=red==='youtube'&&real&&real.id?real.id:'';
+  const ytid=red==='youtube'&&real&&real.id?real.id:red!=='youtube'?((it0&&it0.keys)||[]).find(k=>/^[\w-]{11}$/.test(k))||'':'';
   const cover=`<div class="pcover${foto||ytid?' has':''}">${foto?`<img class="blobimg pc-bg blur" data-path="${esc(foto)}" alt="">`:ytid?`<img class="pc-bg" src="https://i.ytimg.com/vi/${esc(ytid)}/hqdefault.jpg" alt="" onerror="this.remove()">`:''}</div>`;
   const picon=foto?`<img class="blobimg picon" data-path="${esc(foto)}" alt="Fotograma del bruto">`:pchips(plats,plTxt); // 2.10: sin caja que recorte los iconos
   /* Propiedades */
@@ -2189,6 +2194,7 @@ const ahora=()=>{const d=new Date();return today()+' '+String(d.getHours()).padS
 const ddmm=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')};
 function editPanel(path,fm,body){
   if(!(redDeNota(fm)==='reels'||fm.bruto||fm.editar))return '';
+  if(!fm.bruto&&!fm.editar&&['programado','publicado','analizado'].includes(fm.fase))return ''; // 3.1.1: lo ya publicado sin bruto (fichas creadas solas) no lleva panel de edición
   const ind=subSec(body,'Indicaciones para el editor'),dudas=subSec(body,'Dudas del editor'),vers=subSec(body,'Versiones'),corr=subSec(body,'Correcciones');
   const dice=(body.match(/\*\*Lo que dice:\*\*\s*(.+)/)||[])[1]||'';
   const e=fm.editar||'',f=fm.fase,st=EDIT_TXT[e];
