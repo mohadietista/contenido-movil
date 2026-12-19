@@ -888,7 +888,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.1.2';
+const APP_VERSION='3.1.3';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1644,7 +1644,7 @@ async function statsBlock(keys,notePath){
    formato a 7 días (como la tarea de los domingos) y la pregunta que contesta el panel es «¿qué repito?».
    Datos: Estadisticas.json (diario, serie, mejor_hora) y Metricas.json (piezas), los dos de controles_semanales.py.
    La app solo lee: si un dato no existe aún, lo dice; nunca enseña un cero inventado. Gráficos en SVG propio. */
-const RELANZ='2026-09-24'; // largos de la etapa actual (la misma mediana que el script)
+const RELANZ='2026-09-24'; // etapa actual: mediana de largos y, desde la 3.1.3, de Shorts (la misma que el script)
 const M_PER=[['7','7 d'],['28','28 d'],['90','90 d'],['mes','Este mes'],['mesant','Mes anterior'],['ano','Este año'],['todo','Desde el principio'],['custom','Personalizado']];
 const M_RED=[['todo','Todo'],['youtube','YouTube'],['instagram','Instagram']];
 const M_FMT=[['todos','Todos'],['largo','Largos'],['short','Shorts'],['reel','Reels'],['clip_ig','Clips']];
@@ -1671,7 +1671,7 @@ function mPeriodo(k,E,M){const t=today();const igual=(a,b,txt)=>{const n=diasEnt
   const n=+k;const a=addDays(t,-(n-1));return {a,b:t,pa:addDays(a,-n),pb:addDays(a,-1),txt:`los últimos ${n} días`,ptxt:`los ${n} días anteriores`}}
 /* Mediana de vistas de un formato a n días (misma regla que base_mediana del script) */
 function medClase(M,clase,n){S.medC=S.medC&&S.medC.M===M?S.medC:{M};const k=clase+n;if(k in S.medC)return S.medC[k];
-  const P=Object.values(M.piezas||{}).filter(p=>p.clase===clase&&(clase!=='largo'||p.fecha>=RELANZ));
+  const P=Object.values(M.piezas||{}).filter(p=>p.clase===clase&&(!['largo','short'].includes(clase)||p.fecha>=RELANZ));
   const ex=P.map(p=>(p.ventanas||{})[n]).filter(Boolean);let vals,aprox=false;
   if(clase==='largo'||clase==='short'||ex.length>=3)vals=ex.map(m=>m.vistas);
   else{aprox=true;vals=P.filter(p=>p.ahora&&diasEntre(p.fecha,today())>=n).map(p=>p.ahora.vistas)}

@@ -1,5 +1,7 @@
 # Panel móvil (antes «Contenido móvil»)
 
+**Versión 3.1.3 (19-12-2026): mediana de los Shorts desde el 24-09.** Moha: «Sí, desde el 24-09». La mediana de los Shorts cuenta solo los de la etapa actual (desde `RELANZ`, 24-09-2026), como la de los largos; los Shorts de 2023-2024 siguen en Subidos, en las tablas y en el CSV, medidos contra esa mediana. A 7 días pasa de 1.000,5 vistas (114 Shorts) a 1.142,5 (50); a 28 días, de 1.003,5 (92) a 1.196 (28). Reels, clips y carruseles, igual. Caché `panel-v17`.
+
 **Versión 3.1.2 (19-12-2026): más fechas y exportar CSV.** Moha: «¿No se pueden ver más fechas? solo se puede ver lo que sale ahí?» y exportar «en .csv […] como hacer youtube studio» (la hoja de Google Sheets automática, no: «Solo el CSV»).
 
 - **Periodos:** 7 d · 28 d · 90 d · Este mes · Mes anterior · **Este año** · **Desde el principio** · **Personalizado** (desde y hasta con el selector de fecha del sistema, cómodo en el móvil). Siempre frente al periodo anterior de la misma duración; si no hay datos de la cuenta para él, lo dice. La evolución se agrupa por día (hasta 31 días), semana (hasta 6 meses) o mes. Se recuerda el último periodo y las fechas del personalizado. En el móvil, los periodos en dos filas.
