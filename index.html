@@ -804,6 +804,34 @@ main.wide{max-width:1240px}
 .rimp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.rimp b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
 @media (max-width:520px){.rimp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .traf{display:flex;flex-direction:column;gap:4px}.trr{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}.trr b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ==================== 3.1: Contenido completo ==================== */
+.estline{display:flex;align-items:center;gap:8px;margin:8px 0 4px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--text);font-size:13.5px;box-shadow:var(--shadow)}
+.estline svg.ui{width:18px;height:18px;color:var(--accent)}.estline em{font-style:normal;font-weight:700}.estline em.up{color:var(--ok)}.estline em.down{color:var(--danger)}
+.estline .lk{color:var(--accent);font-weight:650;white-space:nowrap}
+@media (max-width:620px){.resumen{display:flex!important;overflow-x:auto;scrollbar-width:none;margin:10px -16px 4px;padding:0 16px}.resumen::-webkit-scrollbar{display:none}
+  .resumen button{flex:none;min-width:92px;padding:7px 10px}.resumen button b{font-size:18px}}
+@media (min-width:1000px){
+  .board{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.8fr)!important;overflow-x:visible}
+  .board:has(.col-hid){grid-template-columns:repeat(4,minmax(0,1fr)) minmax(150px,.55fr)!important}
+  .board .col{min-width:0}
+}
+.sig{font-size:12px;color:var(--muted);margin:3px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sig b{color:var(--text);font-weight:650}
+.psig{margin:6px 0 2px;font-size:14.5px;color:var(--muted);line-height:1.45}.psig b{color:var(--text)}
+.wtitle{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;margin-top:4px}.wtitle #ptitle{outline:none;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:600;margin:0}
+.toc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -20px 0;padding:12px 20px 2px;border-top:1px solid var(--line)}
+.toc::-webkit-scrollbar{display:none}
+@media (min-width:1000px){.toc{flex-wrap:wrap;overflow:visible}}
+.toc button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 11px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.toc button:hover{color:var(--text);border-color:var(--accent)}
+details.blk.fold{margin-top:14px;border:1px solid var(--line2);border-radius:10px;padding:0 12px;background:var(--card)}
+details.blk.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 0}
+details.blk.fold>summary::-webkit-details-marker{display:none}
+details.blk.fold>summary h2{margin:0;font-size:16px}
+details.blk.fold>summary svg.ui{width:18px;height:18px;color:var(--faint);transition:transform .15s;margin-left:auto}
+details.blk.fold[open]>summary svg.ui{transform:rotate(180deg)}
+details.blk.fold>.fb{padding-bottom:12px;position:relative}details.blk.fold>.fb .bedit{position:absolute;right:-6px;top:-6px}
+.foldh{margin-top:26px;font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.4px;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -851,7 +879,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.0.3';
+const APP_VERSION='3.1.0';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1127,6 +1155,11 @@ async function loadStats(){if(!S.tree.has(STATS))return null;try{return JSON.par
 function hrefForUrl(u){const k=urlKey(u);if(!k)return '#/contenido';
   const its=buildItems(S.pubs);const n=its.find(it=>it.kind==='nota'&&it.keys.includes(k));if(n)return hrefOf(n);
   const p=its.find(it=>it.kind!=='nota'&&pieceKeys(it).includes(k));return p?hrefOf(p):'#/p/'+encodeURIComponent(k)}
+/* 3.1: en Contenido, una línea; lo demás está en Métricas */
+function statsLine(e){if(!e||!e.youtube)return '';const y=e.youtube||{},i=e.instagram||{};const ys=y.semana||{},is=i.semana||{};
+  const media=(arr,k)=>{const v=(arr||[]).filter(x=>x&&x[k]!=null).map(x=>x[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const tot=(ys.vistas||0)+(is.vistas||0),prev=(media(y.previas,'vistas')||0)+(media(i.previas,'vistas')||0);const pc=prev?Math.round(100*(tot-prev)/prev):null;
+  return `<a class="estline" href="#/metricas">${ico('chart')}<span><b>${numES(tot)}</b> vistas esta semana${pc!=null?` · <em class="${pc>=0?'up':'down'}">${pc>=0?'+':''}${pc} %</em> frente a la media`:''}</span><span class="grow"></span><span class="lk">Ver métricas</span></a>`}
 function statsCard(e){
   if(!e)return '';
   const sel=store.get('est','todo');const n=x=>x==null?'—':Number(x).toLocaleString('es-ES',{maximumFractionDigits:1});
@@ -1163,6 +1196,7 @@ function teToca(it){if(it.kind!=='nota')return false;const e=it.editar||'';
 const REDES=[['todo','Todo'],['reels','Reels'],['youtube','YouTube'],['carruseles','Carruseles'],['clips','Shorts y clips']];
 const RECIENTE=30;const COL_MAX=6; // cada columna enseña 6 piezas; el resto, con «Ver N más» // días de «Publicado» que se ven
 async function loadPubs(){
+  try{S.metr=await loadMetr()}catch(e){S.metr=null} // 3.1: reels y Shorts de Metricas.json entran en el tablero
   if(!S.tree.has(PUBS))return null;
   try{return JSON.parse(await getText(PUBS))}catch(e){console.warn(e);return null}
 }
@@ -1182,8 +1216,8 @@ function noteKeys(fm,real){const k=new Set();
   for(const [kk,v] of Object.entries(fm||{}))if(/^url/.test(kk)&&typeof v==='string'){const x=urlKey(v);if(x)k.add(x)}
   if(real){if(real.id)k.add(real.id);const x=urlKey(real.url);if(x)k.add(x)}
   return [...k]}
-function pieceKeys(it){const u=it.kind==='clip'?Object.values(it.redes||{}).map(r=>r.url):[it.url];return [...new Set(u.map(urlKey).filter(Boolean))]}
-function pkey(it){if(it.kind==='clip'){const r=it.redes||{};return urlKey(r.youtube&&r.youtube.url)||urlKey(r.instagram&&r.instagram.url)||urlKey(r.tiktok&&r.tiktok.url)||('c:'+it.fecha+'_'+(it.hora||''))}
+function pieceKeys(it){const u=it.redes?Object.values(it.redes).map(r=>r.url):[it.url];return [...new Set(u.map(urlKey).filter(Boolean))]}
+function pkey(it){if(it.redes){const r=it.redes||{};return urlKey(r.youtube&&r.youtube.url)||urlKey(r.instagram&&r.instagram.url)||urlKey(r.tiktok&&r.tiktok.url)||('c:'+it.fecha+'_'+(it.hora||''))}
   return urlKey(it.url)||('s:'+it.fecha+'_'+(it.hora||''))}
 const hrefOf=it=>it.kind==='nota'?'#/n/'+encodeURIComponent(it.path):'#/p/'+encodeURIComponent(pkey(it));
 function buildItems(pubs){
@@ -1201,7 +1235,9 @@ function buildItems(pubs){
     const fecha=real?real.fecha:(fm.fecha_publicacion||fm.fecha_objetivo||'');
     const mis=real?clips.filter(c=>c.largo===real.id):[];
     const plats=red==='youtube'?['youtube']:red==='clips'?platsDeNota(fm)[0]:redesNota(fm);
-    const it={kind:'nota',red,reds:red==='clips'?['clips']:plats.includes('shorts')&&red!=='youtube'?[red,'clips']:[red],plats,fase,path:n.path,title:fm.titulo_publicado||(real&&real.id&&yt.get(real.id)?yt.get(real.id).titulo:'')||n.title,fecha:String(fecha||''),
+    const tpub=fm.titulo_publicado||(real&&real.id&&yt.get(real.id)?yt.get(real.id).titulo:'');
+    const it={kind:'nota',red,reds:red==='clips'?['clips']:plats.includes('shorts')&&red!=='youtube'&&!['programado','publicado','analizado'].includes(fase)?[red,'clips']:[red],plats,fase,path:n.path,title:tpub||n.title,tituloPub:!!tpub,fecha:String(fecha||''),
+      sig:sigPaso(n.body),
       real,objetivo:fm.fecha_objetivo?String(fm.fecha_objetivo):'',formato:fm.formato,clips:mis,url:real?real.url:fm.url,hora:real&&real.hora||(fm.hora_publicacion?String(fm.hora_publicacion):''),
       editar:fm.editar||'',foto:fm.fotograma&&S.tree.has(String(fm.fotograma))?String(fm.fotograma):'',posible:fm.posible_idea?linkName(fm.posible_idea):'',keys:noteKeys(fm,real)};
     items.push(it);for(const k of it.keys)if(!porClave.has(k))porClave.set(k,it);
@@ -1210,8 +1246,15 @@ function buildItems(pubs){
     if(!nota.real){if(p.fecha&&!nota.fecha)nota.fecha=p.fecha;if(p.hora&&!nota.hora)nota.hora=p.hora;
       if(['programado','publicado'].includes(p.fase)&&stageOf(nota.fase)?.k!=='subidos')nota.fase=p.fase}
     for(const x of p.plats)if(!nota.plats.includes(x))nota.plats.push(x);
-    for(const k of pieceKeys(p))if(!nota.keys.includes(k))nota.keys.push(k);
+    nota.keys=nota.keys||pieceKeys(nota);
+    for(const k of pieceKeys(p).concat(p.keys||[]))if(!nota.keys.includes(k)){nota.keys.push(k);porClave.set(k,nota)}
+    if(nota.kind==='nota'&&!nota.tituloPub&&p.title){nota.title=p.title;nota.tituloPub=true} // 3.1: el título publicado manda
+    if(nota.kind==='reel'&&p.redes)for(const [r,v] of Object.entries(p.redes))if(!nota.redes[r])nota.redes[r]=v;
     nota.pieza=p};
+  /* 3.1: una ficha sin enlaces se une a su pieza por la fecha (y la hora) de publicación, si solo hay una candidata */
+  const porFecha=p=>{if(!p.fecha)return null;const c=items.filter(x=>x.kind==='nota'&&['reels','clips'].includes(x.red)&&!x.real&&!x.keys.length&&x.fecha===p.fecha&&(!x.hora||!p.hora||x.hora===p.hora)
+      &&['programar','programado','publicado','analizado'].includes(x.fase)&&(!x.tituloPub||!p.title||mismoTitulo(x.title,p.title)));return c.length===1?c[0]:null};
+  const mismoTitulo=(a,b)=>{const n=t=>nfc(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().slice(0,24);return n(a)===n(b)};
   const mcYt=new Set();
   for(const c of clips){
     const f=c.estado==='publicado'?'publicado':'programado';
@@ -1221,15 +1264,31 @@ function buildItems(pubs){
     const plats=[];if(c.redes.youtube)plats.push('shorts');if(c.redes.instagram)plats.push('instagram');if(c.redes.tiktok)plats.push('tiktok');
     const it={kind:'clip',red:'clips',reds:['clips'],plats,fase:f,title:c.titulo||c.texto,fecha:c.fecha,hora:c.hora,redes:c.redes,estado:c.estado,
       largo:nota?(nota.fm.titulo_publicado||nota.title):(v?v.titulo:''),largoPath:rel||'',deducido:!!c.largo_deducido};
-    const ya=pieceKeys(it).map(k=>porClave.get(k)).find(Boolean);
+    const ya=pieceKeys(it).map(k=>porClave.get(k)).find(Boolean)||porFecha(it);
     if(ya){absorbe(ya,it);continue}
-    items.push(it);
+    items.push(it);for(const k of pieceKeys(it))porClave.set(k,it);
   }
+  /* 3.1: reels de Instagram (Metricas.json y Publicaciones.json), una sola vez, en Reels: el reel y su Short juntos */
+  const MP=(S.metr&&S.metr.piezas)||{};
+  const reels=Object.values(MP).filter(q=>q.clase==='reel').map(q=>{const sh=MP[q.pareja];const redes={instagram:{tipo:'reel',url:q.url}};if(sh)redes.youtube={tipo:'short',url:sh.url};
+    return {kind:'reel',red:'reels',reds:['reels'],plats:sh?['instagram','shorts']:['instagram'],fase:'publicado',title:q.titulo||(sh&&sh.titulo)||'Reel',fecha:q.fecha,hora:q.hora,redes,estado:'publicado'}});
+  for(const c of (((pubs||{}).metricool||{}).piezas||[]).filter(c=>c.clase==='reel'))if(!reels.some(r=>urlKey(r.redes.instagram.url)===urlKey((c.redes.instagram||{}).url)))
+    reels.push({kind:'reel',red:'reels',reds:['reels'],plats:['instagram'],fase:c.estado==='publicado'?'publicado':'programado',title:c.titulo||c.texto,fecha:c.fecha,hora:c.hora,redes:{...c.redes},estado:c.estado,nota:c.nota});
+  for(const it of reels){
+    const ya=(it.nota&&items.find(x=>x.kind==='nota'&&x.path===it.nota))||pieceKeys(it).map(k=>porClave.get(k)).find(Boolean)||porFecha(it);
+    if(ya){absorbe(ya,it);continue}
+    items.push(it);for(const k of pieceKeys(it))porClave.set(k,it)}
   // Shorts subidos a YouTube sin pasar por Metricool
   for(const v of yt.values())if(v.tipo==='short'&&v.estado==='publicado'&&!mcYt.has(v.url)){
     const it={kind:'short',red:'clips',reds:['clips'],plats:['shorts'],fase:'publicado',title:v.titulo,fecha:v.fecha,hora:v.hora,url:v.url};
-    const ya=porClave.get(v.id);if(ya){absorbe(ya,it);continue}
-    items.push(it)}
+    const ya=porClave.get(v.id)||porFecha(it);if(ya){absorbe(ya,it);continue}
+    items.push(it);porClave.set(v.id,it)}
+  /* 3.1: Shorts y clips que están en Metricas.json y no en el volcado de YouTube (p. ej., los de septiembre) */
+  for(const q of Object.values(MP).filter(q=>q.clase==='short'||q.clase==='clip_ig')){
+    const k=q.id;if(porClave.has(k)||(q.pareja&&porClave.has(q.pareja))){const ya=porClave.get(k)||porClave.get(q.pareja);if(!porClave.has(k))absorbe(ya,{plats:q.red==='instagram'?['instagram']:['shorts'],keys:[k]});continue}
+    const it=q.clase==='short'?{kind:'short',red:'clips',reds:['clips'],plats:['shorts'],fase:'publicado',title:q.titulo||'Short',fecha:q.fecha,hora:q.hora,url:q.url}
+      :{kind:'clip',red:'clips',reds:['clips'],plats:['instagram'],fase:'publicado',title:q.titulo||'Clip',fecha:q.fecha,hora:q.hora,redes:{instagram:{tipo:'trial_reel',url:q.url}},estado:'publicado',largo:''};
+    items.push(it);porClave.set(k,it)}
   return items;
 }
 
@@ -1243,6 +1302,9 @@ const ICON={
 const ICON_TXT={youtube:'YouTube',shorts:'Short',instagram:'Instagram',tiktok:'TikTok'};
 const icons=pl=>`<span class="ics">${(pl||[]).map(p=>`<i class="ic" title="${ICON_TXT[p]}"><svg viewBox="0 0 24 24" aria-label="${ICON_TXT[p]}">${ICON[p]}</svg></i>`).join('')}</span>`;
 function stageOf(f){return STAGES.find(s=>s.fases.includes(f))}
+/* 3.1: la línea «**Siguiente paso:** …» de la cabecera de la nota */
+const SIG_RE=/^\*\*Siguiente paso:\*\*[ \t]*(.+)$/m;
+function sigPaso(body){const m=String(body||'').match(SIG_RE);return m?m[1].replace(/\*\*/g,'').trim():''}
 /* ---------- 2.8: tarjetas estilo Notion (portada, título, redes, fecha y estado de la edición) ---------- */
 const EMOJI_RE=/[\p{Extended_Pictographic}\uFE0F\u200D]/gu;
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/);return m?m[1]:''};
@@ -1255,6 +1317,7 @@ function tagsOf(it){
     if(it.plats.includes('shorts'))t.push(['Short','yt']);
     if(it.plats.includes('tiktok'))t.push(['TikTok','tt']);
     return t}
+  if(it.kind==='reel'){const t=[['Reel','ig']];if(it.redes.youtube)t.push(['Short','yt']);return t}
   if(it.kind==='clip'){const r=it.redes,t=[['Clip','clip']];
     if(r.instagram)t.push([r.instagram.tipo==='trial_reel'?'Trial reel':'Reel','ig']);if(r.youtube)t.push(['Short','yt']);if(r.tiktok)t.push(['TikTok','tt']);return t}
   return [['Short','yt']];
@@ -1263,7 +1326,7 @@ const tagHtml=t=>`<span class="tag ${t[1]}">${esc(t[0])}</span>`;
 /* Portada: el fotograma del bruto; si no, la miniatura de YouTube; si no, el degradado de marca */
 function coverOf(it){
   if(it.foto)return {path:it.foto};
-  const id=it.kind==='nota'?(it.red==='youtube'&&it.real&&it.real.id?it.real.id:''):it.kind==='clip'?ytId(it.redes.youtube&&it.redes.youtube.url):ytId(it.url);
+  const id=it.kind==='nota'?(it.red==='youtube'&&it.real&&it.real.id?it.real.id:''):it.redes?ytId(it.redes.youtube&&it.redes.youtube.url):ytId(it.url);
   return id?{url:ytThumb(id)}:null;
 }
 const coverImgTag=(cv,cls)=>cv.path?`<img class="blobimg ${cls}" data-path="${esc(cv.path)}" alt="">`
@@ -1299,7 +1362,7 @@ function itemCard(it){
   const paso=sk==='edicion'||(sk==='idea'&&it.fase!=='idea')?`<span class="paso" style="--c:${PHASE_COLOR[it.fase]||'#8E95A3'}">${esc(phaseLabel(it.fase))}</span>`:
     it.fase==='programado'?`<span class="paso prog" style="--c:${PHASE_COLOR.programado}">Programado${it.fecha?' '+esc(ddmmDe(it.fecha)):''}</span>`:'';
   const toca=teToca(it)?`<span class="tetoca">Te toca</span>`:'';
-  return `${open}${cover}<div class="cbd">${toca||paso?`<div class="cflags">${toca}${paso}</div>`:''}<div class="t">${esc(it.title)}</div><div class="tags">${tagsOf(it).map(tagHtml).join('')}</div>
+  return `${open}${cover}<div class="cbd">${toca||paso?`<div class="cflags">${toca}${paso}</div>`:''}<div class="t">${esc(it.title)}</div>${it.sig&&!['subir','subidos'].includes(sk)?`<div class="sig" title="${esc(it.sig)}"><b>Siguiente:</b> ${esc(it.sig)}</div>`:''}<div class="tags">${tagsOf(it).map(tagHtml).join('')}</div>
     ${f?`<div class="meta">${ico('cal')}<span>${esc(f)}</span></div>`:it.kind==='nota'&&stageOf(it.fase)?.k!=='idea'?`<div class="meta">${ico('cal')}<span class="faint">Sin fecha</span></div>`:''}${extra.map(x=>`<div class="meta sub">${x}</div>`).join('')}
     ${ed?`<div class="edst ${ed[1]}"><i></i>${esc(ed[0])}</div>`:''}</div>${close}`;
 }
@@ -1337,7 +1400,8 @@ async function viewList(){
   const cols=STAGES.map(s=>({...s,list:items.filter(it=>stageOf(it.fase)===s)}));
   const sinFase=items.filter(it=>!stageOf(it.fase));if(sinFase.length)cols[0].list.push(...sinFase);
   const kf=it=>(it.fecha||'9999')+(it.hora||'');
-  for(const c of cols)c.list.sort((a,b)=>c.k==='subidos'?kf(b).localeCompare(kf(a)):c.k==='edicion'&&teToca(a)!==teToca(b)?(teToca(a)?-1:1):kf(a).localeCompare(kf(b)));
+  const kd=it=>(it.fecha||'0000')+(it.hora||''); // 3.1: en Subidos, lo que no tiene fecha va al final
+  for(const c of cols)c.list.sort((a,b)=>c.k==='subidos'?kd(b).localeCompare(kd(a)):c.k==='edicion'&&teToca(a)!==teToca(b)?(teToca(a)?-1:1):kf(a).localeCompare(kf(b)));
   const ancho=matchMedia('(min-width:1000px)').matches;const open=ancho?{}:store.get('cols3',{});
   S.colTodo=S.colTodo||new Set();const verSub=!!store.get('verSubidos',false)||!!q;
   const board=cols.map(c=>{
@@ -1364,7 +1428,7 @@ async function viewList(){
   $('#app').innerHTML=contentHeader(counts)+`
     <main class="board-wrap">${S.lastMove?`<div class="undo"><span class="grow">«${esc(S.lastMove.title)}» descartado</span><button class="btn" id="undo">Deshacer</button></div>`:''}
     <div class="sync ${avisos.length?'bad':''}">${esc(st)}${avisos.length?' · '+esc(avisos.join(' · ')):''}</div>
-    ${resHtml}${q?'':statsCard(est)}${store.get('vista','tablero')==='lista'?listHtml(cols.filter(c=>c.k!=='subidos'||verSub))+(verSub||q?'':`<button class="btn subbtn" data-versub="1">${ico('check')}Ver subidos (${L('subidos').length})</button>`):`<div class="board">${board}</div>`}
+    ${resHtml}${q?'':statsLine(est)}${store.get('vista','tablero')==='lista'?listHtml(cols.filter(c=>c.k!=='subidos'||verSub))+(verSub||q?'':`<button class="btn subbtn" data-versub="1">${ico('check')}Ver subidos (${L('subidos').length})</button>`):`<div class="board">${board}</div>`}
     ${aparcados.length?`<details class="group"><summary>${pill('Aparcados','#adb5bd')}<span class="count">${aparcados.length}</span></summary><div class="gcards">${aparcados.map(itemCard).join('')}</div></details>`:''}
     </main>
     ${tabbar('contenido')}`;
@@ -1400,6 +1464,7 @@ function evClass(it){return `ev ${estado(it).k}`}
 function evHref(it){return `href="${hrefOf(it)}"`}
 function evTipo(it){
   if(it.kind==='nota')return it.red==='youtube'?'Vídeo YouTube':(it.formato==='carrusel'?'Carrusel':'Reel');
+  if(it.kind==='reel')return it.redes.youtube?'Reel + Short':'Reel';
   if(it.kind==='clip')return (it.redes.instagram&&it.redes.instagram.tipo==='trial_reel')?'Clip · trial reel':'Clip';
   return 'Short';
 }
@@ -1849,10 +1914,10 @@ function rendimientoHtml(ps,M){if(!M||!ps.length)return '';
 /* Carpeta de contenido vertical (se busca, por si cambia de sitio) */
 function carpetaVertical(){for(const p of S.tree.keys()){const m=p.match(/^(04 Proyectos\/(?:[^/]+\/)*Contenido vertical)\//);if(m)return m[1]}return NEW_FOLDER}
 function fichaDePieza(it,M){
-  const r=it.kind==='clip'?it.redes:{youtube:{url:it.url}};
+  const r=it.redes||{youtube:{url:it.url}};
   let yu=r.youtube&&r.youtube.url||'',iu=r.instagram&&r.instagram.url||'';const tu=r.tiktok&&r.tiktok.url||'';
   for(const q of piezasDe(M,pieceKeys(it))){if(q.red==='youtube'&&!yu)yu=q.url;if(q.red==='instagram'&&!iu)iu=q.url} // el mismo vídeo en la otra red
-  const fmt=it.kind==='clip'?'clip':'short';const plat=iu?'instagram':'youtube';
+  const fmt=it.kind==='clip'?'clip':it.kind==='reel'?'reel':'short';const plat=iu?'instagram':'youtube';
   const largo=it.largoPath?base(it.largoPath).replace(/\.md$/,''):'';
   const q=v=>v?"'"+String(v).replace(/'/g,"''")+"'":'null';
   return `---
@@ -1893,13 +1958,13 @@ async function viewPieza(key){
   const its=buildItems(S.pubs);
   const nota=its.find(it=>it.kind==='nota'&&it.keys.includes(key));
   if(nota){history.replaceState(null,'',hrefOf(nota));S.cur=location.hash;return viewNote(nota.path)}
-  const it=its.find(x=>x.kind!=='nota'&&(pkey(x)===key||pieceKeys(x).includes(key)));
+  const it=its.find(x=>x.kind!=='nota'&&(pkey(x)===key||pieceKeys(x).includes(key)||(x.keys||[]).includes(key)));
   const M=await loadMetr();const mp=M&&M.piezas&&M.piezas[key];
   if(!it&&!mp){$('#app').innerHTML=backBar('')+`<main><div class="center">No encuentro esta pieza. Puede que ya no esté en YouTube ni en Metricool.</div></main>`;return}
-  const keys=it?pieceKeys(it):[key];
+  const keys=it?[...new Set(pieceKeys(it).concat(it.keys||[]))]:[key];
   const title=it?it.title:(mp.titulo||'Pieza sin título');
   const fecha=it?it.fecha:mp.fecha,hora=it?it.hora:mp.hora;
-  const urls=it?(it.kind==='clip'?Object.entries(it.redes).map(([k,v])=>[k,v.url]).filter(x=>x[1]):[['youtube',it.url]]):piezasDe(M,[key]).map(p=>[p.red,p.url]);
+  const urls=it?(it.redes?Object.entries(it.redes).map(([k,v])=>[k,v.url]).filter(x=>x[1]):[['youtube',it.url]]):piezasDe(M,[key]).map(p=>[p.red,p.url]);
   const ytid=keys.find(k=>/^[\w-]{11}$/.test(k))||piezasDe(M,keys).map(p=>p.red==='youtube'?p.id:'').find(Boolean)||'';
   const e=it?estado(it):{k:'pub',l:'Publicado'};
   const tipo=it?evTipo(it):(CLASE_TXT[mp.clase]||mp.clase);
@@ -1919,7 +1984,7 @@ async function viewPieza(key){
     ${it?`<div class="actions"><button class="btn primary" id="mkficha">${ico('plus')}Crear ficha</button></div>`:''}`;
   hydrate($('#app'));
   const b=$('#mkficha');if(b)b.onclick=async()=>{b.disabled=true;toast('Creando la ficha…');
-    try{const dir=carpetaVertical();const pre=it.kind==='clip'?'Clip':'Short';
+    try{const dir=carpetaVertical();const pre=it.kind==='clip'?'Clip':it.kind==='reel'?'Reel':'Short';
       let nom=`${pre} - ${it.title}`.replace(/[\\/:*?"<>|#^\[\]]/g,' ').replace(EMOJI_RE,'').replace(/\s+/g,' ').trim().slice(0,90).trim();
       if(resolve(nom))nom+=` (${it.fecha})`;
       const path=`${dir}/${nom}.md`;if(S.tree.has(path))throw new Error('ya existe una nota con ese nombre');
@@ -1945,6 +2010,10 @@ async function viewNote(path){
   if(!S.pubs)S.pubs=await loadPubs();
   const [plats,plTxt]=platsDeNota(fm);const real=((S.pubs&&S.pubs.emparejadas)||{})[path]||null;
   const red=redDeNota(fm);const fase=fm.fase||'por_revisar';
+  /* 3.1: la pieza tal como la ve el tablero (título publicado, claves unidas por fecha, siguiente paso) */
+  const it0=buildItems(S.pubs).find(x=>x.kind==='nota'&&x.path===path)||null;
+  const sk0=stageOf(fase)?.k;const antes=['idea','grabar'].includes(sk0)||!sk0;
+  const publicado=['publicado','analizado','programado'].includes(fase)||(real&&real.estado==='publicado');
   /* Portada */
   const foto=fm.fotograma&&S.tree.has(String(fm.fotograma))?String(fm.fotograma):'';
   const ytid=red==='youtube'&&real&&real.id?real.id:'';
@@ -1963,50 +2032,64 @@ async function viewNote(path){
   else redV=`<span class="tag">${esc(plTxt||'Sin red')}</span>`;
   P.push(propRow('share','Red',redV));
   P.push(propRow('cal','Fecha objetivo',`<input class="pin" type="date" data-k="fecha_objetivo" value="${dv('fecha_objetivo')}">${real&&real.estado==='programado'&&dv('fecha_objetivo')&&dv('fecha_objetivo')!==real.fecha?'<span class="warn small">no coincide con lo programado</span>':''}`));
+  const P2=[];const PP=antes?P2:P; // 3.1: en ideas, guiones y por grabar, «Publicado», «Próxima revisión» y «Enlace» van a «propiedades más»
   if(real)P.push(propRow('check',real.estado==='publicado'?'Publicado':'Programado',`<span>${esc(hm(real.fecha,real.hora))}</span>${real.url?`<a class="plink" href="${esc(real.url)}" target="_blank" rel="noopener">${ico('link')}Abrir</a>`:''}`));
-  else P.push(propRow('check','Publicado',`<input class="pin" type="date" data-k="fecha_publicacion" value="${dv('fecha_publicacion')}">`));
-  if(fm.fecha_revision||['publicado','analizado'].includes(fase))P.push(propRow('clock','Próxima revisión',`<input class="pin" type="date" data-k="fecha_revision" value="${dv('fecha_revision')}">`));
+  else PP.push(propRow('check','Publicado',`<input class="pin" type="date" data-k="fecha_publicacion" value="${dv('fecha_publicacion')}">`));
+  if(fm.fecha_revision||['publicado','analizado'].includes(fase))PP.push(propRow('clock','Próxima revisión',`<input class="pin" type="date" data-k="fecha_revision" value="${dv('fecha_revision')}">`));
   const conEdicion=red==='reels'||!!fm.bruto||!!fm.editar;
   if(conEdicion){const es=fm.estilo?String(fm.estilo):'';
     P.push(propRow('wand','Estilo de edición',`<button class="pbtn" id="p_estilo" aria-label="Elegir el estilo de edición">${es?`<span class="tag accent">${esc((ESTILOS.find(x=>x[0]===es)||[es,es])[1])}</span>`:'<span class="faint">El que toque</span>'}${ico('down')}</button>`));
     if(EDIT_TXT[fm.editar])P.push(propRow('edit','Edición',`<span class="edst ${EDIT_TXT[fm.editar][1]}"><i></i>${esc(EDIT_TXT[fm.editar][0])}</span>`));
     if(fm.editado_url)P.push(propRow('play','Editado',`<a class="plink" href="${esc(fm.editado_url)}" target="_blank" rel="noopener">${ico('play')}Ver el editado</a>`));}
-  P.push(propRow('link','Enlace',`<input class="pin" type="url" data-k="url" value="${esc(fm.url||'')}" placeholder="Vacío">${fm.url?`<a class="plink" href="${esc(fm.url)}" target="_blank" rel="noopener" aria-label="Abrir el enlace">${ico('link')}</a>`:''}`));
+  PP.push(propRow('link','Enlace',`<input class="pin" type="url" data-k="url" value="${esc(fm.url||'')}" placeholder="Vacío">${fm.url?`<a class="plink" href="${esc(fm.url)}" target="_blank" rel="noopener" aria-label="Abrir el enlace">${ico('link')}</a>`:''}`));
   const ro=[['titulo_publicado','Título publicado'],['concepto_miniatura','Miniatura'],['pilar','Pilar'],['duracion','Duración'],['bruto','Bruto'],
     ['derivado_de','Derivado de',v=>wikilinks(String(v))],['creado','Creado',fmtDate]].filter(r=>fm[r[0]]!=null&&fm[r[0]]!=='')
     .map(r=>propRow('info',r[1],`<span class="ro">${r[2]?r[2](fm[r[0]]):esc(fm[r[0]])}</span>`));
   for(const k of ['temas','fuentes','conocimiento','referencias_editoriales'])if(Array.isArray(fm[k])&&fm[k].length)
     ro.push(propRow('link',{temas:'Temas',fuentes:'Fuentes',conocimiento:'Conocimiento',referencias_editoriales:'Referencias'}[k],`<span class="ro">${fm[k].map(v=>/\[\[/.test(String(v))?wikilinks(String(v)):esc(v)).join(' · ')}</span>`));
-  const props=`<div class="pprops">${P.join('')}${ro.length?`<details class="pmore"><summary>${ico('down')}<span>${ro.length} propiedad${ro.length>1?'es':''} más</span></summary>${ro.join('')}</details>`:''}</div>`;
+  const mas=P2.concat(ro);
+  const props=`<div class="pprops">${P.join('')}${mas.length?`<details class="pmore"><summary>${ico('down')}<span>${mas.length} propiedad${mas.length>1?'es':''} más</span></summary>${mas.join('')}</details>`:''}</div>`;
   /* Cuerpo por apartados */
   const panel=editPanel(path,fm,n.body);
   const blocks=[];const cnt={};S.secText={};let panelDone=false;
   splitBody(n.body).forEach((s,i)=>{const k=(cnt[s.head]=(cnt[s.head]||0)+1)-1;
     const name=s.head.replace(/^##\s+/,'');const clean=name.replace(EMOJI_RE,'').trim();
-    if(s.head&&/^✂️ Edición/.test(name)&&panel){blocks.push({cat:'edicion',html:`<div class="blk" data-cat="edicion">${panel}</div>`});panelDone=true;return}
-    const disp=s.head?s.text:preambleText(s.text);
+    if(s.head&&/^✂️ Edición/.test(name)&&panel){blocks.push({cat:'edicion',t:'Edición',id:'sec'+i,html:`<div class="blk" id="sec${i}" data-cat="edicion">${panel}</div>`});panelDone=true;return}
+    const raw=s.head?s.text:preambleText(s.text);const disp=s.head?raw:raw.replace(SIG_RE,'').replace(/\n{3,}/g,'\n\n'); // 3.1: el siguiente paso sale bajo el título (al editar, sigue en el texto)
     if(!s.head&&!disp.trim())return;
-    S.secText[i]=disp.trim();
+    S.secText[i]=raw.trim();
     const cat=!s.head?'':/gui[oó]n/i.test(clean)?'guion':/publicaci|resultado/i.test(clean)?'resultado':/idea|audiencia|promesa|validaci|enfoque/i.test(clean)?'idea':'';
     const md=disp.trim()?renderMd(disp):'<p class="vacio">Vacío. Toca el lápiz para escribir.</p>';
     const largo=/transcripci/i.test(clean)&&disp.trim();
-    const eb=`<button class="iconbtn bedit" data-i="${i}" aria-label="Editar «${esc(clean||'cabecera')}»">${ico('edit')}</button>`;
-    blocks.push({cat,html:`<section class="blk${s.head?'':' pre'}" data-cat="${cat}" data-i="${i}" data-head="${esc(s.head)}" data-k="${k}">${s.head?`<div class="bhd"><h2>${inlineMd(clean)}</h2>${eb}</div>`:eb}
+    const eb=`<button class="iconbtn bedit" data-i="${i}" aria-label="Editar «${esc(clean||'resumen')}»">${ico('edit')}</button>`;
+    const titulo=s.head?clean:'Resumen'; // 3.1: la cabecera (Idea, Tipo…) se llama «Resumen»
+    const prep=publicado&&s.head&&/validaci|t[ií]tulo|miniatura|investigaci|gui[oó]n|transcripci|trabajo sobre|temario|packaging|paquet/i.test(clean);
+    const id='sec'+i;
+    if(prep)blocks.push({cat,prep:1,t:titulo,id,html:`<details class="blk fold" id="${id}" data-cat="${cat}" data-i="${i}" data-head="${esc(s.head)}" data-k="${k}"><summary><h2>${inlineMd(clean)}</h2>${ico('down')}</summary><div class="fb">${eb}<div class="md bmd">${md}</div></div></details>`});
+    else blocks.push({cat,t:titulo,id,res:/publicaci|resultado/i.test(clean),html:`<section class="blk" id="${id}" data-cat="${cat}" data-i="${i}" data-head="${esc(s.head)}" data-k="${k}"><div class="bhd"><h2>${inlineMd(titulo)}</h2>${eb}</div>
       <div class="md bmd">${largo?`<details class="more"><summary>Ver la transcripción</summary>${md}</details>`:md}</div></section>`});
   });
-  if(panel&&!panelDone){const b={cat:'edicion',html:`<div class="blk" data-cat="edicion">${panel}</div>`};
+  if(panel&&!panelDone){const b={cat:'edicion',t:'Edición',id:'secED',html:`<div class="blk" id="secED" data-cat="edicion">${panel}</div>`};
     let at=-1;blocks.forEach((x,j)=>{if(x.cat==='guion')at=j+1});
     if(at<0)at=blocks.findIndex(x=>x.cat==='resultado');
     if(at<0)at=blocks.length;blocks.splice(at,0,b)}
   /* 2.10: estadísticas (control de 7/28 días y cifras de Metricas.json) y apartado de notas, arriba en lo publicado */
-  const keys=noteKeys(fm,real);const publicado=['publicado','analizado','programado'].includes(fase)||(real&&real.estado==='publicado');
-  if(publicado||keys.length){blocks.unshift({cat:'resultado',html:await statsBlock(keys,path)});
-    if(!splitBody(n.body).some(x=>/^##\s+.*notas\b/i.test(x.head)))blocks.splice(1,0,{cat:'',html:`<section class="blk"><div class="bhd"><h2>Notas</h2></div><button class="btn inline" id="addnotas">${ico('plus')}Añadir mis notas</button></section>`})}
-  const cats=CATS.filter(c=>blocks.some(b=>b.cat===c[0]));
-  const nav=cats.length>1?`<nav class="secnav">${cats.map(c=>`<button data-go="${c[0]}">${c[1]}</button>`).join('')}</nav>`:'';
+  const keys=it0&&it0.keys&&it0.keys.length?it0.keys:noteKeys(fm,real);
+  if(publicado||keys.length){
+    /* 3.1: en lo publicado, arriba Estadísticas, Notas y «Publicación y resultados»; la preparación, plegada al final */
+    const top=[{cat:'resultado',t:'Estadísticas',id:'secST',html:`<div id="secST">${await statsBlock(keys,path)}</div>`}];
+    if(!splitBody(n.body).some(x=>/^##\s+.*notas\b/i.test(x.head)))top.push({cat:'',t:'Mis notas',id:'secNT',html:`<section class="blk" id="secNT"><div class="bhd"><h2>Mis notas</h2></div><button class="btn inline" id="addnotas">${ico('plus')}Añadir mis notas</button></section>`});
+    if(publicado){const res=blocks.filter(b=>b.res),prep=blocks.filter(b=>b.prep),resto=blocks.filter(b=>!b.res&&!b.prep);
+      blocks.length=0;blocks.push(...top,...res,...resto);
+      if(prep.length)blocks.push({t:null,html:`<div class="foldh">Preparación</div>`},...prep)}
+    else blocks.unshift(...top)}
+  const idx=blocks.filter(b=>b.t&&b.id);
+  const nav=idx.length>1?`<nav class="toc" aria-label="Apartados">${idx.map(b=>`<button data-goid="${b.id}">${esc(b.t.replace(/[*_`]/g,''))}</button>`).join('')}</nav>`:'';
   $('#app').innerHTML=backBar(phaseLabel(fase),
       `<button class="iconbtn" aria-label="Editar todo el texto" title="Editar todo el texto" onclick="go('#/raw/${encodeURIComponent(path)}')">${ico('file')}</button><button class="iconbtn danger" aria-label="Descartar" onclick="go('#/descartar/${encodeURIComponent(path)}')">${ico('trash')}</button>`)+
-    `${cover}<main class="page">${picon}<h1 class="ptitle" id="ptitle" contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">${esc(n.title)}</h1>
+    `${cover}<main class="page">${picon}${it0&&it0.tituloPub&&it0.title!==n.title?`<h1 class="ptitle ro">${esc(it0.title)}</h1><div class="wtitle"><span class="muted">Título de trabajo:</span><span id="ptitle" contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">${esc(n.title)}</span></div>`
+      :`<h1 class="ptitle" id="ptitle" contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">${esc(n.title)}</h1>`}
+     ${sigPaso(n.body)&&!publicado?`<p class="psig"><b>Siguiente paso:</b> ${inlineMd(sigPaso(n.body))}</p>`:''}
      ${props}${nav}<div id="md">${blocks.map(b=>b.html).join('')}</div>${der}<p class="path">${esc(path)}</p></main>`;
   hydrate($('#app'));if($('#edit'))bindEdit(path,fm);
   const re=()=>viewNote(path);const save=(f,sum)=>saveFields(path,f,sum).then(re,re);
@@ -2027,7 +2110,7 @@ async function viewNote(path){
     inp.onchange=()=>{const v=inp.value.trim();if(v!==old)save({[k]:v||null},k.replace(/_/g,' '))};
     if(k==='url')inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()}});
   /* Apartados */
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const el=document.querySelector(`.blk[data-cat="${b.dataset.go}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+  document.querySelectorAll('[data-goid]').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.goid);if(!el)return;if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})});
   document.querySelectorAll('.bedit').forEach(b=>b.onclick=()=>openBlockEditor(b.closest('.blk'),path));
 }
 function openBlockEditor(sec,path){
@@ -2114,7 +2197,7 @@ function editPanel(path,fm,body){
   if(dice)h+=`<div class="dice">${inlineMd(dice)}</div>`;
   const largo=redDeNota(fm)==='youtube';
   if(!fm.bruto)h+=`<p class="help">Aún no hay bruto. Súbelo a Drive (EDITOR DE VIDEOS → 1 · Brutos ${largo?'YOUTUBE':'REELS'}): el Mac lo reconoce, lo une a esta ficha, la pasa a «Grabado» y renombra el archivo con su nombre. Si no está seguro, te pregunta en una ficha «Grabado» aparte. ${largo?'':'Ya puedes dejar tus indicaciones.'}</p>`;
-  else if((/^Grabado /.test(base(path))||fm.ficha_suelta)&&!revisar&&!trabajando){
+  else if((/^Grabado /.test(base(path))||fm.ficha_suelta)&&!revisar&&!trabajando&&!['programar','programado','publicado','analizado'].includes(f)){
     const pos=fm.posible_idea?linkName(fm.posible_idea):'';const pp=pos&&resolve(pos);
     h+=`<div class="aviso">${pp?`¿Es tu idea «${esc(pos)}»?`:'Este bruto aún no está unido a ninguna idea.'}<div class="eb">${pp?`<button class="btn primary" id="e_unir1" data-to="${esc(pp)}">${ico('link')}Unir</button>`:''}<button class="btn" onclick="go('#/unir/${encodeURIComponent(path)}')">${ico('link')}${pp?'Otra idea':'Unir a una idea'}</button></div></div>`}
   if(trabajando){
