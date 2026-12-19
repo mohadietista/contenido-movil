@@ -315,13 +315,13 @@ body.has-tabbar .toast{bottom:calc(var(--tab-h) + 74px + var(--safe-b))}
 .col>summary::after{content:"";width:8px;height:8px;border:solid var(--faint);border-width:0 2px 2px 0;transform:rotate(-45deg);margin-left:auto;margin-right:6px;transition:transform .15s}
 .col[open]>summary::after{transform:rotate(45deg)}
 main.board-wrap{max-width:760px}
-.resumen{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 4px}
+.resumen{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 4px}
 .resumen button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;text-align:left;cursor:pointer;box-shadow:var(--shadow);min-width:0}
 .resumen button b{display:block;font-size:22px;font-weight:780;line-height:1.1}
 .resumen button span{font-size:12px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:5px;line-height:1.2}
 .resumen button.hot{border-color:#d6336c;box-shadow:0 0 0 2px color-mix(in srgb,#d6336c 25%,transparent)}
 .resumen .dot{flex:none}
-@media (max-width:620px){.resumen{grid-template-columns:repeat(3,1fr)}.resumen button:last-child{grid-column:span 2}}
+@media (max-width:620px){.resumen{grid-template-columns:repeat(3,1fr)}}
 .card .cthumb{float:right;width:46px;height:62px;object-fit:cover;border-radius:8px;margin:0 0 4px 8px;background:var(--card2)}
 .card::after{content:"";display:block;clear:both}
 .card .ok{color:var(--accent);font-weight:600}
@@ -642,8 +642,8 @@ a{color:var(--accent)}
 .col-hid{padding:0!important;background:none!important}
 @media (max-width:999px){.col.col-hot{background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:12px;padding:4px 8px 8px}}
 @media (min-width:1000px){
-  .board{grid-template-columns:repeat(4,minmax(250px,380px));grid-auto-flow:row;grid-auto-columns:auto;gap:12px}
-  .board:has(.col-hid){grid-template-columns:repeat(3,minmax(250px,380px)) minmax(200px,260px)}
+  .board{grid-template-columns:repeat(5,minmax(220px,340px));grid-auto-flow:row;grid-auto-columns:auto;gap:12px}
+  .board:has(.col-hid){grid-template-columns:repeat(4,minmax(220px,340px)) minmax(180px,240px)}
   .col{background:var(--colbg)!important;border:1px solid var(--line2)!important;border-radius:12px}
   .col.col-hot{background:color-mix(in srgb,var(--c) 7%,var(--colbg))!important;border-color:color-mix(in srgb,var(--c) 35%,var(--line))!important}
   .col-hid{border:0!important}.col-hid .subbtn{margin-top:6px}
@@ -851,7 +851,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.0.2';
+const APP_VERSION='3.0.3';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1147,7 +1147,10 @@ function statsCard(e){
 /* 2.10: cuatro columnas (Moha: «simplificalo no quiero tantos estados» y «falta los de editando y listo para subir y por subir»).
    Agrupan las fases finas sin tocar el campo `fase` de las notas (el editor del Mac depende de ellas). */
 const STAGES=[
-  {k:'idea',l:'Ideas',fases:['idea','validacion','investigacion','guion','por_grabar','por_revisar'],c:'#8E95A3'},
+  {k:'idea',l:'Ideas',fases:['idea','validacion','investigacion','guion','por_revisar'],c:'#8E95A3'},
+  /* 3.0.3: columna propia (Moha: «hay que añadir un escalon en las fichas que sea Grabar, para saber los reels que tengo que grabar
+     o los videos el dia que me siente a grabar conenido»). Usa la fase `por_grabar` que ya existía. */
+  {k:'grabar',l:'Grabar',fases:['por_grabar'],c:'#D99055'},
   {k:'edicion',l:'Editando',fases:['por_editar','indicaciones','montaje','para_revisar'],c:'#8A7BD6'},
   {k:'subir',l:'Por subir',fases:['programar'],c:'#D9844F'},
   {k:'subidos',l:'Subidos',fases:['programado','publicado','analizado'],c:'#57A66F'},
@@ -1342,12 +1345,12 @@ async function viewList(){
     const todo=S.colTodo.has(c.k)||!!q;const ver=todo?c.list:c.list.slice(0,COL_MAX);const resto=c.list.length-COL_MAX;
     const mas=!q&&resto>0?`<button class="btn ghost masbtn" data-mas="${c.k}">${todo?'Ver menos':`Ver ${resto} ${c.k==='subidos'?'anteriores':'más'}`}</button>`:'';
     const ocultar=c.k==='subidos'&&!q?`<button class="btn ghost masbtn" data-versub="0">Ocultar subidos</button>`:'';
-    return `<details class="col${c.k==='subir'&&c.list.length?' col-hot':''}" data-k="${c.k}" style="--c:${c.c}" ${open[c.k]===false||(!ancho&&!c.list.length&&open[c.k]!==true)?'':'open'}><summary>${pill(c.l,c.c)}<span class="count">${c.list.length}</span>${c.k==='subir'&&c.list.length?'<span class="colnote">lo que tienes que subir</span>':''}</summary>
+    return `<details class="col${(c.k==='subir'||c.k==='grabar')&&c.list.length?' col-hot':''}" data-k="${c.k}" style="--c:${c.c}" ${open[c.k]===false||(!ancho&&!c.list.length&&open[c.k]!==true)?'':'open'}><summary>${pill(c.l,c.c)}<span class="count">${c.list.length}</span>${c.k==='subir'&&c.list.length?'<span class="colnote">lo que tienes que subir</span>':c.k==='grabar'&&c.list.length?'<span class="colnote">lo que tienes que grabar</span>':''}</summary>
     <div class="colbody">${ver.map(itemCard).join('')||'<div class="empty">Nada</div>'}${mas}${ocultar}</div></details>`}).join('');
   const counts=REDES.map(r=>[r[0],buildItems(pubs).filter(it=>it.fase!=='aparcado'&&stageOf(it.fase)?.k!=='subidos'&&(r[0]==='todo'||it.reds.includes(r[0]))).length]);
   const semana=lunes(d);const L=k=>(cols.find(c=>c.k===k)||{list:[]}).list;
   const toca=L('edicion').filter(teToca).length;
-  const resumen=[['idea','Ideas',L('idea').length,'#8E95A3'],['edicion','Te toca',toca,'#CF6B8E',toca?'hot':''],['edicion','Editando',L('edicion').length-toca,'#8A7BD6'],
+  const resumen=[['idea','Ideas',L('idea').length,'#8E95A3'],['grabar','Grabar',L('grabar').length,'#D99055',L('grabar').length?'hot':''],['edicion','Te toca',toca,'#CF6B8E',toca?'hot':''],['edicion','Editando',L('edicion').length-toca,'#8A7BD6'],
     ['subir','Por subir',L('subir').length,'#D9844F',L('subir').length?'hot':''],
     ['subidos','Subidos esta semana',L('subidos').filter(it=>it.fecha>=semana&&it.fecha<=d).length,'#57A66F']];
   const resHtml=q?'':`<div class="resumen">${resumen.map(r=>`<button class="${r[4]||''}" data-ir="${r[0]}" style="--c:${r[3]}"><span><i class="dot"></i>${r[1]}</span><b>${r[2]}</b></button>`).join('')}</div>`;
