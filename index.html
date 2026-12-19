@@ -722,7 +722,6 @@ main.wide{max-width:1240px}
 .kpi.na>b{font-size:15px;color:var(--muted)}
 .kd{font-size:12.5px;min-height:18px}.kd em{font-style:normal;font-weight:700}.kd em.up{color:var(--ok)}.kd em.down{color:var(--danger)}
 .kn{font-size:11.5px;color:var(--faint);line-height:1.35;margin-top:2px}
-.spark{width:100%;height:26px;margin-top:4px}.spark path{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .mhasta{margin:6px 2px 0}
 .mgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
 @media (min-width:1000px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mblk.wide{grid-column:1/-1}}
@@ -733,15 +732,33 @@ main.wide{max-width:1240px}
 .mh3{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14.5px;font-weight:680;margin:14px 0 6px}
 .nodata{display:flex;gap:8px;align-items:flex-start;background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px;color:var(--muted);margin:6px 0}
 .nodata svg.ui{width:17px;height:17px;flex:none;margin-top:1px;color:var(--faint)}
-.chart{width:100%;height:auto;display:block}
-.chart .gl{stroke:var(--line2);stroke-width:1}.chart .ax{fill:var(--faint);font-size:11px;font-family:inherit}
-.chart .b-yt{fill:var(--yt)}.chart .b-ig{fill:var(--accent);opacity:.75}.chart .part{opacity:.4}
-.chart path.ln{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round}.chart .lp{fill:var(--card);stroke:var(--text);stroke-width:1.6}
-.chart text.ln{fill:var(--muted)}.chart path.area{fill:var(--accent);opacity:.12}
-.rend .chart path.ln,.rcard .chart path.ln{stroke:var(--accent)}
+.chart{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y}
+.chart.evol{max-height:250px}.chart.ret{max-height:220px}
+.chart .gl{stroke:var(--line2);stroke-width:1;stroke-dasharray:2 4}.chart .gl.base{stroke:var(--line);stroke-dasharray:none}
+.chart .ax{fill:var(--faint);font-size:10.5px;font-family:inherit;font-variant-numeric:tabular-nums}
+.chart .b-yt{fill:var(--yt);opacity:.78}.chart .b-ig{fill:var(--accent);opacity:.42}
+.chart .col.part .b-yt,.chart .col.part .b-ig{opacity:.22}
+.chart .hit{fill:transparent;cursor:pointer;transition:fill .12s}
+.chart .col.hl .hit{fill:var(--hover)}
+.chart .col.hl .b-yt{opacity:1}.chart .col.hl .b-ig{opacity:.7}
+.chart path.ln{fill:none;stroke:var(--text);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;opacity:.85}
+.chart .lp{fill:var(--card);stroke:var(--text);stroke-width:1.8;opacity:0;transition:opacity .12s}
+.chart .col.hl .lp,.chart .rp.hl .lp{opacity:1}
+.chart text.ln{fill:var(--muted)}
+.chart.ret path.ln{stroke:var(--accent);stroke-width:2;opacity:1}.chart.ret .lp{stroke:var(--accent)}.chart path.area{fill:url(#rg);opacity:1}
+.chart .gd{stroke:var(--faint);stroke-width:1;stroke-dasharray:2 3;opacity:0}.chart .rp.hl .gd{opacity:1}
+.spark{width:100%;height:30px;margin-top:6px;overflow:visible}.spark .sl{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
+.spark .sa{fill:var(--accent);opacity:.06}.spark .hit{fill:transparent}.spark circle{fill:var(--card);stroke:var(--accent);stroke-width:1.5;opacity:0}
+.spark .sp.hl circle{opacity:1}
+.mini rect{cursor:pointer}.mini rect.hl{stroke:var(--text);stroke-width:1}
+.heat td[data-tip]{cursor:pointer}.heat td.hl{outline:2px solid var(--ring);outline-offset:-1px}
+.ctip{position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;
+  box-shadow:var(--shadow-lg);padding:8px 10px;font-size:12.5px;line-height:1.45;max-width:240px;opacity:0;transition:opacity .1s;font-variant-numeric:tabular-nums}
+.ctip.on{opacity:1}.ctip b{display:block;font-size:12px;font-weight:700;margin-bottom:3px}.ctip span{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.ctip .sw{width:8px;height:8px}.ctip .sw.ln{width:10px;height:2px}
 .ley{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:4px}
 .ley span{display:inline-flex;align-items:center;gap:5px}.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
-.sw.yt{background:var(--yt)}.sw.ig{background:var(--accent);opacity:.75}.sw.ln{height:2px;width:14px;background:var(--text);border-radius:1px}
+.sw.yt{background:var(--yt);opacity:.78}.sw.ig{background:var(--accent);opacity:.42}.sw.ln{height:2px;width:14px;background:var(--text);border-radius:1px}
 .tp{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .rrow,.repr{display:grid;grid-template-columns:auto minmax(0,1fr) 72px 52px;align-items:center;gap:8px;padding:6px 4px;text-decoration:none;color:inherit;border-bottom:1px solid var(--line2);font-size:13.5px}
 .rrow:hover{background:var(--hover)}
@@ -834,7 +851,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.0.1';
+const APP_VERSION='3.0.2';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1537,6 +1554,7 @@ async function statsBlock(keys,notePath){
   const cs=C.filter(c=>keys.includes(String(c.fm.pieza_id||''))||(nombre&&linkName(c.fm.contenido)===nombre));
   const ps=piezasDe(M,keys);
   let h=rendimientoHtml(ps,M); // 3.0: encima de los controles
+  chartTip();
   if(cs.length)h+=`<div class="ctls">${controlesHtml(cs)}</div>`;
   if(ps.length)h+=metricasHtml(ps);
   if(!h)h=`<p class="help">Aún no hay estadísticas de esta pieza. Llegan el domingo con la tarea de los controles semanales (YouTube y Instagram), y a los 7 y 28 días se hace su control.</p>`;
@@ -1584,30 +1602,57 @@ function filaPieza(M,p){const P=M.piezas||{};const q=P[p.pareja]||{};
     m7:aN(p,'7'),m28:aN(p,'28'),edad:diasEntre(p.fecha,today())}}
 function filtraPiezas(M,f){return Object.values(M.piezas||{}).filter(p=>(f.red==='todo'||CL_RED[p.clase]===f.red)&&(f.fmt==='todos'||p.clase===f.fmt)).map(p=>filaPieza(M,p))}
 const icoPieza=p=>icons([p.red==='youtube'?(p.clase==='largo'?'youtube':'shorts'):'instagram']);
-/* ---------- Gráficos SVG ---------- */
-function sparkSvg(vals){const v=vals.map(x=>x==null?null:+x);const ok=v.filter(x=>x!=null);if(ok.length<2)return '';
-  const mx=Math.max(...ok),mn=Math.min(...ok),W=96,H=26,st=W/(v.length-1);let d='',on=false;
-  v.forEach((x,i)=>{if(x==null){on=false;return}const y=H-2-(mx===mn?.5:(x-mn)/(mx-mn))*(H-4);d+=(on?'L':'M')+(i*st).toFixed(1)+' '+y.toFixed(1);on=true});
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`}
-function evolSvg(sem,red,fmt){const W=innerWidth<700?400:720,H=230,L=46,R=46,T=14,B=34;const iw=W-L-R,ih=H-T-B;const n=sem.length;const bw=iw/n;
+/* ---------- Gráficos SVG (3.0.2: interactivos y más finos). Moha: «Haz los gráficos interactivos es decir que pueda pasar e raton
+   por encima y verlos y hazlos más bnitos que salen ahi como demasiado grandes». Cada zona con data-tip enseña un recuadro al
+   pasar el ratón o al tocarla en el móvil (chartTip, más abajo). ---------- */
+const tipA=h=>esc(h); // el recuadro se escribe con cifras y fechas propias, escapado en el atributo
+function curvaSuave(p){if(p.length<3)return p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);
+  for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+    d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d}
+const kfmt=v=>v>=1000?nES(Math.round(v/100)/10,1)+' k':nES(v);
+function sparkSvg(vals,labels,dec){const v=vals.map(x=>x==null?null:+x);const ok=v.filter(x=>x!=null);if(ok.length<2)return '';
+  const mx=Math.max(...ok),mn=Math.min(...ok),W=120,H=30,st=W/(v.length-1);const y=x=>H-3-(mx===mn?.5:(x-mn)/(mx-mn))*(H-6);
+  const pts=v.map((x,i)=>x==null?null:[i*st,y(x)]);const seg=pts.filter(Boolean);
+  const hits=v.map((x,i)=>`<g class="sp" data-tip="${tipA(`<b>Semana del ${fmtDate((labels||[])[i]||'')}</b>${x==null?'Sin dato':nES(x,dec||0)}`)}"><rect class="hit" x="${(i-.5)*st}" y="0" width="${st}" height="${H}"/>${x==null?'':`<circle cx="${i*st}" cy="${y(x)}" r="2.6"/>`}</g>`).join('');
+  return `<svg class="spark" viewBox="-3 0 ${W+6} ${H}" aria-hidden="true"><path class="sa" d="${curvaSuave(seg)}L${seg[seg.length-1][0]} ${H}L${seg[0][0]} ${H}Z"/><path class="sl" d="${curvaSuave(seg)}"/>${hits}</svg>`}
+function evolSvg(sem,red,fmt){const mov=innerWidth<700;const W=mov?400:760,H=mov?200:190,L=36,R=mov?36:44,T=10,B=24;const iw=W-L-R,ih=H-T-B;const n=sem.length;const bw=iw/n;
   const yt=s=>!s.yt||red==='instagram'?0:fmt==='largo'?s.yt.largos:fmt==='short'?s.yt.shorts:(fmt==='todos'?s.yt.vistas:0);
-  const ig=s=>!s.ig||red==='youtube'||!['todos'].includes(fmt)?0:s.ig.vistas;
+  const ig=s=>!s.ig||red==='youtube'||fmt!=='todos'?0:s.ig.vistas;
   const seg=s=>{const a=red!=='instagram'&&s.yt?s.yt.suscriptores:null,b=red!=='youtube'&&s.ig?s.ig.seguidores:null;return a==null&&b==null?null:(a||0)+(b||0)};
-  const mx=Math.max(1,...sem.map(s=>yt(s)+ig(s)));const sv=sem.map(seg).filter(x=>x!=null);const smn=Math.min(...sv),smx=Math.max(...sv);
-  const ty=v=>T+ih-(v/mx)*ih;const sy=v=>T+ih-(smx===smn?.5:(v-smn)/(smx-smn))*ih*.9-ih*.05;
-  let g='';for(let i=0;i<=4;i++){const v=mx*i/4,y=ty(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+4}" text-anchor="end">${nES(v>=1000?Math.round(v/100)/10:v,1)}${v>=1000?' k':''}</text>`}
-  let bars='',lbl='';sem.forEach((s,i)=>{const x=L+i*bw+bw*.18,w=bw*.64;const a=yt(s),b=ig(s);const part=i===n-1&&(s.dias_yt<7||s.dias_ig<7);
-    if(b)bars+=`<rect class="b-ig${part?' part':''}" x="${x}" y="${ty(b)}" width="${w}" height="${ih-(ty(b)-T)}" rx="2"><title>Instagram ${nES(b)} vistas</title></rect>`;
-    if(a)bars+=`<rect class="b-yt${part?' part':''}" x="${x}" y="${ty(a+b)}" width="${w}" height="${ty(b)-ty(a+b)}" rx="2"><title>YouTube ${nES(a)} vistas</title></rect>`;
-    if(i%2===n%2||n<8)lbl+=`<text class="ax" x="${x+w/2}" y="${H-12}" text-anchor="middle">${esc(ddmmDe(s.desde))}</text>`});
-  let line='',pts='';if(sv.length>1){sem.forEach((s,i)=>{const v=seg(s);if(v==null)return;const x=L+i*bw+bw/2,y=sy(v);line+=(line?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);pts+=`<circle class="lp" cx="${x}" cy="${y}" r="3"><title>${nES(v)} seguidores</title></circle>`});
-    lbl+=`<text class="ax ln" x="${W-R+6}" y="${sy(smx)+4}">${nES(smx)}</text><text class="ax ln" x="${W-R+6}" y="${sy(smn)+4}">${nES(smn)}</text>`}
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vistas por semana y seguidores">${g}${bars}${line?`<path class="ln" d="${line}"/>${pts}`:''}${lbl}</svg>`}
-function retSvg(curva){const W=innerWidth<700?380:640,H=200,L=38,R=26,T=12,B=28,iw=W-L-R,ih=H-T-B;const mx=Math.max(100,...curva.map(c=>c[1]));
-  const x=f=>L+f*iw,y=v=>T+ih-(v/mx)*ih;let g='';[0,25,50,75,100].forEach(v=>{g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-5}" y="${y(v)+4}" text-anchor="end">${v} %</text>`});
-  [0,.25,.5,.75,1].forEach(f=>g+=`<text class="ax" x="${x(f)}" y="${H-8}" text-anchor="middle">${Math.round(f*100)} %</text>`);
-  const d=curva.map((c,i)=>(i?'L':'M')+x(c[0]).toFixed(1)+' '+y(c[1]).toFixed(1)).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de retención">${g}<path class="area" d="${d}L${x(curva[curva.length-1][0])} ${y(0)}L${x(curva[0][0])} ${y(0)}Z"/><path class="ln" d="${d}"/></svg>`}
+  const tope=Math.max(1,...sem.map(s=>yt(s)+ig(s)));const paso=Math.pow(10,Math.floor(Math.log10(tope/3)));const mx=Math.ceil(tope/3/paso)*paso*3;
+  const sv=sem.map(seg).filter(x=>x!=null);const smn=Math.min(...sv),smx=Math.max(...sv);
+  const ty=v=>T+ih-(v/mx)*ih;const sy=v=>T+ih*.08+(1-(smx===smn?.5:(v-smn)/(smx-smn)))*ih*.62;
+  let g='';for(let i=0;i<=3;i++){const v=mx*i/3,y=ty(v);g+=`<line class="gl${i?'':' base'}" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-8}" y="${y+3.5}" text-anchor="end">${kfmt(v)}</text>`}
+  let cols='',lbl='';const pts=[];
+  sem.forEach((s,i)=>{const cx=L+i*bw+bw/2,w=Math.min(bw*.42,22),x=cx-w/2;const a=yt(s),b=ig(s),f=seg(s);const part=s.dias_yt<7||s.dias_ig<7;
+    if(f!=null)pts.push([cx,sy(f)]);
+    const tip=`<b>Semana del ${fmtDate(s.desde)} al ${fmtDate(s.hasta)}${part?' (en curso)':''}</b>${a?`<span><i class="sw yt"></i>YouTube ${nES(a)}</span>`:''}${b?`<span><i class="sw ig"></i>Instagram ${nES(b)}</span>`:''}${a&&b?`<span>Total ${nES(a+b)}</span>`:''}${f!=null?`<span><i class="sw ln"></i>Seguidores ${nES(f)}</span>`:''}`;
+    const r=Math.min(4,w/2);
+    const barra=(cls,y0,y1)=>y1-y0<.5?'':`<path class="${cls}" d="M${x} ${y1}V${y0+r}Q${x} ${y0} ${x+r} ${y0}H${x+w-r}Q${x+w} ${y0} ${x+w} ${y0+r}V${y1}Z"/>`;
+    cols+=`<g class="col${part?' part':''}" data-tip="${tipA(tip)}"><rect class="hit" x="${L+i*bw+1}" y="${T}" width="${bw-2}" height="${ih}" rx="6"/>${b?barra('b-ig',ty(b),ty(0)):''}${a?(b?`<rect class="b-yt" x="${x}" y="${ty(a+b)}" width="${w}" height="${Math.max(0,ty(b)-ty(a+b)-1.5)}" rx="${r}"/>`:barra('b-yt',ty(a),ty(0))):''}${f!=null?`<circle class="lp" cx="${cx}" cy="${sy(f)}" r="3.6"/>`:''}</g>`;
+    if(!mov||i%2===(n-1)%2)lbl+=`<text class="ax" x="${cx}" y="${H-6}" text-anchor="middle">${esc(ddmmDe(s.desde))}</text>`});
+  const line=pts.length>1?`<path class="ln" d="${curvaSuave(pts)}"/>`:'';
+  if(sv.length>1)lbl+=`<text class="ax ln" x="${W-R+6}" y="${sy(smx)+3.5}">${kfmt(smx)}</text><text class="ax ln" x="${W-R+6}" y="${sy(smn)+3.5}">${kfmt(smn)}</text>`;
+  return `<svg class="chart evol" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vistas por semana y seguidores">${g}${line}${cols}${lbl}</svg>`}
+function retSvg(curva,seg){const mov=innerWidth<700;const W=mov?380:680,H=mov?170:160,L=34,R=14,T=8,B=22,iw=W-L-R,ih=H-T-B;const mx=Math.max(100,...curva.map(c=>c[1]));
+  const x=f=>L+f*iw,y=v=>T+ih-(v/mx)*ih;let g='';[0,50,100].forEach(v=>{g+=`<line class="gl${v?'':' base'}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-6}" y="${y(v)+3.5}" text-anchor="end">${v} %</text>`});
+  const mmss=f=>{const t=Math.round(f*(seg||0));return seg?`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`:Math.round(f*100)+' %'};
+  [0,.25,.5,.75,1].forEach(f=>g+=`<text class="ax" x="${x(f)}" y="${H-5}" text-anchor="${f===0?'start':f===1?'end':'middle'}">${mmss(f)}</text>`);
+  const p=curva.map(c=>[x(c[0]),y(c[1])]);const d=p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+  const sl=iw/curva.length;
+  const hits=curva.map((c,i)=>`<g class="rp" data-tip="${tipA(`<b>Minuto ${mmss(c[0])}</b><span>Siguen viendo: ${nES(c[1],1)} %</span>${c[2]!=null?`<span>Frente a vídeos parecidos: ${c[2]>.6?'por encima':c[2]<.4?'por debajo':'en la media'}</span>`:''}`)}"><rect class="hit" x="${x(c[0])-sl/2}" y="${T}" width="${sl}" height="${ih}"/><line class="gd" x1="${x(c[0])}" x2="${x(c[0])}" y1="${T}" y2="${T+ih}"/><circle class="lp" cx="${x(c[0])}" cy="${y(c[1])}" r="3.6"/></g>`).join('');
+  return `<svg class="chart ret" viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de retención"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${g}<path class="area" d="${d}L${x(curva[curva.length-1][0])} ${y(0)}L${x(curva[0][0])} ${y(0)}Z"/><path class="ln" d="${d}"/>${hits}</svg>`}
+/* Recuadro de los gráficos: ratón (escritorio) y toque (móvil) */
+function chartTip(){if(window.__tipOn)return;window.__tipOn=1;const tip=document.createElement('div');tip.className='ctip';document.body.appendChild(tip);let cur=null;
+  const off=()=>{tip.classList.remove('on');if(cur)cur.classList.remove('hl');cur=null};
+  const on=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){if(e.type!=='pointermove'||e.pointerType==='mouse')off();return}
+    if(cur!==t){if(cur)cur.classList.remove('hl');cur=t;t.classList.add('hl');tip.innerHTML=t.getAttribute('data-tip')}
+    tip.classList.add('on');const w=tip.offsetWidth,h=tip.offsetHeight;let lx=e.clientX+14,ly=e.clientY-h-12;
+    if(lx+w>innerWidth-8)lx=e.clientX-w-14;if(lx<8)lx=8;if(ly<8)ly=e.clientY+16;tip.style.transform=`translate(${lx}px,${ly}px)`};
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')on(e)},{passive:true});
+  document.addEventListener('pointerdown',on,{passive:true});
+  addEventListener('scroll',()=>{if(cur&&!matchMedia('(hover:hover)').matches)off()},{passive:true});
+  addEventListener('hashchange',off)}
 /* Barra ×mediana centrada en ×1 (escala logarítmica, de ×0,25 a ×4) */
 function rbar(r){if(r==null)return '<span class="rb"></span>';const l=Math.max(-2,Math.min(2,Math.log2(r)));const w=Math.abs(l)/2*50;
   return `<span class="rb"><i class="${banda(r)}" style="${l>=0?`left:50%`:`left:${50-w}%`};width:${Math.max(w,1.5)}%"></i></span>`}
@@ -1636,7 +1681,7 @@ async function viewMetricas(){
       ${mBlk('Mejor momento','tus piezas y Metricool',mMomento(E,todas.filter(x=>x.p.fecha>=RELANZ),f),'wide mom')}
     </div>`}
   $('#app').innerHTML=`${head}<main class="wide metr">${body}</main>${tabbar('metricas')}`;
-  document.body.classList.add('metr-pg');
+  document.body.classList.add('metr-pg');chartTip();
   document.querySelectorAll('[data-mf] button').forEach(b=>b.onclick=()=>{store.set('m_'+b.parentNode.dataset.mf,b.dataset.v);viewMetricas()});
   document.querySelectorAll('[data-sort]').forEach(th=>th.onclick=()=>{const s=S.msort||{};S.msort={t:th.dataset.t,k:th.dataset.sort,d:s.k===th.dataset.sort&&s.t===th.dataset.t?-s.d:-1};viewMetricas()});
   document.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>{S.mmas=S.mmas||{};S.mmas[b.dataset.mas]=1;viewMetricas()});
@@ -1682,7 +1727,7 @@ function mKpis(E,M,f,P,todas){
     const dif=k.v!=null&&k.p!=null&&k.p!==0?Math.round(100*(k.v-k.p)/Math.abs(k.p)):null;
     return `<div class="kpi"><span class="kl">${k.l}</span><b>${k.v==null?'<span class="faint">Sin dato</span>':(k.signo&&k.v>0?'+':'')+nES(k.v,k.d||0)}</b>
       <span class="kd">${dif==null?(k.v!=null&&k.p==null?'<span class="faint">sin periodo anterior</span>':''):`<em class="${dif>=0?'up':'down'}">${dif>=0?'+':''}${dif} %</em> <span class="faint">vs ${nES(k.p,k.d||0)}</span>`}</span>
-      ${sparkSvg(k.s||[])}${k.nota?`<span class="kn">${esc(k.nota)}</span>`:''}</div>`}).join('')}</div>
+      ${sparkSvg(k.s||[],sem.map(x=>x.desde),k.d||0)}${k.nota?`<span class="kn">${esc(k.nota)}</span>`:''}</div>`}).join('')}</div>
     <p class="muted small mhasta">YouTube con datos hasta el ${esc(fmtDate(yH)||'—')} (va 2-3 días por detrás; el periodo anterior se corta igual) · Instagram hasta el ${esc(fmtDate(iH)||'—')}.</p>`}
 /* 2. Evolución */
 function mEvol(E,f){const sem=((E&&E.serie)||[]).slice(-12);
@@ -1750,14 +1795,14 @@ function mRepetir(xs){xs=xs.filter(x=>x.r7!=null);if(!xs.length)return sinDato('
 function heatColor(r){if(r==null)return 'transparent';const l=Math.max(-1.5,Math.min(1.5,Math.log2(r)))/1.5;return l>=0?`color-mix(in srgb,var(--ok) ${Math.round(18+l*62)}%,transparent)`:`color-mix(in srgb,var(--danger) ${Math.round(18-l*62)}%,transparent)`}
 function mMomento(E,xs,f){xs=xs.filter(x=>x.r7!=null);const g={};xs.forEach(x=>{const fr=franjaDe(x.p.hora);if(!fr)return;const k=diaDe(x.p.fecha)+'|'+fr;(g[k]=g[k]||[]).push(x.r7)});
   let h=xs.length?`<div><div class="tscroll"><table class="heat"><thead><tr><th></th>${FRANJAS.map(f=>`<th>${f[0]}</th>`).join('')}</tr></thead><tbody>${DSEM.map(d=>`<tr><th>${d.slice(0,3)}</th>${FRANJAS.map(fr=>{const v=g[d+'|'+fr[0]];const m=v?mediana(v):null;
-    return `<td style="background:${heatColor(m)}" title="${v?`${d} ${fr[0]} h: ${xES(m)} (${v.length} pieza${v.length>1?'s':''})`:'Sin piezas'}">${v?`<b>${xES(m).slice(1)}</b><span>${v.length}</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+    return `<td style="background:${heatColor(m)}" data-tip="${tipA(v?`<b>${d}, de ${fr[0]} h</b><span>${xES(m)} la mediana</span><span>${v.length} pieza${v.length>1?'s':''}</span>`:`<b>${d}, de ${fr[0]} h</b><span>Sin piezas</span>`)}">${v?`<b>${xES(m).slice(1)}</b><span>${v.length}</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="muted small">Tus piezas: ×mediana a 7 días por día y franja (número pequeño = piezas). Con 1-3 piezas por casilla, es solo una pista.</p></div>`:sinDato('Aún no hay piezas medidas para el mapa.');
   const mh=E&&E.mejor_hora;const redes=[['youtube','YouTube'],['instagram','Instagram']].filter(r=>f.red==='todo'||f.red===r[0]);
   h+=`<div class="mhora"><span class="kl">Mejor hora según Metricool</span>${!mh?sinDato('Falta en Estadisticas.json: la guarda la tarea de los domingos (getBestTimeToPostByNetwork).'):redes.map(([k,l])=>{const m=mh[k];if(!m)return `<p class="small muted">${l}: sin dato.</p>`;
     const cells=[];m.forEach((r,d)=>r.forEach((v,hh)=>cells.push([v,d,hh])));const mx=Math.max(...cells.map(c=>c[0])),mn=Math.min(...cells.map(c=>c[0]));
     const top=cells.slice().sort((a,b)=>b[0]-a[0]).slice(0,3).map(c=>`${DSEM[c[1]].slice(0,3)} ${String(c[2]).padStart(2,'0')}:00`);
     return `<div class="mhr">${icons([k])}<b>${l}</b><span class="muted small">${top.join(' · ')}</span>
-      <svg class="mini" viewBox="0 0 240 70" preserveAspectRatio="none" aria-label="Mapa de ${l}">${cells.map(([v,d,hh])=>`<rect x="${hh*10}" y="${d*10}" width="9.4" height="9.4" rx="1.5" fill="var(--accent)" fill-opacity="${(.08+.92*(v-mn)/(mx-mn||1)).toFixed(2)}"/>`).join('')}</svg></div>`}).join('')}
+      <svg class="mini" viewBox="0 0 240 70" aria-label="Mapa de ${l}">${cells.map(([v,d,hh])=>`<rect data-tip="${tipA(`<b>${DSEM[d]}, ${String(hh).padStart(2,'0')}:00</b><span>${Math.round(100*(v-mn)/(mx-mn||1))} sobre 100 (Metricool)</span>`)}" x="${hh*10}" y="${d*10}" width="9" height="9" rx="2" fill="var(--accent)" fill-opacity="${(.06+.9*(v-mn)/(mx-mn||1)).toFixed(2)}"/>`).join('')}</svg></div>`}).join('')}
     ${mh&&mh.leido?`<p class="muted small">Lunes a domingo, de 0 a 23 h (hora de Madrid). Leído el ${esc(fmtDate(mh.leido))}.</p>`:''}</div>`;
   return `<div class="mbody">${h}</div>`}
 /* 8. Embudo */
@@ -1783,7 +1828,7 @@ function rendimientoHtml(ps,M){if(!M||!ps.length)return '';
     if(p.clase==='largo'){const a=p.alcance||{},v7=(p.ventanas||{})['7']||{},v28=(p.ventanas||{})['28']||{};
       largo+=`<div class="rimp">${[['Impresiones',a.impresiones,''],['CTR',a.ctr,' %'],['CTR a 7 d',v7.ctr,' %'],['CTR a 28 d',v28.ctr,' %']].map(([l,v,u])=>`<div><span class="kl">${l}</span><b>${v==null?'<span class="faint">—</span>':nES(v,u?2:0)+u}</b></div>`).join('')}</div>
         ${a.hasta?`<p class="muted small">Impresiones y CTR desde la publicación hasta el ${esc(fmtDate(a.hasta))}.</p>`:'<p class="muted small">Impresiones y CTR: aún no los da el informe de alcance de YouTube.</p>'}`;
-      largo+=p.retencion&&p.retencion.length>2?`<h3 class="mh3">Curva de retención <span class="muted small">% de espectadores que siguen en cada punto del vídeo${p.seg?` (${Math.round(p.seg/60)} min)`:''}</span></h3>${retSvg(p.retencion)}`
+      largo+=p.retencion&&p.retencion.length>2?`<h3 class="mh3">Curva de retención <span class="muted small">% de espectadores que siguen en cada punto del vídeo${p.seg?` (${Math.round(p.seg/60)} min)`:''}</span></h3>${retSvg(p.retencion,p.seg)}`
         :sinDato('Curva de retención: aún no la hay. Se rellena el domingo.');
       const t=p.trafico||(v28.trafico||v7.trafico);if(t){const tot=Object.values(t).reduce((a,b)=>a+b,0)||1;const tt=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,6);
         largo+=`<h3 class="mh3">Tráfico por fuente <span class="muted small">${p.trafico?'desde la publicación':'en su ventana'}</span></h3><div class="traf">${tt.map(([k,v])=>`<div class="trr"><span>${esc(k)}</span><span class="embb"><i style="width:${100*v/tot}%"></i></span><b>${Math.round(100*v/tot)} %</b></div>`).join('')}</div>`}}
