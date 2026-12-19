@@ -832,6 +832,15 @@ details.blk.fold>summary svg.ui{width:18px;height:18px;color:var(--faint);transi
 details.blk.fold[open]>summary svg.ui{transform:rotate(180deg)}
 details.blk.fold>.fb{padding-bottom:12px;position:relative}details.blk.fold>.fb .bedit{position:absolute;right:-6px;top:-6px}
 .foldh{margin-top:26px;font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.4px;text-transform:uppercase}
+
+/* 3.1.2: fechas y CSV */
+.mrango{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+@media (max-width:699px){.mfil .vsw[data-mf=per]{flex-wrap:wrap;overflow:visible}.mfil .vsw[data-mf=per] button{flex:1 1 22%;padding:6px 2px;font-size:12.5px}}
+.mrango label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:650;color:var(--muted);flex:1;min-width:140px;max-width:220px}
+.mrango .inp{font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);min-height:40px}
+.csvbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:13.5px}
+.csvbtn svg.ui{width:17px;height:17px}
+@media (max-width:520px){.csvbtn span{display:none}.csvbtn{padding:7px}}
 </style>
 </head>
 <body>
@@ -879,7 +888,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.1.1';
+const APP_VERSION='3.1.2';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -898,7 +907,7 @@ const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path 
   status:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
   share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/>',
   wand:'<path d="M4 20L15 9"/><path d="M15 3.5v3M20.5 9h-3M18.9 5.1l-2.1 2.1"/>',play:'<path d="M8 5.5v13l10-6.5z"/>',
-  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',down:'<path d="M7 10l5 5 5-5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',download:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',down:'<path d="M7 10l5 5 5-5"/>',
   info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
 const ico=n=>`<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[n]||''}</svg>`;
 function tabbar(on){const T=[['contenido','#/contenido','Contenido','board'],['metricas','#/metricas','Métricas','chart'],['nueva','#/nueva','Nueva idea','plus'],['ajustes','#/ajustes','Ajustes','gear']];
@@ -1636,7 +1645,7 @@ async function statsBlock(keys,notePath){
    Datos: Estadisticas.json (diario, serie, mejor_hora) y Metricas.json (piezas), los dos de controles_semanales.py.
    La app solo lee: si un dato no existe aún, lo dice; nunca enseña un cero inventado. Gráficos en SVG propio. */
 const RELANZ='2026-09-24'; // largos de la etapa actual (la misma mediana que el script)
-const M_PER=[['7','7 d'],['28','28 d'],['90','90 d'],['mes','Este mes'],['mesant','Mes anterior']];
+const M_PER=[['7','7 d'],['28','28 d'],['90','90 d'],['mes','Este mes'],['mesant','Mes anterior'],['ano','Este año'],['todo','Desde el principio'],['custom','Personalizado']];
 const M_RED=[['todo','Todo'],['youtube','YouTube'],['instagram','Instagram']];
 const M_FMT=[['todos','Todos'],['largo','Largos'],['short','Shorts'],['reel','Reels'],['clip_ig','Clips']];
 const CL_RED={largo:'youtube',short:'youtube',reel:'instagram',clip_ig:'instagram',carrusel:'instagram',foto:'instagram'};
@@ -1649,7 +1658,14 @@ const nES=(x,d=0)=>x==null||!isFinite(x)?'—':Number(x).toLocaleString('es-ES',
 const xES=r=>r==null?'—':'×'+Number(r).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
 const banda=r=>r==null?'':r>=1.15?'up':r<=0.85?'down':'mid';
 const sinDato=t=>`<p class="nodata">${ico('info')}<span>${t}</span></p>`;
-function mPeriodo(k){const t=today();
+/* 3.1.2 (Moha: «¿No se pueden ver más fechas? solo se puede ver lo que sale ahí?»): este año, desde el principio y
+   personalizado. Siempre frente al periodo anterior de la misma duración; si no hay datos de él, se dice. */
+function inicioDatos(E,M){const v=[(E&&E.desde&&E.desde.youtube),(E&&E.desde&&E.desde.instagram)].filter(Boolean);
+  const pz=Object.values((M&&M.piezas)||{}).map(p=>p.fecha).filter(Boolean);return [...v,...pz].sort()[0]||today()}
+function mPeriodo(k,E,M){const t=today();const igual=(a,b,txt)=>{const n=diasEntre(a,b)+1;return {a,b,pa:addDays(a,-n),pb:addDays(a,-1),txt,ptxt:`los ${nES(n)} días anteriores`}};
+  if(k==='ano')return igual(t.slice(0,4)+'-01-01',t,'este año');
+  if(k==='todo')return igual(inicioDatos(E,M),t,'desde el principio');
+  if(k==='custom'){let a=store.get('m_desde','')||addDays(t,-27),b=store.get('m_hasta','')||t;if(a>b)[a,b]=[b,a];return igual(a,b,'personalizado')}
   if(k==='mes'){const a=t.slice(0,8)+'01';const n=diasEntre(a,t);const pa=addDays(a,-1).slice(0,8)+'01';return {a,b:t,pa,pb:addDays(pa,n),txt:'este mes',ptxt:'los mismos días del mes anterior'}}
   if(k==='mesant'){const b=addDays(t.slice(0,8)+'01',-1);const a=b.slice(0,8)+'01';const pb=addDays(a,-1);return {a,b,pa:pb.slice(0,8)+'01',pb,txt:'el mes anterior',ptxt:'el mes de antes'}}
   const n=+k;const a=addDays(t,-(n-1));return {a,b:t,pa:addDays(a,-n),pb:addDays(a,-1),txt:`los últimos ${n} días`,ptxt:`los ${n} días anteriores`}}
@@ -1696,13 +1712,13 @@ function evolSvg(sem,red,fmt){const mov=innerWidth<700;const W=mov?400:760,H=mov
   const ty=v=>T+ih-(v/mx)*ih;const sy=v=>T+ih*.08+(1-(smx===smn?.5:(v-smn)/(smx-smn)))*ih*.62;
   let g='';for(let i=0;i<=3;i++){const v=mx*i/3,y=ty(v);g+=`<line class="gl${i?'':' base'}" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-8}" y="${y+3.5}" text-anchor="end">${kfmt(v)}</text>`}
   let cols='',lbl='';const pts=[];
-  sem.forEach((s,i)=>{const cx=L+i*bw+bw/2,w=Math.min(bw*.42,22),x=cx-w/2;const a=yt(s),b=ig(s),f=seg(s);const part=s.dias_yt<7||s.dias_ig<7;
+  sem.forEach((s,i)=>{const cx=L+i*bw+bw/2,w=Math.min(bw*.42,22),x=cx-w/2;const a=yt(s),b=ig(s),f=seg(s);const part=s.parcial!=null?s.parcial:(s.dias_yt<7||s.dias_ig<7);
     if(f!=null)pts.push([cx,sy(f)]);
-    const tip=`<b>Semana del ${fmtDate(s.desde)} al ${fmtDate(s.hasta)}${part?' (en curso)':''}</b>${a?`<span><i class="sw yt"></i>YouTube ${nES(a)}</span>`:''}${b?`<span><i class="sw ig"></i>Instagram ${nES(b)}</span>`:''}${a&&b?`<span>Total ${nES(a+b)}</span>`:''}${f!=null?`<span><i class="sw ln"></i>Seguidores ${nES(f)}</span>`:''}`;
+    const tip=`<b>${s.etiqueta||'Semana del '+fmtDate(s.desde)+' al '+fmtDate(s.hasta)}${part?' (incompleto)':''}</b>${a?`<span><i class="sw yt"></i>YouTube ${nES(a)}</span>`:''}${b?`<span><i class="sw ig"></i>Instagram ${nES(b)}</span>`:''}${a&&b?`<span>Total ${nES(a+b)}</span>`:''}${f!=null?`<span><i class="sw ln"></i>Seguidores ${nES(f)}</span>`:''}`;
     const r=Math.min(4,w/2);
     const barra=(cls,y0,y1)=>y1-y0<.5?'':`<path class="${cls}" d="M${x} ${y1}V${y0+r}Q${x} ${y0} ${x+r} ${y0}H${x+w-r}Q${x+w} ${y0} ${x+w} ${y0+r}V${y1}Z"/>`;
     cols+=`<g class="col${part?' part':''}" data-tip="${tipA(tip)}"><rect class="hit" x="${L+i*bw+1}" y="${T}" width="${bw-2}" height="${ih}" rx="6"/>${b?barra('b-ig',ty(b),ty(0)):''}${a?(b?`<rect class="b-yt" x="${x}" y="${ty(a+b)}" width="${w}" height="${Math.max(0,ty(b)-ty(a+b)-1.5)}" rx="${r}"/>`:barra('b-yt',ty(a),ty(0))):''}${f!=null?`<circle class="lp" cx="${cx}" cy="${sy(f)}" r="3.6"/>`:''}</g>`;
-    if(!mov||i%2===(n-1)%2)lbl+=`<text class="ax" x="${cx}" y="${H-6}" text-anchor="middle">${esc(ddmmDe(s.desde))}</text>`});
+    const paso=Math.max(1,Math.ceil(n/(mov?6:12)));if((n-1-i)%paso===0)lbl+=`<text class="ax" x="${cx}" y="${H-6}" text-anchor="middle">${esc(s.corta||ddmmDe(s.desde))}</text>`});
   const line=pts.length>1?`<path class="ln" d="${curvaSuave(pts)}"/>`:'';
   if(sv.length>1)lbl+=`<text class="ax ln" x="${W-R+6}" y="${sy(smx)+3.5}">${kfmt(smx)}</text><text class="ax ln" x="${W-R+6}" y="${sy(smn)+3.5}">${kfmt(smn)}</text>`;
   return `<svg class="chart evol" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vistas por semana y seguidores">${g}${line}${cols}${lbl}</svg>`}
@@ -1736,16 +1752,18 @@ async function viewMetricas(){
   if(f.red==='youtube'&&['reel','clip_ig'].includes(f.fmt))f.fmt='todos';
   if(f.red==='instagram'&&['largo','short'].includes(f.fmt))f.fmt='todos';
   const seg=(k,opts,cur)=>`<div class="vsw small" data-mf="${k}">${opts.filter(o=>k!=='fmt'||f.red==='todo'||o[0]==='todos'||CL_RED[o[0]]===f.red).map(([v,l])=>`<button data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
-  const filtros=`<div class="mfil">${seg('per',M_PER,f.per)}${seg('red',M_RED,f.red)}${seg('fmt',M_FMT,f.fmt)}</div>`;
+  const P0=mPeriodo(f.per,E,M);
+  const rango=f.per==='custom'?`<div class="mrango"><label>Desde<input type="date" class="inp" id="m_desde" value="${esc(P0.a)}" max="${today()}"></label><label>Hasta<input type="date" class="inp" id="m_hasta" value="${esc(P0.b)}" max="${today()}"></label></div>`:'';
+  const filtros=`<div class="mfil">${seg('per',M_PER,f.per)}${seg('red',M_RED,f.red)}${seg('fmt',M_FMT,f.fmt)}</div>${rango}`;
   const gen=[E&&E.generado,M&&M.generado].filter(Boolean).sort()[0];
-  const head=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Métricas</h1><div class="hsub">${gen?`Datos del ${esc(fmtDate(String(gen).slice(0,10)))} · se actualizan los domingos`:'Sin datos todavía'}</div></div><div class="hact">${refreshBtn()}</div></div><div class="top-extra">${filtros}</div></header>`;
+  const head=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Métricas</h1><div class="hsub">${gen?`Datos del ${esc(fmtDate(String(gen).slice(0,10)))} · se actualizan los domingos`:'Sin datos todavía'}</div></div><div class="hact"><button class="btn inline csvbtn" id="m_csv" aria-label="Descargar CSV">${ico('download')}<span>Descargar CSV</span></button>${refreshBtn()}</div></div><div class="top-extra">${filtros}</div></header>`;
   let body;
   if(!M||!M.piezas)body=sinDato('Aún no hay métricas. Las genera la tarea de los domingos («controles-semanales») en «07 Sistema/Panel/Metricas.json».');
-  else{const P=mPeriodo(f.per);const todas=filtraPiezas(M,f);const enP=todas.filter(x=>x.p.fecha>=P.a&&x.p.fecha<=P.b);
+  else{const P=P0;const todas=filtraPiezas(M,f);const enP=todas.filter(x=>x.p.fecha>=P.a&&x.p.fecha<=P.b);
     body=`<p class="mper muted small">${ico('cal')}<span>${esc(fmtDate(P.a))} – ${esc(fmtDate(P.b))} (${esc(P.txt)}) frente a ${esc(P.ptxt)}. Cada pieza, contra la mediana de su formato a 7 días: <b class="c-up">verde ≥ ×1,15</b> · <b class="c-down">rojo ≤ ×0,85</b>.</span></p>
     ${mKpis(E,M,f,P,todas)}
     <div class="mgrid">
-      ${mBlk('Evolución','12 semanas',mEvol(E,f),'wide')}
+      ${mBlk('Evolución',evolSub(P),mEvol(E,f,P),'wide')}
       ${mBlk('Frente a tu mediana','a 7 días',mFrente(enP),'')}
       ${mBlk('Embudo','seguidores por cada 1.000 vistas',mEmbudo(E,M,f,P,enP),'')}
       ${mBlk('Qué repetir','todas las piezas medidas desde el '+fmtDate(RELANZ),mRepetir(todas.filter(x=>x.p.fecha>=RELANZ)),'wide')}
@@ -1758,20 +1776,25 @@ async function viewMetricas(){
   document.querySelectorAll('[data-mf] button').forEach(b=>b.onclick=()=>{store.set('m_'+b.parentNode.dataset.mf,b.dataset.v);viewMetricas()});
   document.querySelectorAll('[data-sort]').forEach(th=>th.onclick=()=>{const s=S.msort||{};S.msort={t:th.dataset.t,k:th.dataset.sort,d:s.k===th.dataset.sort&&s.t===th.dataset.t?-s.d:-1};viewMetricas()});
   document.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>{S.mmas=S.mmas||{};S.mmas[b.dataset.mas]=1;viewMetricas()});
+  for(const k of ['desde','hasta']){const i=$('#m_'+k);if(i)i.onchange=()=>{if(i.value){store.set('m_'+k,i.value);viewMetricas()}}}
+  const cb=$('#m_csv');if(cb)cb.onclick=()=>descargarCSV(E,M,f,P0);
 }
 const mBlk=(t,sub,html,cls)=>`<section class="mblk ${cls}"><div class="mbh"><h2>${t}</h2><span class="muted small">${esc(sub)}</span></div>${html}</section>`;
 /* 1. Cifras clave */
-function sumDiario(E,red,fmt,a,b){const D=(E&&E.diario)||[];const out={yt:null,ig:null};
+function sumDiario(E,red,fmt,a,b){const D=diariaDe(E);const out={yt:null,ig:null};
   if(red!=='instagram'&&(fmt==='todos'||fmt==='largo'||fmt==='short')){const f=D.filter(x=>x.fecha>=a&&x.fecha<=b&&x.yt);if(f.length)out.yt={dias:f.length,hasta:f[f.length-1].fecha,
     vistas:f.reduce((s,x)=>s+(fmt==='largo'?x.yt.largos:fmt==='short'?x.yt.shorts:x.yt.largos+x.yt.shorts),0),horas:f.reduce((s,x)=>s+x.yt.horas,0),netos:f.reduce((s,x)=>s+x.yt.subs,0)}}
   if(red!=='youtube'&&fmt==='todos'){const f=D.filter(x=>x.fecha>=a&&x.fecha<=b&&x.ig&&x.ig.vistas!=null);if(f.length)out.ig={dias:f.length,hasta:f[f.length-1].fecha,
     vistas:f.reduce((s,x)=>s+x.ig.vistas,0),netos:f.reduce((s,x)=>s+(x.ig.netos||0),0)}}
   return out}
-function ultimoDia(E,k){const D=(E&&E.diario)||[];for(let i=D.length-1;i>=0;i--)if(D[i][k]&&(k==='yt'||D[i].ig.vistas!=null))return D[i].fecha;return null}
+const diariaDe=E=>(E&&(E.diaria||E.diario))||[];
+function ultimoDia(E,k){const D=diariaDe(E);for(let i=D.length-1;i>=0;i--)if(D[i][k]&&(k==='yt'||D[i].ig.vistas!=null))return D[i].fecha;return null}
 function mKpis(E,M,f,P,todas){
   /* Si una red va por detrás (YouTube, 2-3 días), se comparan los mismos días: el periodo se corta en su último día con datos */
   const corta=k=>{const u=ultimoDia(E,k);if(!u||u>=P.b)return [P.b,P.pb];const n=diasEntre(P.a,u);return u<P.a?[null,null]:[u,addDays(P.pa,n)]};
-  const [byt,pbyt]=corta('yt'),[big,pbig]=corta('ig');
+  let [byt,pbyt]=corta('yt'),[big,pbig]=corta('ig');
+  const D0=diariaDe(E);const ini0=D0.length?D0[0].fecha:null;const sinPrev=!ini0||P.pa<ini0; // 3.1.2: periodo anterior sin datos
+  if(sinPrev){pbyt=null;pbig=null}
   const cur={yt:byt?sumDiario(E,f.red,f.fmt,P.a,byt).yt:null,ig:big?sumDiario(E,f.red,f.fmt,P.a,big).ig:null};
   const prev={yt:pbyt?sumDiario(E,f.red,f.fmt,P.pa,pbyt).yt:null,ig:pbig?sumDiario(E,f.red,f.fmt,P.pa,pbig).ig:null};
   const igPiezas=f.red!=='youtube'&&['reel','clip_ig'].includes(f.fmt);
@@ -1792,20 +1815,38 @@ function mKpis(E,M,f,P,todas){
   const nC=sumN(f.red!=='instagram'?(sumDiario(E,'youtube','todos',P.a,byt||P.b).yt||{}).netos:null,f.red!=='youtube'?(sumDiario(E,'instagram','todos',P.a,big||P.b).ig||{}).netos:null);
   const nP=sumN(f.red!=='instagram'&&pbyt?(sumDiario(E,'youtube','todos',P.pa,pbyt).yt||{}).netos:null,f.red!=='youtube'&&pbig?(sumDiario(E,'instagram','todos',P.pa,pbig).ig||{}).netos:null);
   K.push({l:'Seguidores netos',v:nC,p:nP,signo:1,s:sSem(s=>sumN(f.red!=='instagram'&&s.yt?s.yt.subs:null,f.red!=='youtube'&&s.ig?s.ig.netos:null)),nota:'Suscriptores de YouTube + seguidores de Instagram (de la cuenta, no por formato).'});
-  K.push({l:'Piezas publicadas',v:enRango(P.a,P.b).length,p:enRango(P.pa,P.pb).length,s:sSem(s=>{const c=s.piezas||{};return Object.entries(c).filter(([k])=>(f.red==='todo'||CL_RED[k]===f.red)&&(f.fmt==='todos'||k===f.fmt)).reduce((a,[,v])=>a+v,0)}),
-    nota:'Shorts de los últimos 120 días e Instagram de los últimos 75 (lo que guarda Metricas.json).'});
+  K.push({l:'Piezas publicadas',v:enRango(P.a,P.b).length,p:sinPrev&&!enRango(P.pa,P.pb).length?null:enRango(P.pa,P.pb).length,s:sSem(s=>{const c=s.piezas||{};return Object.entries(c).filter(([k])=>(f.red==='todo'||CL_RED[k]===f.red)&&(f.fmt==='todos'||k===f.fmt)).reduce((a,[,v])=>a+v,0)}),
+    nota:'Todas las piezas que guarda Metricas.json (YouTube desde la primera subida; Instagram desde agosto de 2026).'});
   K.push({l:'Vistas medianas por pieza',v:medP(P.a,P.b),p:medP(P.pa,P.pb),s:sSem(s=>medP(s.desde,s.hasta)),nota:'A 7 días. Las piezas con menos de 7 días aún no cuentan.'});
   const yH=ultimoDia(E,'yt'),iH=ultimoDia(E,'ig');
   return `<div class="kpis">${K.map(k=>{if(k.na)return `<div class="kpi na"><span class="kl">${k.l}</span><b>No aplica</b><span class="kn">${esc(k.na)}</span></div>`;
     const dif=k.v!=null&&k.p!=null&&k.p!==0?Math.round(100*(k.v-k.p)/Math.abs(k.p)):null;
     return `<div class="kpi"><span class="kl">${k.l}</span><b>${k.v==null?'<span class="faint">Sin dato</span>':(k.signo&&k.v>0?'+':'')+nES(k.v,k.d||0)}</b>
-      <span class="kd">${dif==null?(k.v!=null&&k.p==null?'<span class="faint">sin periodo anterior</span>':''):`<em class="${dif>=0?'up':'down'}">${dif>=0?'+':''}${dif} %</em> <span class="faint">vs ${nES(k.p,k.d||0)}</span>`}</span>
+      <span class="kd">${dif==null?(k.v!=null&&k.p==null?`<span class="faint">${sinPrev?'sin datos del periodo anterior':'sin periodo anterior'}</span>`:''):`<em class="${dif>=0?'up':'down'}">${dif>=0?'+':''}${dif} %</em> <span class="faint">vs ${nES(k.p,k.d||0)}</span>`}</span>
       ${sparkSvg(k.s||[],sem.map(x=>x.desde),k.d||0)}${k.nota?`<span class="kn">${esc(k.nota)}</span>`:''}</div>`}).join('')}</div>
+    ${sinPrev?`<p class="muted small mhasta">No hay datos de la cuenta antes del ${esc(fmtDate(ini0)||'—')}: el periodo anterior (${esc(fmtDate(P.pa))} – ${esc(fmtDate(P.pb))}) no se puede comparar.</p>`:''}
     <p class="muted small mhasta">YouTube con datos hasta el ${esc(fmtDate(yH)||'—')} (va 2-3 días por detrás; el periodo anterior se corta igual) · Instagram hasta el ${esc(fmtDate(iH)||'—')}.</p>`}
 /* 2. Evolución */
-function mEvol(E,f){const sem=((E&&E.serie)||[]).slice(-12);
-  if(!sem.length)return sinDato('Falta la serie semanal en Estadisticas.json: la añade la tarea de los domingos desde la 3.0.');
-  const leyenda=`<div class="ley">${f.red!=='instagram'&&f.fmt!=='reel'&&f.fmt!=='clip_ig'?`<span><i class="sw yt"></i>YouTube${f.fmt==='largo'?' · largos':f.fmt==='short'?' · Shorts':''}</span>`:''}${f.red!=='youtube'&&f.fmt==='todos'?'<span><i class="sw ig"></i>Instagram (cuenta)</span>':''}<span><i class="sw ln"></i>Seguidores totales</span><span class="faint">La última semana va en curso (más clara).</span></div>`;
+/* 3.1.2: la evolución se agrupa por día (hasta 31 días), por semana (hasta 6 meses) o por mes */
+function agrupacion(P){const n=diasEntre(P.a,P.b)+1;return n<=31?'dia':n<=183?'semana':'mes'}
+function evolSub(P){return {dia:'por día',semana:'por semana',mes:'por mes'}[agrupacion(P)]}
+const MES_C=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function cubos(E,P){const D=diariaDe(E);if(!D.length)return [];const g=agrupacion(P);const ini=D[0].fecha;const a0=P.a<ini?ini:P.a;const out=[];let a=a0;
+  if(g==='semana')a=addDays(a0,-((new Date(a0+'T12:00:00').getDay()+6)%7));if(g==='mes')a=a0.slice(0,8)+'01';
+  while(a<=P.b){let b=g==='dia'?a:g==='semana'?addDays(a,6):addDays(addDays(a,32).slice(0,8)+'01',-1);
+    const desde=a<P.a?P.a:a,hasta=b>P.b?P.b:b;const fs=D.filter(x=>x.fecha>=desde&&x.fecha<=hasta);
+    const ys=fs.filter(x=>x.yt).map(x=>x.yt),is=fs.filter(x=>x.ig&&x.ig.vistas!=null).map(x=>x.ig);const nd=diasEntre(desde,hasta)+1;
+    const sum=(xs,k)=>xs.reduce((s,x)=>s+(x[k]||0),0);
+    out.push({desde,hasta,parcial:ys.length<nd||is.length<nd,etiqueta:g==='dia'?niceDate(desde):g==='semana'?`Semana del ${fmtDate(desde)} al ${fmtDate(hasta)}`:`${MESES[+desde.slice(5,7)-1]} de ${desde.slice(0,4)}`,
+      corta:g==='mes'?MES_C[+desde.slice(5,7)-1]+(desde.slice(5,7)==='01'?' '+desde.slice(2,4):''):ddmmDe(desde),
+      yt:ys.length?{largos:sum(ys,'largos'),shorts:sum(ys,'shorts'),vistas:sum(ys,'largos')+sum(ys,'shorts'),horas:Math.round(10*sum(ys,'horas'))/10,subs:sum(ys,'subs'),
+        ganados:sum(ys,'ganados'),perdidos:sum(ys,'perdidos'),suscriptores:ys[ys.length-1].suscriptores}:null,
+      ig:is.length?{vistas:sum(is,'vistas'),alcance:sum(is,'alcance'),netos:sum(is,'netos'),seguidores:(is.filter(x=>x.seguidores).pop()||{}).seguidores??null}:null});
+    a=addDays(b,1)}
+  return out}
+function mEvol(E,f,P){const sem=cubos(E,P);
+  if(!sem.length)return sinDato('No hay datos de la cuenta en este periodo (empiezan el '+esc(fmtDate((diariaDe(E)[0]||{}).fecha)||'—')+').');
+  const leyenda=`<div class="ley">${f.red!=='instagram'&&f.fmt!=='reel'&&f.fmt!=='clip_ig'?`<span><i class="sw yt"></i>YouTube${f.fmt==='largo'?' · largos':f.fmt==='short'?' · Shorts':''}</span>`:''}${f.red!=='youtube'&&f.fmt==='todos'?'<span><i class="sw ig"></i>Instagram (cuenta)</span>':''}<span><i class="sw ln"></i>Seguidores totales</span><span class="faint">Más claro: tramo con días aún sin datos.</span></div>`;
   const nota=['reel','clip_ig'].includes(f.fmt)?sinDato('Instagram no separa las vistas de la cuenta por formato: con Reels o Clips solo sale la línea de seguidores.'):'';
   return evolSvg(sem,f.red,f.fmt)+leyenda+nota}
 /* 3. Frente a tu mediana */
@@ -1891,6 +1932,40 @@ function mEmbudo(E,M,f,P,enP){const R=[];const pm=(s,v)=>v?1000*s/v:null;
   return `<div class="emb">${R.map(([l,v,s,p,n])=>`<div class="embr"><div class="row"><b>${esc(l)}</b><span class="grow"></span>${p!=null?`<b class="embv">${nES(p,1)}</b><span class="muted small">por 1.000</span>`:'<span class="faint small">sin dato</span>'}</div>
     <div class="embb"><i style="width:${p!=null&&mx?Math.max(2,100*p/mx):0}%"></i></div><span class="muted small">${nES(v)} vistas → ${s==null?'—':(s>0?'+':'')+nES(s)} seguidores · ${esc(n)}</span></div>`).join('')}</div>
     <p class="muted small">Leads por pieza, con la 3.2 (Nutri OS).</p>`}
+/* ---------- 3.1.2: Descargar CSV (Moha: exportar «en .csv […] como hacer youtube studio»). Exporta lo que se ve:
+   periodo, red y formato. Pensado para Excel y Google Sheets en español: «;», coma decimal, UTF-8 con BOM, fechas AAAA-MM-DD. ---------- */
+const csvNum=v=>v==null||v===''||!isFinite(v)?'':String(Math.round(Number(v)*100)/100).replace('.',',');
+const csvTxt=v=>{v=v==null?'':String(v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvLinea=(cols,tipos)=>cols.map((v,i)=>tipos[i]==='n'?csvNum(v):csvTxt(v)).join(';');
+function csvTexto(cab,tipos,filas){return '\uFEFF'+[cab.map(csvTxt).join(';'),...filas.map(f=>csvLinea(f,tipos))].join('\r\n')+'\r\n'}
+function csvPiezas(M,f,P){const xs=filtraPiezas(M,f).filter(x=>x.p.fecha>=P.a&&x.p.fecha<=P.b).sort((a,b)=>(a.p.fecha+(a.p.hora||'')).localeCompare(b.p.fecha+(b.p.hora||'')));
+  const C=[['Fecha','t'],['Hora','t'],['Red','t'],['Formato','t'],['Título','t'],['URL','t'],['Ficha','t'],['Vistas a 7 días','n'],['Vistas a 28 días','n'],['Vistas ahora','n'],
+    ['Alcance','n'],['Me gusta','n'],['Comentarios','n'],['Guardados','n'],['Compartidos','n'],['% visto','n'],['Siguen a los 30 s (%)','n'],['CTR (%)','n'],['Impresiones','n'],
+    ['Ven más de 3 s (%)','n'],['Tiempo medio visto (s)','n'],['Suscriptores o seguidores','n'],['× mediana a 7 días','n'],['Pilar','t'],['Escalón','t'],['Tipo de gancho','t'],['Estilo','t'],['Objetivo','t'],['Medida','t']];
+  const filas=xs.map(x=>{const p=x.p,m7=(x.m7||{}).m||{},m28=(x.m28||{}).m||{},a=p.ahora||{};const m=x.m7?m7:a;const pr=p.props||{};
+    const ficha=hrefPieza(p).startsWith('#/n/')?decodeURIComponent(hrefPieza(p).slice(4)):'';
+    const segs=p.red==='youtube'?(m28.subs??m7.subs):(m.seguidores??a.seguidores);
+    return [p.fecha,p.hora||'',RED_TXT[p.red]||p.red,CL_TXT[p.clase]||p.clase,x.titulo,p.url||'',ficha,m7.vistas,m28.vistas,a.vistas,m.alcance,m.likes??a.likes,m.comentarios??a.comentarios,
+      m.guardados??a.guardados,m.compartidos??a.compartidos,m7.porcentaje_visto,m7.retencion_30s,m7.ctr,m7.impresiones,m.pct_mas_3s,m.tiempo_medio_seg,segs,x.r7,
+      pr.pilar||'',pr.escalon||'',pr.tipo_gancho||'',pr.estilo||'',pr.objetivo||'',x.m7?(x.m7.aprox?'a 7 días (aprox.)':'a 7 días'):'al momento']});
+  return csvTexto(C.map(c=>c[0]),C.map(c=>c[1]),filas)}
+function csvEvolucion(E,f,P){const cs=cubos(E,P);const yt=f.red!=='instagram',ig=f.red!=='youtube';
+  const C=[['Desde','t'],['Hasta','t'],['Completo','t']];
+  if(yt)C.push(['YouTube · vistas','n'],['YouTube · vistas de largos','n'],['YouTube · vistas de Shorts','n'],['YouTube · horas vistas','n'],['YouTube · suscriptores ganados','n'],['YouTube · suscriptores perdidos','n'],['YouTube · suscriptores netos','n'],['YouTube · suscriptores al final','n']);
+  if(ig)C.push(['Instagram · vistas de la cuenta','n'],['Instagram · alcance (suma diaria)','n'],['Instagram · seguidores netos','n'],['Instagram · seguidores al final','n']);
+  const filas=cs.map(c=>{const r=[c.desde,c.hasta,c.parcial?'no':'sí'];const y=c.yt||{},i=c.ig||{};
+    if(yt)r.push(y.vistas,y.largos,y.shorts,y.horas,y.ganados,y.perdidos,y.subs,y.suscriptores);
+    if(ig)r.push(i.vistas,i.alcance,i.netos,i.seguidores);return r});
+  return csvTexto(C.map(c=>c[0]),C.map(c=>c[1]),filas)}
+async function descargarCSV(E,M,f,P){
+  if(!M||!M.piezas){toast('Aún no hay métricas que exportar',1);return}
+  const suf=`${P.a}_${P.b}${f.red!=='todo'?'_'+f.red:''}${f.fmt!=='todos'?'_'+f.fmt:''}`;
+  const files=[new File([csvPiezas(M,f,P)],`piezas_${suf}.csv`,{type:'text/csv'}),new File([csvEvolucion(E,f,P)],`evolucion_${suf}.csv`,{type:'text/csv'})];
+  if(navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files})){ // móvil: compartir (Guardar en Archivos, Drive, WhatsApp…)
+    try{await navigator.share({files,title:'Métricas · Panel'});return}catch(e){if(e.name==='AbortError')return}}
+  for(const fl of files){const u=URL.createObjectURL(fl);const a=document.createElement('a');a.href=u;a.download=fl.name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),4000);await new Promise(r=>setTimeout(r,400))}
+  toast('Descargados: '+files.map(x=>x.name).join(' y '))}
 /* ---------- Ficha publicada: bloque Rendimiento (apartado 2 del diseño) ---------- */
 function rendimientoHtml(ps,M){if(!M||!ps.length)return '';
   const card=p=>{const x=filaPieza(M,p);const b7=medClase(M,p.clase,'7'),b28=medClase(M,p.clase,'28');
