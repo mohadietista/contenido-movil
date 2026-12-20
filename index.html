@@ -953,7 +953,23 @@ details.eact[open]>summary{margin-bottom:8px}details.eact>summary svg.ui{width:1
 .pasos li{position:relative;padding:3px 0 3px 4px;font-size:14px}.pasos li::before{content:'';position:absolute;left:-20px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--line)}
 .pasos li.ya::before{background:var(--ok)}.pasos li.cur::before{background:var(--accent);animation:latir 1.8s infinite}
 .pasos .h{color:var(--muted);font-size:12px;margin-right:6px;font-variant-numeric:tabular-nums}
-main.page.vfirst h1.ptitle{margin-top:16px;font-size:24px}.vtop{margin:6px 0 14px}.vtop .vprev{margin-top:0}.vtop .vver{display:flex;max-width:none;width:100%;justify-content:center;text-decoration:none}
+main.page.vfirst h1.ptitle{margin-top:16px;font-size:24px}.vtop{margin:6px 0 14px}
+.ftabs{display:flex;overflow-x:auto;max-width:100%;margin:4px 0 12px;scrollbar-width:none}.ftabs::-webkit-scrollbar{display:none}.ftabs button{white-space:nowrap;flex:none}
+.ftabs .cnt{font-size:11px;font-weight:700;color:var(--muted);background:var(--card2);border-radius:99px;padding:0 6px}
+.ftp h3.th{font-size:15px;margin:14px 0 4px}
+details.sub{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0;padding:0 12px}
+details.sub>summary{cursor:pointer;font-weight:650;font-size:15px;padding:11px 0;list-style:none}details.sub>summary::-webkit-details-marker{display:none}
+details.sub>summary::after{content:"＋";float:right;color:var(--muted);font-weight:500}details.sub[open]>summary::after{content:"－"}
+details.sub[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}details.sub .md{padding-bottom:10px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.fcard .ft{font-weight:700;font-size:15px;margin-bottom:3px}.fcard .fq{font-size:14px;line-height:1.45;color:var(--muted)}.fcard .fq p{margin:0}
+.fcard .fs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:9px;font-size:13px;color:var(--muted)}
+.fcard .fsrc{font-weight:650;color:var(--text)}
+.nv{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;border-radius:99px;padding:2px 8px;background:var(--card2);color:var(--muted)}
+.nv.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.nv.acc{background:var(--accent-soft);color:var(--accent)}
+.flink{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:650;text-decoration:none;margin-left:auto}.flink svg.ui{width:14px;height:14px}
+.fcard details.fref{border:0;padding:0;margin:6px 0 0;background:none}.fcard details.fref>summary{font-size:12px;font-weight:600;color:var(--faint);padding:2px 0}
+.fcard details.fref[open]>summary{border:0;margin:0}.fcount{margin:0 0 4px}.fresto{margin-top:14px}.vtop .vprev{margin-top:0}.vtop .vver{display:flex;max-width:none;width:100%;justify-content:center;text-decoration:none}
 .blk.fold.mas>summary h2{font-size:16px}.chatgo #chgo{display:flex;width:100%;max-width:none;justify-content:center;margin-top:6px}
 .vivo{margin:8px 0 4px}.vprev{margin-top:10px}.vprev video{display:block;width:100%;max-height:70vh;border-radius:12px;background:#000}
 .vtag{font-size:12.5px;color:var(--muted);margin:0 2px 6px}
@@ -1010,7 +1026,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.8.2';
+const APP_VERSION='3.9.0';
 const UI={chat:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2223,6 +2239,44 @@ function viewPlainNote(path,n,der){
      <div class="actions"><button class="btn" onclick="go('#/raw/${encodeURIComponent(path)}')">${ico('edit')}Editar texto</button></div>`;
   hydrate($('#md'));
 }
+/* ---------- 3.9.0: «Más información» ordenada en pestañas y fuentes en tarjetas. Moha: «toda esa info tampoco es tan
+   relevante para la parte de gestión de contenido o podíamos mostrarla más bonito y organizada […] sobre todo el tema de las
+   fuentes» → «Monta las fichas de los vídeos más bonitas con la información sí que se vea mejor». Solo cambia cómo se ve:
+   la nota de Obsidian sigue igual y el editor del Mac la lee entera. ---------- */
+function subFold(raw,abrir){ // cada «### …» plegado; el primero abierto si se pide
+  const partes=String(raw).split(/^###[ \t]+/m);const pre=partes.shift().trim();
+  let h=pre?`<div class="md">${renderMd(pre)}</div>`:'';
+  partes.forEach((p,j)=>{const nl=p.indexOf('\n');const tit=(nl<0?p:p.slice(0,nl)).trim();const cuerpo=nl<0?'':p.slice(nl+1).trim();
+    if(!cuerpo)return;const viejo=/sustituid|antiguo|anterior/i.test(tit);
+    h+=`<details class="sub"${abrir&&j===0&&!viejo?' open':''}><summary>${inlineMd(tit.replace(EMOJI_RE,'').trim())}${viejo?' <span class="faint small">· versión vieja</span>':''}</summary><div class="md">${renderMd(cuerpo)}</div></details>`});
+  return h||'<p class="vacio">Vacío.</p>'}
+function nivelDe(t){t=String(t).toLowerCase();
+  if(/meta-?an[aá]lisis|revisi[oó]n sistem|position stand|posici[oó]n|consenso|gu[ií]a/.test(t))return ['alto','ok'];
+  if(/\beca\b|ensayo|aleatori|rct|cruzado/.test(t))return ['ensayo','acc'];
+  if(/revisi[oó]n/.test(t))return ['revisión',''];
+  return [t.replace(/[*_]/g,'').slice(0,22)||'—','']}
+function fuentesHtml(raw){ // tablas «Afirmación | Fuente | Nivel» → tarjetas; lo demás, plegado
+  const L=String(raw).split('\n');const cards=[];const resto=[];let i=0;
+  const celdas=l=>l.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(x=>x.trim());
+  while(i<L.length){
+    if(/^\s*\|/.test(L[i])&&L[i+1]&&/^\s*\|?\s*:?-{3,}/.test(L[i+1])){
+      const cab=celdas(L[i]).map(x=>x.toLowerCase());const ca=cab.findIndex(x=>/afirmaci|dato|qu[eé] dice|idea|cifra/.test(x));
+      const cf=cab.findIndex(x=>/fuente|referencia|estudio|cita/.test(x));const cn=cab.findIndex(x=>/nivel|dise[ñn]o|tipo/.test(x));
+      i+=2;const filas=[];while(i<L.length&&/^\s*\|/.test(L[i])){filas.push(celdas(L[i]));i++}
+      if(ca<0||cf<0){resto.push(L.slice(i-filas.length-2,i).join('\n'));continue}
+      for(const r of filas){const af=r[ca]||'',fu=r[cf]||'',ni=cn>=0?r[cn]||'':'';
+        const doi=(fu.match(/10\.\d{4,9}\/[^\s;,)|]+/)||[])[0];const pmid=(fu.match(/PMID:?\s*(\d{6,9})/i)||[])[1];
+        const url=doi?'https://doi.org/'+doi.replace(/\.$/,''):pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':((fu.match(/https?:\/\/[^\s)|]+/)||[])[0]||'');
+        const autor=(fu.match(/^[^,.;]+/)||[''])[0].replace(/[*_]/g,'').trim();const anio=(fu.match(/\b(19|20)\d{2}\b/)||[''])[0];
+        const [nv,cl]=nivelDe(ni);
+        const plano=af.replace(/\*\*|__|[*_`]/g,'').replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g,'$2').trim();
+        const lead=(af.match(/^\*\*([^*]{3,80}?)[.:]?\*\*/)||[])[1];const resto2=lead?plano.slice(plano.indexOf(lead)+lead.length).replace(/^[.:\s]+/,''):plano;
+        const corto=resto2.length>150?resto2.slice(0,150).replace(/\s+\S*$/,'')+'…':resto2;
+        cards.push(`<div class="fcard">${lead?`<div class="ft">${esc(lead)}</div>`:''}<div class="fq">${esc(corto)}</div><div class="fs"><span class="fsrc">${esc(autor)}${anio?' · '+anio:''}</span>${ni?`<span class="nv ${cl}">${esc(nv)}</span>`:''}${url?`<a class="flink" href="${esc(url)}" target="_blank" rel="noopener">${ico('link')}Ver estudio</a>`:''}</div><details class="sub fref"><summary>Leer entero y referencia</summary><div class="md">${renderMd(af)}</div><div class="md small faint">${renderMd(fu)}${ni?`<p>${inlineMd(ni)}</p>`:''}</div></details></div>`)}
+      continue}
+    resto.push(L[i]);i++}
+  const r=resto.join('\n').trim();
+  return (cards.length?`<p class="faint small fcount">${cards.length} fuente${cards.length>1?'s':''}</p>${cards.join('')}`:'')+(r?(cards.length?`<div class="fresto">${subFold(r,false)}</div>`:subFold(r,true)):'')}
 async function viewNote(path){
   if(!S.tree.has(path)){$('#app').innerHTML=backBar('')+`<main><div class="center">Esta nota ya no existe o ha cambiado de sitio.</div></main>`;return}
   const n=parseNote(path,await getText(path));const fm=n.fm;const isC=fm.tipo==='contenido';
@@ -2318,7 +2372,18 @@ async function viewNote(path){
      salga el vídeo primero el resumen, la investigación, etc. que salga oculto porque interesa poco una vez se está editando el vídeo»). */
   const vfirst=(red==='reels'||red==='youtube')&&!!fm.bruto&&!publicado;
   if(vfirst){const ed=blocks.filter(b=>b.cat==='edicion'),resto=blocks.filter(b=>b.cat!=='edicion'&&b.t!==null);
-    blocks.length=0;blocks.push(...ed,{t:null,html:`<details class="blk fold mas"><summary><h2>Más información</h2>${ico('down')}</summary><div class="fb">${props}${resto.map(b=>b.html).join('')}</div></details>`})}
+    const tb={guion:[],fuentes:[],idea:[],titulo:[],datos:[]};
+    for(const b of resto){const t=String(b.t||'').toLowerCase();const k=/^sec\d+$/.test(b.id||'')?+b.id.slice(3):-1;const raw=k>=0?S.secText[k]||'':'';
+      if(k<0||!raw){tb.datos.push(b.html);continue}
+      if(/gui[oó]n/.test(t))tb.guion.push(subFold(red==='reels'?guionReel(raw):raw,true));
+      else if(/investigaci|fuente|evidencia|bibliograf/.test(t))tb.fuentes.push(fuentesHtml(raw));
+      else if(/trabajo sobre|t[ií]tulo|miniatura|packaging|paquet/.test(t))tb.titulo.push(subFold(raw,true));
+      else if(/resumen|idea|validaci|audiencia|promesa|enfoque/.test(t))tb.idea.push(`${t==='resumen'?'':`<h3 class="th">${esc(b.t)}</h3>`}${subFold(raw,true)}`);
+      else tb.datos.push(b.html)}
+    const T=[['guion','Guion'],['fuentes','Fuentes'],['idea','Idea'],['titulo','Título y miniatura'],['datos','Datos']].filter(([k])=>k==='datos'||tb[k].length);
+    blocks.length=0;blocks.push(...ed,{t:null,html:`<details class="blk fold mas"><summary><h2>Más información</h2>${ico('down')}</summary><div class="fb">
+      <div class="vsw ftabs" role="tablist">${T.map((x,j)=>`<button role="tab" data-ft="${x[0]}" class="${j?'':'on'}">${x[1]}${x[0]==='fuentes'?` <span class="cnt">${(tb.fuentes.join('').match(/class="fcard"/g)||[]).length||''}</span>`:''}</button>`).join('')}</div>
+      ${T.map((x,j)=>`<div class="ftp" data-ftp="${x[0]}"${j?' hidden':''}>${x[0]==='datos'?props+tb.datos.join(''):tb[x[0]].join('')}</div>`).join('')}</div></details>`})}
   /* 3.8.0: en vez del chat de la ficha, un botón que abre el chat general con el vídeo ya nombrado. Moha: «Abajo del todo
      que sale lo de pregunta lo que quieras, eso sobra también tiene que haber un botón que abra el chat general». Los
      mensajes antiguos de la ficha se pueden seguir leyendo, plegados. */
@@ -2334,6 +2399,8 @@ async function viewNote(path){
      ${vfirst?`<div id="vtop" class="vtop" hidden></div>`:`${props}${nav}`}<div id="md">${blocks.map(b=>b.html).join('')}</div>${der}<p class="path">${esc(path)}</p></main>`;
   hydrate($('#app'));if($('#edit'))bindEdit(path,fm);if($('#vivo'))pintarVivo(path,fm);bindChat(path);
   if(['pendiente','respondiendo'].includes(fm.chat))esperaChat(path);
+  document.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('[data-ftp]').forEach(p=>p.hidden=p.dataset.ftp!==b.dataset.ft)});
   const cg=$('#chgo');if(cg)cg.onclick=()=>{const k='chat:'+CHAT_GENERAL;const v=store.get(k,'');if(!v.includes(n.title))store.set(k,(v?v.replace(/\s*$/,'\n'):'')+`Sobre «${n.title}»: `);go('#/chat')};
   if(S.focoEd===path){S.focoEd=null;setTimeout(()=>{const ed=$('#edit');if(!ed)return;ed.scrollIntoView({block:'start'});const ta=$('#e_ind')||$('#e_corr');if(ta)ta.focus({preventScroll:true})},120)} // tras el scroll del render
   $('#p_trash').onclick=()=>esDescarteSimple(path)?descartarYa(path):go('#/descartar/'+encodeURIComponent(path));
