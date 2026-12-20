@@ -992,7 +992,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.5.0';
+const APP_VERSION='3.6.0';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2763,8 +2763,8 @@ function pasosHtml(e,max=10){const ps=(e&&e.pasos)||[];const xs=ps.slice(-max);
   return `<ol class="pasos">${ps.length>max?`<li class="ya"><span class="h"></span><span class="muted">${ps.length-max} pasos antes</span></li>`:''}${xs.map((p,i)=>`<li class="${!e.terminado&&i===xs.length-1?'cur':'ya'}"><span class="h">${esc(horaTxt(p.hora))}</span>${esc(p.paso)}</li>`).join('')}</ol>`}
 /* 3.3.1: pestaña Editor rediseñada (Moha: «creo que podemos hacerlo mucho más bonito»). Tarjeta «Ahora» con el fotograma,
    la barra de pasos y el tiempo que lleva; cola con miniaturas; actividad en línea de tiempo; ediciones de estos días. */
-const ETAPAS=[['bruto','Bruto',/revis|bruto|empieza/i],['corte','Corte',/corte/i],['subt','Subtítulos',/subt[ií]t/i],['rec','Recursos',/recurso|gr[aá]fic|im[aá]gen/i],
-  ['color','Color',/color/i],['sonido','Sonido',/sonido|m[uú]sica|audio/i],['exp','Exportar',/export/i]];
+const ETAPAS=[['plan','Plan',/direcci[oó]n|plan del v/i],['bruto','Bruto',/revisando el bruto|bruto/i],['corte','Corte',/corte/i],['subt','Subtítulos',/subt[ií]t/i],['rec','Recursos',/recurso|gr[aá]fic|im[aá]gen/i],
+  ['color','Color',/color/i],['sonido','Sonido',/sonido|m[uú]sica|audio/i],['exp','Exportar',/export/i],['rev','Revisión',/revisi[oó]n del director|cambios del director/i]];
 function etapaDe(e){if(!e)return -1;if(e.terminado&&e.resultado==='hecho')return ETAPAS.length;let k=-1;
   for(const p of e.pasos||[])ETAPAS.forEach((x,i)=>{if(x[2].test(p.paso)&&i>k)k=i});return k}
 function stepper(e){const k=etapaDe(e);
@@ -2859,7 +2859,7 @@ async function pintarVivo(path,fm){
       else if(fm.bruto)h+=`<div class="aviso">El Mac lo verá en su próxima vuelta (como mucho 2 min).${otro}</div>`}}
   if(e&&(trabajando||!e.terminado||Date.now()-Date.parse(e.actualizado)<864e5))h+=`<div id="vpasos">${pasosHtml(e,8)}</div>`;
   const pv=e&&e.previa;
-  if(pv){const tipo=e.previa_tipo==='corte'?'El corte, sin acabar (sin subtítulos ni recursos)':e.previa_tipo==='anterior'?'La versión anterior (la que se está corrigiendo)':'El editado, en calidad baja para verlo rápido';
+  if(pv){const tipo=e.previa_tipo==='corte'?'El corte, sin acabar (sin subtítulos ni recursos)':e.previa_tipo==='montaje'?'El montaje, mientras lo revisa el director':e.previa_tipo==='anterior'?'La versión anterior (la que se está corrigiendo)':'El editado, en calidad baja para verlo rápido';
     h+=`<div class="vprev"><div class="vtag">${esc(tipo)} · ${esc(horaTxt(e.previa_hora))}</div><video id="vv" controls playsinline preload="metadata"></video>
       <div class="eb"><button class="btn primary" id="vcorr">${ico('edit')}Corregir aquí · <span id="vt">0:00</span></button></div>
       ${revisar?'':`<label class="f" id="apw">Apuntes para cuando termine<textarea class="inp" id="e_apuntes" placeholder="Lo que quieras cambiar. Al acabar la edición pasan a Correcciones."></textarea></label>`}</div>`}
