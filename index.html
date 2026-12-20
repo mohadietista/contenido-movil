@@ -637,6 +637,7 @@ a{color:var(--accent)}
 .paso::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
 .tetoca{display:inline-flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.2px;text-transform:uppercase;color:#fff;background:#C8507A;border-radius:5px;padding:1px 7px;line-height:1.6}
 :root[data-theme=dark] .tetoca{background:#B8456D}
+.tetoca.juntos{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .colnote{font-size:12px;color:var(--muted);font-weight:500}
 /* 3.1.5: en columnas estrechas la nota baja a su propia línea en vez de apretarse */
 .col>summary{flex-wrap:wrap;row-gap:2px;min-width:0}
@@ -870,15 +871,65 @@ details.blk.fold>.fb{padding-bottom:12px;position:relative}details.blk.fold>.fb 
 .dot.activo{background:var(--ok);box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent);animation:latir 1.8s infinite}
 .dot.quieto{background:var(--ok)}.dot.mudo{background:var(--danger)}
 @keyframes latir{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.edpg .sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
-.edpg h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px;font-weight:650}
-.edpg .big{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:650}
-.edpg .lst{list-style:none;margin:0;padding:0}.edpg .lst li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px;align-items:baseline}
-.edpg .lst li:first-child{border-top:0}.edpg .lst .h{color:var(--muted);font-size:12.5px;flex:none;min-width:42px;font-variant-numeric:tabular-nums}
-.edpg .lst a{font-weight:600;text-decoration:none}.edpg .vacio{color:var(--muted);font-size:14px}
+.edpg{max-width:1080px}
+.estrip{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.echip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--muted);white-space:nowrap}
+.echip b{color:var(--text);font-variant-numeric:tabular-nums}.echip em{font-style:normal;color:var(--faint)}
+.echip.activo,.echip.quieto{color:var(--text);font-weight:600}.echip.mudo{color:var(--danger);font-weight:600;border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.ahora{display:flex;gap:18px;align-items:flex-start;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.ahora.activo{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--card)) 0%,var(--card) 60%);border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+.ahora.mudo{background:color-mix(in srgb,var(--danger) 7%,var(--card));border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.ah-tx{flex:1;min-width:0}.ah-tx h2{font-size:22px;line-height:1.2;margin:4px 0 4px;font-weight:720;letter-spacing:-.3px}
+.ah-tx h2 a{color:inherit;text-decoration:none}.ah-tx p{margin:2px 0}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+.ahora.mudo .eyebrow{color:var(--danger)}.ahora.quieto .eyebrow{color:var(--ok)}
+.ah-ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent)}
+.ahora.mudo .ah-ic{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}.ah-ic.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.ah-foto{flex:none}.hfoto{display:block;width:92px;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:var(--card2);box-shadow:var(--shadow-lg)}
+.hfoto.vacia,.mini.vacia,.efoto.vacia{display:grid;place-items:center;color:var(--faint)}
+.ah-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.ah-bt .btn{text-decoration:none}
+.stp{display:flex;list-style:none;margin:14px 0 0;padding:0;gap:0}
+.stp li{flex:1;min-width:0;position:relative;text-align:center;font-size:11.5px;color:var(--faint);font-weight:600}
+.stp li i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 6px;background:var(--card);border:2px solid var(--line);position:relative;z-index:1}
+.stp li::before{content:'';position:absolute;top:5px;left:-50%;right:50%;height:2px;background:var(--line)}.stp li:first-child::before{display:none}
+.stp li.ya{color:var(--muted)}.stp li.ya i{background:var(--ok);border-color:var(--ok)}.stp li.ya::before,.stp li.cur::before{background:var(--ok)}
+.stp li.cur{color:var(--accent)}.stp li.cur i{background:var(--accent);border-color:var(--accent);animation:latir 1.8s infinite}
+.stp li span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.pbar{height:8px;border-radius:99px;background:var(--line2,var(--line));overflow:hidden;margin:12px 0 6px}.pbar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .6s}
+.egrid{display:grid;gap:14px;margin-top:14px}
+@media(min-width:900px){.egrid{grid-template-columns:1fr 1.15fr}}
+.ecard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);margin-top:14px}.egrid .ecard{margin-top:0}
+.ech{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ech h3{margin:0;font-size:15px;font-weight:700}
+.cnt{font-size:12px;font-weight:700;color:var(--muted);background:var(--card2);border-radius:99px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.qrow{display:flex;align-items:center;gap:12px;padding:8px 6px;margin:0 -6px;border-radius:12px;text-decoration:none;color:inherit}
+a.qrow:hover{background:var(--card2)}
+.mini{width:36px;height:52px;border-radius:8px;object-fit:cover;flex:none;background:var(--card2)}
+.qt{display:block;font-weight:620;font-size:14.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.qs{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.qn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--card2);color:var(--muted);flex:none}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:14px;line-height:1.4;position:relative}
+.tl li:not(:last-child)::after{content:'';position:absolute;left:13px;top:36px;bottom:-6px;width:2px;background:var(--line)}
+.tl-ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card2);color:var(--muted)}
+.tl-ic svg.ui{width:15px;height:15px}.tl-ic.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.tl-ic.acc{background:var(--accent-soft);color:var(--accent)}.tl-ic.warn{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.tl-h{font-size:12px;color:var(--faint);flex:none;font-variant-numeric:tabular-nums;padding-top:4px}
+.edg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.edc{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.edc:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.efw{position:relative;display:block}.eplay{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.eplay svg.ui{width:14px;height:14px}
+.efoto{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:var(--card)}
+.edc-t{font-size:13.5px;font-weight:650;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.edc-s{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.edc-s svg.ui{width:13px;height:13px}
+.est{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--card);color:var(--muted)}
+.est.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}.est.acc{color:var(--accent);background:var(--accent-soft)}.est.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.edpg .vacio{color:var(--muted);font-size:14px;margin:4px 0}.efoot{text-align:center;margin:18px auto 6px;max-width:520px}
+@media(max-width:600px){.ahora{padding:14px;gap:14px}.hfoto{width:70px}.ah-tx h2{font-size:19px}.ah-ic{width:44px;height:44px}
+  .stp li span{visibility:hidden}.stp li.cur span{visibility:visible;overflow:visible;font-size:11.5px}
+  .ah-bt{flex-direction:column}.ah-bt .btn{width:100%;max-width:none;justify-content:center}}
 .pasos{list-style:none;margin:8px 0 4px;padding:0 0 0 14px;border-left:2px solid var(--line)}
 .pasos li{position:relative;padding:3px 0 3px 4px;font-size:14px}.pasos li::before{content:'';position:absolute;left:-20px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--line)}
-.pasos li.ya::before{background:var(--ok)}.pasos li.ahora::before{background:var(--accent);animation:latir 1.8s infinite}
+.pasos li.ya::before{background:var(--ok)}.pasos li.cur::before{background:var(--accent);animation:latir 1.8s infinite}
 .pasos .h{color:var(--muted);font-size:12px;margin-right:6px;font-variant-numeric:tabular-nums}
 .vivo{margin:8px 0 4px}.vprev{margin-top:10px}.vprev video{display:block;width:100%;max-height:70vh;border-radius:12px;background:#000}
 .vtag{font-size:12.5px;color:var(--muted);margin:0 2px 6px}
@@ -935,7 +986,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.3.0';
+const APP_VERSION='3.3.1';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1251,7 +1302,9 @@ const STAGES=[
 /* Le toca a Moha: un bruto grabado sin indicaciones, un editado para revisar o un editor con dudas */
 function teToca(it){if(it.kind!=='nota')return false;const e=it.editar||'';
   if(['pedido','editando','corregir'].includes(e))return false;
+  if(it.red==='youtube'&&['por_editar','indicaciones'].includes(it.fase))return false; // 3.3.1: el largo se edita conmigo en el chat, no desde la app
   return it.fase==='para_revisar'||it.fase==='por_editar'||['dudas','error','hecho'].includes(e)}
+const juntos=it=>it.kind==='nota'&&it.red==='youtube'&&['por_editar','indicaciones'].includes(it.fase);
 /* Un tablero por sección (2.7): Reels, YouTube largos, Carruseles; los clips y Shorts de Metricool, aparte */
 const REDES=[['todo','Todo'],['reels','Reels'],['youtube','YouTube'],['carruseles','Carruseles'],['clips','Shorts y clips']];
 const RECIENTE=30;const COL_MAX=6; // cada columna enseña 6 piezas; el resto, con «Ver N más» // días de «Publicado» que se ven
@@ -1421,7 +1474,7 @@ function itemCard(it){
   /* 2.10: el paso real dentro de su columna y la marca «Te toca» */
   const paso=sk==='edicion'||(sk==='idea'&&it.fase!=='idea')?`<span class="paso" style="--c:${PHASE_COLOR[it.fase]||'#8E95A3'}">${esc(phaseLabel(it.fase))}</span>`:
     it.fase==='programado'?`<span class="paso prog" style="--c:${PHASE_COLOR.programado}">Programado${it.fecha?' '+esc(ddmmDe(it.fecha)):''}</span>`:'';
-  const toca=teToca(it)?`<span class="tetoca">Te toca</span>`:'';
+  const toca=teToca(it)?`<span class="tetoca">Te toca</span>`:juntos(it)?`<span class="tetoca juntos" title="Los vídeos largos los editamos juntos: dímelo en el chat">Editar en el chat</span>`:'';
   return `${open}${cover}<div class="cbd">${toca||paso?`<div class="cflags">${toca}${paso}</div>`:''}<div class="t">${esc(it.title)}</div>${it.sig&&!['subir','subidos'].includes(sk)?`<div class="sig" title="${esc(it.sig)}"><b>Siguiente:</b> ${esc(it.sig)}</div>`:''}<div class="tags">${tagsOf(it).map(tagHtml).join('')}</div>
     ${f?`<div class="meta">${ico('cal')}<span>${esc(f)}</span></div>`:it.kind==='nota'&&stageOf(it.fase)?.k!=='idea'?`<div class="meta">${ico('cal')}<span class="faint">Sin fecha</span></div>`:''}${extra.map(x=>`<div class="meta sub">${x}</div>`).join('')}
     ${ed?`<div class="edst ${ed[1]}"><i></i>${esc(ed[0])}</div>`:''}</div>${close}`;
@@ -2650,7 +2703,7 @@ async function loadEditor(){if(!S.tree.has(EDITOR))return null;try{return JSON.p
 function tomasDe(fm){const t=fm&&fm.tomas;if(!Array.isArray(t))return [];
   return t.map(x=>typeof x==='string'?{nombre:x}:{nombre:x.nombre||x.archivo||x.ruta||x.file||'',dur:x.duracion_seg??x.duracion??x.seg??null,foto:x.fotograma||''})}
 const durTxt=s=>{if(s==null||s==='')return '';if(typeof s==='string'&&!/^\d+(\.\d+)?$/.test(s))return s;s=Math.round(+s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function bandejaHtml(items){const xs=items.filter(it=>it.kind==='nota'&&['por_editar','para_revisar'].includes(it.fase))
+function bandejaHtml(items){const xs=items.filter(it=>it.kind==='nota'&&['por_editar','para_revisar'].includes(it.fase)&&!juntos(it))
     .sort((a,b)=>(a.fase==='para_revisar'?0:1)-(b.fase==='para_revisar'?0:1)||String(b.fecha||'').localeCompare(String(a.fecha||'')));
   if(!xs.length)return '';
   return `<section class="bandeja"><div class="bhead">${ico('check')}<b>Te toca dar el visto bueno</b><span class="count">${xs.length}</span></div><div class="brow">${xs.map(it=>{
@@ -2702,28 +2755,63 @@ function vivoResumen(D){const E=D.editor||{};const m=estadoMac(D);const n=(E.ped
   const cola=[n?`${n} por editar`:'',c?`${c} por recoger`:''].filter(Boolean).join(' · ');
   return `<a class="edvivo" href="#/editor"><span class="dot ${m.k}"></span><span class="grow"><b>Editor: ${esc(m.tit)}</b><span class="sub">${esc(m.sub||cola||'Toca para ver qué ha hecho')}</span>${cola&&m.sub?`<span class="sub">${esc(cola)}</span>`:''}</span>${ico('back').replace('<svg','<svg style="transform:rotate(180deg);flex:none;width:16px;height:16px;opacity:.5"')}</a>`}
 function pasosHtml(e,max=10){const ps=(e&&e.pasos)||[];const xs=ps.slice(-max);
-  return `<ol class="pasos">${ps.length>max?`<li class="ya"><span class="h"></span><span class="muted">${ps.length-max} pasos antes</span></li>`:''}${xs.map((p,i)=>`<li class="${!e.terminado&&i===xs.length-1?'ahora':'ya'}"><span class="h">${esc(horaTxt(p.hora))}</span>${esc(p.paso)}</li>`).join('')}</ol>`}
+  return `<ol class="pasos">${ps.length>max?`<li class="ya"><span class="h"></span><span class="muted">${ps.length-max} pasos antes</span></li>`:''}${xs.map((p,i)=>`<li class="${!e.terminado&&i===xs.length-1?'cur':'ya'}"><span class="h">${esc(horaTxt(p.hora))}</span>${esc(p.paso)}</li>`).join('')}</ol>`}
+/* 3.3.1: pestaña Editor rediseñada (Moha: «creo que podemos hacerlo mucho más bonito»). Tarjeta «Ahora» con el fotograma,
+   la barra de pasos y el tiempo que lleva; cola con miniaturas; actividad en línea de tiempo; ediciones de estos días. */
+const ETAPAS=[['bruto','Bruto',/revis|bruto|empieza/i],['corte','Corte',/corte/i],['subt','Subtítulos',/subt[ií]t/i],['rec','Recursos',/recurso|gr[aá]fic|im[aá]gen/i],
+  ['color','Color',/color/i],['sonido','Sonido',/sonido|m[uú]sica|audio/i],['exp','Exportar',/export/i]];
+function etapaDe(e){if(!e)return -1;if(e.terminado&&e.resultado==='hecho')return ETAPAS.length;let k=-1;
+  for(const p of e.pasos||[])ETAPAS.forEach((x,i)=>{if(x[2].test(p.paso)&&i>k)k=i});return k}
+function stepper(e){const k=etapaDe(e);
+  return `<ol class="stp">${ETAPAS.map((x,i)=>`<li class="${i<k?'ya':i===k?'cur':''}"><i></i><span>${x[1]}</span></li>`).join('')}</ol>`}
+function fotoDe(p){const n=S.notes.find(x=>x.path===p);const f=n&&n.fm.fotograma?String(n.fm.fotograma):'';return f&&S.tree.has(f)?f:''}
+function miniHtml(p,cls='mini'){const f=fotoDe(p);return f?`<img class="blobimg ${cls}" data-path="${esc(f)}" alt="">`:`<span class="${cls} vacia">${ico('play')}</span>`}
+function durTxtMin(iso){const t=Date.parse(iso);if(isNaN(t))return '';const m=Math.round((Date.now()-t)/60000);return m<1?'menos de 1 min':m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`}
+const EV_ICO=t=>/editad|corregid/i.test(t)?['check','ok']:/dudas|falló|no terminó|problema/i.test(t)?['info','warn']:/recogido/i.test(t)?['download','acc']:/→|unido|ficha/i.test(t)?['link','acc']:['clock',''];
 async function viewEditor(keep){
-  const y=scrollY;const D=await loadDirecto(true);const E=D&&D.editor;
-  let h=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Editor</h1><div class="hsub">Qué hace el Mac con tus vídeos · se actualiza solo</div></div><button class="iconbtn" aria-label="Actualizar" onclick="viewEditor()">${ico('refresh')}</button></div></header><main class="edpg">`;
-  if(!E)h+=`<div class="sec"><p class="vacio">El Mac aún no ha mandado nada. Empieza a contar lo que hace en su próxima vuelta (cada 2 min si está encendido).</p></div>`;
-  else{const m=estadoMac(D);
-    h+=`<div class="sec"><div class="big"><span class="dot ${m.k}"></span>${esc(m.tit)}</div>${m.sub?`<p class="small" style="margin:6px 0 0">${E.que==='editando'&&E.nota&&m.k!=='mudo'?linkNota(E.nota)+esc(m.sub.replace(/^«[^»]*»/,'')):esc(m.sub)}</p>`:''}
-      <p class="small muted" style="margin:6px 0 0">${m.k==='mudo'?'':`Encendido · última señal ${esc(haceTxt(E.latido))}`}${E.desde&&m.k!=='mudo'?` · en esto desde las ${esc(horaTxt(E.desde))}`:''}</p>
-      ${E.que==='editando'&&E.nota&&(D.ediciones||{})[E.nota]?pasosHtml(D.ediciones[E.nota]):''}</div>`;
-    const P=E.pedidos||[],C=E.en_cola||[],Dr=E.en_drive||[];
-    h+=`<div class="sec"><h2>Lo siguiente</h2>${P.length+C.length+Dr.length?`<ul class="lst">
-      ${P.filter(x=>!(E.que==='editando'&&x.nota===E.nota)).map((x,i)=>`<li><span class="h">${i+1}.º</span><span class="grow">${x.tipo==='corrección'?'Corregir':'Editar'} ${linkNota(x.nota,x.titulo)}</span></li>`).join('')}
-      ${C.map(x=>`<li><span class="h">${ico('clock')}</span><span class="grow">Identificar <b>${esc(x)}</b> <span class="muted small">(saber de qué ficha es)</span></span></li>`).join('')}
-      ${Dr.map(x=>`<li><span class="h">${ico('clock')}</span><span class="grow">${x.llegando?'Llegando de Drive':'En Drive, para recoger'}: <b>${esc(x.nombre)}</b>${x.tipo==='largo'?' <span class="muted small">(YouTube)</span>':''}</span></li>`).join('')}
-      </ul>`:`<p class="vacio">Nada en cola.</p>`}</div>`;
+  const y=scrollY;const D=await loadDirecto(true);const E=(D&&D.editor)||null;const Ed=(D&&D.ediciones)||{};
+  let h=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Editor</h1><div class="hsub">Qué hace el Mac con tus vídeos · se actualiza solo</div></div><div class="hact"><button class="iconbtn" aria-label="Actualizar" onclick="viewEditor(true)">${ico('refresh')}</button></div></div></header><main class="edpg">`;
+  if(!E){h+=`<section class="ahora quieto"><div class="ah-tx"><div class="eyebrow">Sin noticias</div><h2>El Mac aún no ha mandado nada</h2><p class="muted">Empieza a contar lo que hace en su próxima vuelta (cada 2 min si está encendido).</p></div></section>`}
+  else{
+    const m=estadoMac(D);const P=(E.pedidos||[]).filter(x=>!(E.que==='editando'&&x.nota===E.nota));const C=E.en_cola||[],Dr=E.en_drive||[];
+    const hoyN=Object.values(Ed).filter(e=>e.terminado&&e.resultado==='hecho'&&String(e.actualizado).slice(0,10)===today()).length;
+    /* Franja de estado */
+    h+=`<div class="estrip"><span class="echip ${m.k}"><span class="dot ${m.k}"></span>${m.k==='mudo'?'Mac sin señal':'Mac encendido'}<em>${m.k==='mudo'?esc(E.latido?'desde las '+horaTxt(E.latido):''):'comprobado '+esc(haceTxt(E.latido))}</em></span>
+      <span class="echip"><b>${P.length}</b> por editar</span><span class="echip"><b>${C.length+Dr.length}</b> por recoger</span><span class="echip"><b>${hoyN}</b> hecha${hoyN===1?'':'s'} hoy</span></div>`;
+    /* Ahora */
+    const e=E.que==='editando'&&E.nota?Ed[E.nota]:null;
+    if(m.k==='mudo')h+=`<section class="ahora mudo"><span class="ah-ic">${ico('info')}</span><div class="ah-tx"><div class="eyebrow">El Mac no responde</div><h2>Puede estar apagado o dormido</h2>
+      <p class="muted">Última señal: ${esc(horaTxt(E.latido)||'—')}. Al encenderlo sigue donde lo dejó${E.que&&E.que!=='esperando'?`: estaba ${esc((QUE_TXT[E.que]||E.que).toLowerCase())}${E.nota?' «'+esc(tituloNota(E.nota))+'»':''}`:''}.</p></div></section>`;
+    else if(E.que==='editando'&&E.nota){const u=ultimoPaso(e);
+      h+=`<section class="ahora activo"><a class="ah-foto" href="#/n/${encodeURIComponent(E.nota)}">${miniHtml(E.nota,'hfoto')}</a><div class="ah-tx">
+        <div class="eyebrow"><span class="dot activo"></span>Editando ahora${e&&e.version&&e.version!=='v1'?' · corrección '+esc(e.version):''}</div>
+        <h2>${linkNota(E.nota)}</h2>
+        <p class="muted">${u?esc(u.paso)+' · ':''}lleva ${esc(durTxtMin((e&&e.inicio)||E.desde))}</p>
+        ${e&&(e.pasos||[]).length>1?stepper(e):''}
+        <div class="ah-bt"><a class="btn inline" href="#/n/${encodeURIComponent(E.nota)}">${ico('file')}Abrir la ficha</a>${e&&e.previa?`<a class="btn inline primary" href="#/n/${encodeURIComponent(E.nota)}" data-ed="${esc(E.nota)}">${ico('play')}Ver ${e.previa_tipo==='corte'?'el corte':'la vista previa'}</a>`:''}</div></div></section>`}
+    else if(E.que==='recogiendo'||E.que==='identificando'){const pc=+((String(E.detalle||'').match(/\((\d+) %\)/)||[])[1]||NaN);
+      h+=`<section class="ahora activo"><span class="ah-ic">${ico(E.que==='recogiendo'?'download':'search')}</span><div class="ah-tx">
+        <div class="eyebrow"><span class="dot activo"></span>${esc(QUE_TXT[E.que])}${E.desde?' · desde las '+esc(horaTxt(E.desde)):''}</div>
+        <h2>${esc(String(E.detalle||'').replace(/:.*$/,'').replace(/ \(\d+ %\)$/,'')||QUE_TXT[E.que])}</h2>
+        ${isNaN(pc)?'':`<div class="pbar"><i style="width:${pc}%"></i></div><p class="muted small">${esc(String(E.detalle).replace(/^[^:]*:\s*/,''))}</p>`}
+        ${E.que==='recogiendo'&&P.length?`<p class="muted small">Las ediciones esperan a que termine: el Mac hace las cosas de una en una.</p>`:''}</div></section>`}
+    else h+=`<section class="ahora quieto"><span class="ah-ic ok">${ico('check')}</span><div class="ah-tx"><div class="eyebrow">Al día</div><h2>${P.length?'Va a por la siguiente edición':'Nada que hacer ahora'}</h2><p class="muted">${esc(E.detalle&&E.detalle!=='Nada pendiente'?E.detalle:P.length?'Empieza en 1-2 min.':'Cuando subas un bruto o pidas una edición, lo verás aquí.')}</p></div></section>`;
+    /* Cola y actividad */
+    const cola=P.map((x,i)=>`<a class="qrow" href="#/n/${encodeURIComponent(x.nota)}">${miniHtml(x.nota)}<span class="grow"><span class="qt">${esc(x.titulo)}</span><span class="qs">${x.tipo==='corrección'?'Corrección':'Edición'}${x.estado==='pedido'?'':''}</span></span><span class="qn">${i+1}</span></a>`).join('')
+      +C.map(x=>`<div class="qrow"><span class="mini vacia">${ico('search')}</span><span class="grow"><span class="qt">${esc(x)}</span><span class="qs">Recogido · falta saber de qué ficha es</span></span></div>`).join('')
+      +Dr.map(x=>`<div class="qrow"><span class="mini vacia">${ico('download')}</span><span class="grow"><span class="qt">${esc(x.nombre)}</span><span class="qs">${x.llegando?'Llegando a Drive':'En Drive, para recoger'}${x.tipo==='largo'?' · YouTube':''}</span></span></div>`).join('');
     const H=E.hecho||[];
-    h+=`<div class="sec"><h2>Lo que ha hecho</h2>${H.length?`<ul class="lst">${H.map(x=>`<li><span class="h">${esc(horaTxt(x.hora))}</span><span class="grow">${esc(x.texto)}</span></li>`).join('')}</ul>`:'<p class="vacio">Aún nada desde que se encendió esto.</p>'}</div>`}
-  const Ed=Object.entries((D&&D.ediciones)||{}).sort((a,b)=>String(b[1].actualizado).localeCompare(String(a[1].actualizado)));
-  if(Ed.length)h+=`<div class="sec"><h2>Ediciones de estos días</h2><ul class="lst">${Ed.map(([p,e])=>{const u=ultimoPaso(e);
-    return `<li><span class="h">${esc(horaTxt(e.actualizado))}</span><span class="grow">${linkNota(p)}<br><span class="small muted">${esc(u?u.paso:'')}${e.previa?' · con vista previa':''}</span></span></li>`}).join('')}</ul></div>`;
-  h+=`<p class="help" style="margin-top:14px">El Mac mira cada 2 min si hay algo nuevo. Si lleva más de 15 min sin dar señales, sale en rojo: suele ser que está apagado o dormido.</p></main>${tabbar('editor')}`;
-  $('#app').innerHTML=h;if(keep)scrollTo(0,y);
+    const act=H.map(x=>{const [ic,c]=EV_ICO(x.texto);return `<li><span class="tl-ic ${c}">${ico(ic)}</span><span class="grow">${esc(x.texto)}</span><span class="tl-h">${esc(horaTxt(x.hora))}</span></li>`}).join('');
+    h+=`<div class="egrid"><section class="ecard"><div class="ech"><h3>En cola</h3><span class="cnt">${P.length+C.length+Dr.length}</span></div>${cola||'<p class="vacio">Nada en cola.</p>'}</section>
+      <section class="ecard"><div class="ech"><h3>Actividad</h3></div>${act?`<ol class="tl">${act}</ol>`:'<p class="vacio">Aún nada.</p>'}</section></div>`}
+  /* Ediciones de estos días */
+  const L=Object.entries(Ed).sort((a,b)=>String(b[1].actualizado).localeCompare(String(a[1].actualizado)));
+  if(L.length){const est=e=>!e.terminado?['Editando','ok']:e.resultado==='hecho'?['Para revisar','acc']:e.resultado==='dudas'?['Tiene dudas','warn']:['No terminó','warn'];
+    h+=`<section class="ecard"><div class="ech"><h3>Ediciones de estos días</h3><span class="cnt">${L.length}</span></div><div class="edg">${L.map(([p,e])=>{const [t,c]=est(e);
+      return `<a class="edc" href="#/n/${encodeURIComponent(p)}"><span class="efw">${miniHtml(p,'efoto')}${e.previa?`<span class="eplay" title="Con vista previa">${ico('play')}</span>`:''}</span><span class="edc-t">${esc(tituloNota(p))}</span><span class="edc-s"><span class="est ${c}">${t}</span>${esc(horaTxt(e.actualizado))}</span></a>`}).join('')}</div></section>`}
+  h+=`<p class="help efoot">El Mac mira cada 2 min si hay algo nuevo. Si lleva más de 15 min sin dar señales, sale en rojo: suele ser que está apagado o dormido.</p></main>${tabbar('editor')}`;
+  $('#app').innerHTML=h;fotos($('main'));if(keep)scrollTo(0,y);
+  document.querySelectorAll('[data-ed]').forEach(a=>a.addEventListener('click',()=>{S.focoEd=a.dataset.ed}));
   if(location.hash==='#/editor'&&!S.edPoll){S.edPoll=1;poll(()=>viewEditor(true))}
   if(location.hash!=='#/editor')S.edPoll=0;
 }

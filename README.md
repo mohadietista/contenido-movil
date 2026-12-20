@@ -1,5 +1,11 @@
 # Panel móvil (antes «Contenido móvil»)
 
+**Versión 3.3.1 (20-12-2026): pestaña Editor rediseñada y «Te toca» de los largos.** Moha: «creo que podemos hacerlo mucho más bonito» y «¿Por qué sigue diciendo que me toca si ya lo he unido a la idea?».
+
+- **Editor:** franja de estado (Mac encendido o sin señal, por editar, por recoger, hechas hoy); tarjeta grande **Ahora** con el fotograma de la ficha, el paso, el tiempo que lleva y una barra de pasos (Bruto · Corte · Subtítulos · Recursos · Color · Sonido · Exportar; en el móvil solo se lee el actual), botones «Abrir la ficha» y «Ver el corte»; al copiar de Drive, barra con el %; en rojo si el Mac no responde, con lo que estaba haciendo; «Al día» si no hay nada. Debajo, **En cola** con miniaturas y número, y **Actividad** en línea de tiempo con icono por tipo; al final, **Ediciones de estos días** en tarjetas con fotograma, estado y marca de vista previa. En el ordenador, cola y actividad en dos columnas.
+- **Vídeos largos en Grabado:** ya no salen como «Te toca» ni en la bandeja del visto bueno (no se mandan a editar desde la app); llevan la marca «Editar en el chat».
+- `en_directo.py`: el latido se sube cada 4 min (antes 8), para que «comprobado hace…» no parezca parado. Caché `panel-v22`.
+
 **Versión 3.3.0 (20-12-2026): el editor en directo.** Moha: «¿Cómo podemos hacer para que yo en tiempo real pueda ver cada video que se está editando, hacer mejoras del video desde la propia app?» → «Sí, móntalos», y «quiero saber que hace el agente editor para no perderme yo tampoco».
 
 - **De dónde salen los datos:** el Mac (`~/Proyectos/Herramientas/editor/en_directo.py`, llamado por `recoger_brutos.py` y por el Claude que edita) publica en la rama **`editor`** del repo de la bóveda (no en `main`: un único commit que se sustituye cada vez, así no crece) `estado.json` y `previas/*.mp4` (540 px, unos 2-5 MB por reel). La app lo lee con la Contents API (`?ref=editor`, `Accept: application/vnd.github.raw`), cada 20 s y solo con la pantalla a la vista. CSP con `media-src 'self' blob:`.
