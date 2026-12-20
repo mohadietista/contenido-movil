@@ -909,6 +909,9 @@ a.qrow:hover{background:var(--card2)}
 .qgrp{display:flex;flex-direction:column;margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .qgrp span{font-size:12.5px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--faint);margin-top:1px}
 .qnota{font-size:12.5px;color:var(--faint);margin:6px 0 0}
+.qmov{gap:10px}.qlink{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-width:0}
+.qord{display:flex;flex-direction:column;gap:2px;flex:none}.qord .iconbtn{width:30px;height:26px;padding:0;display:grid;place-items:center;border-radius:8px}
+.qord .iconbtn svg.ui{width:16px;height:16px}.qord [data-mv="-1"] svg{transform:rotate(180deg)}.qord .iconbtn:disabled{opacity:.25}
 .qn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--card2);color:var(--muted);flex:none}
 .tl{list-style:none;margin:0;padding:0;position:relative}
 .tl li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:14px;line-height:1.4;position:relative}
@@ -989,7 +992,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.4.0';
+const APP_VERSION='3.5.0';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2770,12 +2773,24 @@ function fotoDe(p){const n=S.notes.find(x=>x.path===p);const f=n&&n.fm.fotograma
 function miniHtml(p,cls='mini'){const f=fotoDe(p);return f?`<img class="blobimg ${cls}" data-path="${esc(f)}" alt="">`:`<span class="${cls} vacia">${ico('play')}</span>`}
 function durTxtMin(iso){const t=Date.parse(iso);if(isNaN(t))return '';const m=Math.round((Date.now()-t)/60000);return m<1?'menos de 1 min':m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`}
 const EV_ICO=t=>/editad|corregid/i.test(t)?['check','ok']:/dudas|falló|no terminó|problema/i.test(t)?['info','warn']:/recogido/i.test(t)?['download','acc']:/→|unido|ficha/i.test(t)?['link','acc']:['clock',''];
+/* 3.5.0: el orden de la cola lo pone Moha (Moha: «Y no puedo poner yo el orden de edición?»). Se guarda en
+   07 Sistema/Panel/Orden de edición.json; el Mac (recoger_brutos.py, pedidos()) lo sigue antes de cada edición. */
+const ORDEN='07 Sistema/Panel/Orden de edición.json';
+async function loadOrden(){if(S.orden)return S.orden;try{S.orden=S.tree.has(ORDEN)?(JSON.parse(await getText(ORDEN)).orden||[]):[]}catch(e){S.orden=[]}return S.orden}
+function ordenaCola(P,om){const ix=new Map((om||[]).map((p,i)=>[p,i]));const n=p=>S.notes.find(x=>x.path===p)||{fm:{}};
+  return P.map((x,k)=>[ix.has(x.nota)?ix.get(x.nota):1e6,String(n(x.nota).fm.fecha_objetivo||'9999'),String(n(x.nota).fm.editar_pedido||''),k,x])
+    .sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])||a[2].localeCompare(b[2])||a[3]-b[3]).map(z=>z[4])}
+function guardaOrden(xs){S.orden=xs;clearTimeout(S.ordT);S.ordT=setTimeout(async()=>{toast('Guardando el orden…');
+  try{const txt=JSON.stringify({orden:S.orden,actualizado:new Date().toISOString().slice(0,19)},null,1)+'\n';
+    let sha;if(S.tree.has(ORDEN)){try{sha=(await getFresh(ORDEN)).sha}catch(e){}}
+    await putText(ORDEN,txt,'Móvil: orden de edición',sha);toast('Orden guardado: el Mac lo sigue en la próxima edición')}
+  catch(e){toast('No se ha guardado el orden: '+e.message,1)}},900)}
 async function viewEditor(keep){
   const y=scrollY;const D=await loadDirecto(true);const E=(D&&D.editor)||null;const Ed=(D&&D.ediciones)||{};
   let h=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Editor</h1><div class="hsub">Qué hace el Mac con tus vídeos · se actualiza solo</div></div><div class="hact"><button class="iconbtn" aria-label="Actualizar" onclick="viewEditor(true)">${ico('refresh')}</button></div></div></header><main class="edpg">`;
   if(!E){h+=`<section class="ahora quieto"><div class="ah-tx"><div class="eyebrow">Sin noticias</div><h2>El Mac aún no ha mandado nada</h2><p class="muted">Empieza a contar lo que hace en su próxima vuelta (cada 2 min si está encendido).</p></div></section>`}
   else{
-    const m=estadoMac(D);const P=(E.pedidos||[]).filter(x=>!(E.que==='editando'&&x.nota===E.nota));const C=E.en_cola||[],Dr=E.en_drive||[];
+    const m=estadoMac(D);const P=ordenaCola((E.pedidos||[]).filter(x=>!(E.que==='editando'&&x.nota===E.nota)),await loadOrden());const C=E.en_cola||[],Dr=E.en_drive||[];
     const hoyN=Object.values(Ed).filter(e=>e.terminado&&e.resultado==='hecho'&&String(e.actualizado).slice(0,10)===today()).length;
     /* Franja de estado */
     h+=`<div class="estrip"><span class="echip ${m.k}"><span class="dot ${m.k}"></span>${m.k==='mudo'?'Mac sin señal':'Mac encendido'}<em>${m.k==='mudo'?esc(E.latido?'desde las '+horaTxt(E.latido):''):'comprobado '+esc(haceTxt(E.latido))}</em></span>
@@ -2799,7 +2814,7 @@ async function viewEditor(keep){
         ${E.que==='recogiendo'&&P.length?`<p class="muted small">Las ediciones esperan a que termine: el Mac hace las cosas de una en una.</p>`:''}</div></section>`}
     else h+=`<section class="ahora quieto"><span class="ah-ic ok">${ico('check')}</span><div class="ah-tx"><div class="eyebrow">Al día</div><h2>${P.length?'Va a por la siguiente edición':'Nada que hacer ahora'}</h2><p class="muted">${esc(E.detalle&&E.detalle!=='Nada pendiente'?E.detalle:P.length?'Empieza en 1-2 min.':'Cuando subas un bruto o pidas una edición, lo verás aquí.')}</p></div></section>`;
     /* Cola y actividad */
-    const cola=P.map((x,i)=>`<a class="qrow" href="#/n/${encodeURIComponent(x.nota)}">${miniHtml(x.nota)}<span class="grow"><span class="qt">${esc(x.titulo)}</span><span class="qs">${x.tipo==='corrección'?'Corrección':'Edición'}${x.estado==='pedido'?'':''}</span></span><span class="qn">${i+1}</span></a>`).join('')
+    const cola=P.map((x,i)=>`<div class="qrow qmov"><span class="qn">${i+1}</span><a class="qlink grow" href="#/n/${encodeURIComponent(x.nota)}">${miniHtml(x.nota)}<span class="grow"><span class="qt">${esc(x.titulo)}</span><span class="qs">${x.tipo==='corrección'?'Corrección':'Edición'}${/YouTube\//.test(x.nota)?' · YouTube':''}</span></span></a>${P.length>1?`<span class="qord"><button class="iconbtn" data-mv="-1" data-i="${i}" aria-label="Subir"${i?'':' disabled'}>${ico('down')}</button><button class="iconbtn" data-mv="1" data-i="${i}" aria-label="Bajar"${i<P.length-1?'':' disabled'}>${ico('down')}</button></span>`:''}</div>`).join('')
       +C.map(x=>`<div class="qrow"><span class="mini vacia">${ico('search')}</span><span class="grow"><span class="qt">${esc(x)}</span><span class="qs">Recogido · falta saber de qué ficha es</span></span></div>`).join('')
       +Dr.map(x=>`<div class="qrow"><span class="mini vacia">${ico('download')}</span><span class="grow"><span class="qt">${esc(x.nombre)}</span><span class="qs">${x.llegando?'Llegando a Drive':'En Drive, para recoger'}${x.tipo==='largo'?' · YouTube':''}</span></span></div>`).join('');
     /* 3.3.3: lo que no está en la cola del Mac pero va de camino (Moha: «entiendo que debería de haber más videos
@@ -2813,7 +2828,7 @@ async function viewEditor(keep){
       +grupo('Esperando el bruto','pedidas, entran en cola al subirlo a Drive',sinBruto,'Edición pedida · falta el vídeo');
     const H=E.hecho||[];
     const act=H.map(x=>{const [ic,c]=EV_ICO(x.texto);return `<li><span class="tl-ic ${c}">${ico(ic)}</span><span class="grow">${esc(x.texto)}</span><span class="tl-h">${esc(horaTxt(x.hora))}</span></li>`}).join('');
-    h+=`<div class="egrid"><section class="ecard"><div class="ech"><h3>En cola</h3><span class="cnt">${P.length+C.length+Dr.length}</span></div>${cola||'<p class="vacio">Nada en cola del Mac.</p>'}${P.length>1?`<p class="qnota">El Mac edita de uno en uno: primero lo que sale antes (fecha objetivo), luego por orden de pedido. Un vídeo largo tarda varias horas.</p>`:''}${camino}</section>
+    h+=`<div class="egrid"><section class="ecard"><div class="ech"><h3>En cola</h3><span class="cnt">${P.length+C.length+Dr.length}</span></div>${cola||'<p class="vacio">Nada en cola del Mac.</p>'}${P.length>1?`<p class="qnota">Ordénala con las flechas: el Mac sigue tu orden al empezar la siguiente edición (la que está en marcha no se para). Lo que no ordenes va por fecha de salida. Un vídeo largo tarda varias horas.</p>`:''}${camino}</section>
       <section class="ecard"><div class="ech"><h3>Actividad</h3></div>${act?`<ol class="tl">${act}</ol>`:'<p class="vacio">Aún nada.</p>'}</section></div>`}
   /* Ediciones de estos días */
   const L=Object.entries(Ed).sort((a,b)=>String(b[1].actualizado).localeCompare(String(a[1].actualizado)));
@@ -2822,6 +2837,9 @@ async function viewEditor(keep){
       return `<a class="edc" href="#/n/${encodeURIComponent(p)}"><span class="efw">${miniHtml(p,'efoto')}${e.previa?`<span class="eplay" title="Con vista previa">${ico('play')}</span>`:''}</span><span class="edc-t">${esc(tituloNota(p))}</span><span class="edc-s"><span class="est ${c}">${t}</span>${esc(horaTxt(e.actualizado))}</span></a>`}).join('')}</div></section>`}
   h+=`<p class="help efoot">El Mac mira cada 2 min si hay algo nuevo. Si lleva más de 15 min sin dar señales, sale en rojo: suele ser que está apagado o dormido.</p></main>${tabbar('editor')}`;
   $('#app').innerHTML=h;fotos($('main'));if(keep)scrollTo(0,y);
+  if(E){const P=ordenaCola((E.pedidos||[]).filter(x=>!(E.que==='editando'&&x.nota===E.nota)),S.orden||[]);
+    document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;if(j<0||j>=P.length)return;
+      const xs=P.map(x=>x.nota);[xs[i],xs[j]]=[xs[j],xs[i]];guardaOrden(xs);viewEditor(true)})}
   document.querySelectorAll('[data-ed]').forEach(a=>a.addEventListener('click',()=>{S.focoEd=a.dataset.ed}));
   if(location.hash==='#/editor'&&!S.edPoll){S.edPoll=1;poll(()=>viewEditor(true))}
   if(location.hash!=='#/editor')S.edPoll=0;
