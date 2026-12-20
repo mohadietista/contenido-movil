@@ -1028,7 +1028,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.10.1';
+const APP_VERSION='3.10.2';
 const UI={chat:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2999,13 +2999,21 @@ async function pintarVivo(path,fm){
   if(pv){const tipo=e.previa_tipo==='corte'?'El corte, sin acabar (sin subtítulos ni recursos)':e.previa_tipo==='montaje'?'El montaje, mientras lo revisa el director':e.previa_tipo==='anterior'?'La versión anterior (la que se está corrigiendo)':'El editado, en calidad baja para verlo rápido';
     h+=`<div class="vprev"><div class="vtag">${esc(tipo)} · ${esc(horaTxt(e.previa_hora))}</div><video id="vv" controls playsinline preload="metadata"></video>
       <div class="eb"><button class="btn primary" id="vcorr">${ico('edit')}Corregir aquí · <span id="vt">0:00</span></button></div>
-      ${revisar||!trabajando?'':`<label class="f" id="apw">Apuntes para cuando termine<textarea class="inp" id="e_apuntes" placeholder="Lo que quieras cambiar. Al acabar la edición pasan a Correcciones."></textarea></label>`}</div>`}
+      ${revisar||!trabajando?'':`<label class="f" id="apw">Correcciones para el editor<textarea class="inp" id="e_apuntes" placeholder="Lo que quieras cambiar, con el minuto. Una por línea."></textarea></label>
+      <div class="eb"><button class="btn primary" id="e_apsend">${ico('check')}Enviar al editor</button></div>
+      <p class="help">Si ya está editando, las aplica en una vuelta más en cuanto acabe esta. Si aún no ha empezado, entran en esta.</p>`}</div>`}
   if(top){if(pv){hv=h;h=hOldV}
     top.innerHTML=hv;top.hidden=!hv}
   box.innerHTML=h;box.dataset.previa=pv||'';
   if(pv){const v=$('#vv');previaUrl(pv).then(u=>{if(u&&$('#vv')===v)v.src=u}).catch(er=>{v.replaceWith(Object.assign(document.createElement('p'),{className:'help',textContent:'No he podido cargar la vista previa: '+er.message}))});
     const vt=$('#vt');v.addEventListener('timeupdate',()=>{vt.textContent=mmss(v.currentTime)});
     const ck='corr:'+path;const ap=$('#e_apuntes');if(ap){ap.value=store.get(ck,'');ap.addEventListener('input',()=>store.set(ck,ap.value))}
+    /* 3.10.2: los apuntes se envían (antes se quedaban en el móvil; Moha: «Iba a corregir aquí pero claro no hay botón de
+       enviar los mensajes ahora...»). Van a «Correcciones» sin marcar; el Mac, al acabar la vuelta en curso, hace otra con ellas. */
+    const as=$('#e_apsend');if(as)as.onclick=async()=>{const v=(ap&&ap.value||'').trim();if(!v){toast('Escribe qué cambiar',1);ap&&ap.focus();return}
+      as.disabled=true;try{await editNote(path,t=>{const nuevas=v.split('\n').map(l=>l.trim().replace(/^[-*]\s*/,'')).filter(Boolean).map(l=>`- [ ] (${ddmm()}) ${l}`);
+        return setSub(t,'Correcciones',[subSec(t,'Correcciones'),...nuevas].filter(Boolean).join('\n'))},'correcciones para el editor');
+        try{localStorage.removeItem(ck)}catch(e){}ap.value='';toast('Enviado al editor')}catch(e){}as.disabled=false}
     $('#vcorr').onclick=()=>{v.pause();const ta=$('#e_corr')||$('#e_apuntes');if(!ta){toast('Aquí no se puede corregir: el vídeo se está editando o ya está subido',1);return}
       const dd=ta.closest('details');if(dd)dd.open=true;
       const linea=`(${mmss(v.currentTime)}) `;ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,'\n'):'')+linea;store.set(ck,ta.value);
