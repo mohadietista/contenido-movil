@@ -1,5 +1,7 @@
 # Panel móvil (antes «Contenido móvil»)
 
+**Versión 3.6.2 (20-12-2026): Actividad plegable.** Moha: «Puedes hacer que la actividad se pueda minimizar? Así no sale todo ahí en grande abierto». En la pestaña Editor, Actividad va plegada por defecto con el número de eventos y el último en una línea; al tocarla se abre, y se recuerda cómo la dejaste. Arreglado de paso que esa línea ensanchara la página en el móvil. Caché `panel-v29`.
+
 **Versión 3.6.1 (20-12-2026): el orden de la cola ya no se deshace.** Moha: «he modificado el orden del vídeo de YouTube para que lo haga al final y cuando se ha cambiado, no sé por qué, se ha vuelto a modificar solo». El orden sí se guardaba (y el Mac lo tenía), pero la app, al abrirse desde la instantánea, no traía `Orden de edición.json` y se quedaba con el orden por fecha. Ahora la instantánea lo guarda y `loadOrden()` lo vuelve a leer cuando cambia su versión. Caché `panel-v28`.
 
 **Versión 3.6.0 (20-12-2026): director → montador → revisión.** Moha: «haz que el esfuerzo vaya en la ideación […] siempre tiene que haber alguien que dirija el contenido y lo revise al terminar». El Mac edita cada vídeo en tres fases (ver `recoger_brutos.py`): el director (esfuerzo alto) escribe el plan, el montador (medio) lo monta y el director revisa y lo devuelve con cambios (2 rondas como mucho); solo lo aprobado sube a Drive. En la app, la barra de pasos suma «Plan» y «Revisión», y la vista previa del montaje sale mientras lo revisa el director. Caché `panel-v27`.

@@ -896,7 +896,7 @@ details.blk.fold>.fb{padding-bottom:12px;position:relative}details.blk.fold>.fb 
 .stp li.cur{color:var(--accent)}.stp li.cur i{background:var(--accent);border-color:var(--accent);animation:latir 1.8s infinite}
 .stp li span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 .pbar{height:8px;border-radius:99px;background:var(--line2,var(--line));overflow:hidden;margin:12px 0 6px}.pbar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .6s}
-.egrid{display:grid;gap:14px;margin-top:14px}
+.egrid{display:grid;gap:14px;margin-top:14px}.egrid>*{min-width:0}
 @media(min-width:900px){.egrid{grid-template-columns:1fr 1.15fr}}
 .ecard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);margin-top:14px}.egrid .ecard{margin-top:0}
 .ech{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ech h3{margin:0;font-size:15px;font-weight:700}
@@ -913,6 +913,9 @@ a.qrow:hover{background:var(--card2)}
 .qord{display:flex;flex-direction:column;gap:2px;flex:none}.qord .iconbtn{width:30px;height:26px;padding:0;display:grid;place-items:center;border-radius:8px}
 .qord .iconbtn svg.ui{width:16px;height:16px}.qord [data-mv="-1"] svg{transform:rotate(180deg)}.qord .iconbtn:disabled{opacity:.25}
 .qn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--card2);color:var(--muted);flex:none}
+details.eact{align-self:start}details.eact>summary{list-style:none;cursor:pointer;margin-bottom:0}details.eact>summary::-webkit-details-marker{display:none}
+details.eact[open]>summary{margin-bottom:8px}details.eact>summary svg.ui{width:18px;height:18px;color:var(--muted);transition:transform .2s;flex:none}details.eact[open]>summary svg.ui{transform:rotate(180deg)}
+.eult{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .tl{list-style:none;margin:0;padding:0;position:relative}
 .tl li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:14px;line-height:1.4;position:relative}
 .tl li:not(:last-child)::after{content:'';position:absolute;left:13px;top:36px;bottom:-6px;width:2px;background:var(--line)}
@@ -992,7 +995,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.6.1';
+const APP_VERSION='3.6.2';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2833,7 +2836,7 @@ async function viewEditor(keep){
     const H=E.hecho||[];
     const act=H.map(x=>{const [ic,c]=EV_ICO(x.texto);return `<li><span class="tl-ic ${c}">${ico(ic)}</span><span class="grow">${esc(x.texto)}</span><span class="tl-h">${esc(horaTxt(x.hora))}</span></li>`}).join('');
     h+=`<div class="egrid"><section class="ecard"><div class="ech"><h3>En cola</h3><span class="cnt">${P.length+C.length+Dr.length}</span></div>${cola||'<p class="vacio">Nada en cola del Mac.</p>'}${P.length>1?`<p class="qnota">Ordénala con las flechas: el Mac sigue tu orden al empezar la siguiente edición (la que está en marcha no se para). Lo que no ordenes va por fecha de salida. Un vídeo largo tarda varias horas.</p>`:''}${camino}</section>
-      <section class="ecard"><div class="ech"><h3>Actividad</h3></div>${act?`<ol class="tl">${act}</ol>`:'<p class="vacio">Aún nada.</p>'}</section></div>`}
+      <details class="ecard eact"${store.get('actAbierta',false)?' open':''}><summary class="ech"><h3>Actividad</h3><span class="cnt">${H.length}</span><span class="grow eult">${H.length&&!store.get('actAbierta',false)?esc(horaTxt(H[0].hora)+' · '+H[0].texto):''}</span>${ico('down')}</summary>${act?`<ol class="tl">${act}</ol>`:'<p class="vacio">Aún nada.</p>'}</details></div>`}
   /* Ediciones de estos días */
   const L=Object.entries(Ed).sort((a,b)=>String(b[1].actualizado).localeCompare(String(a[1].actualizado)));
   if(L.length){const est=e=>!e.terminado?['Editando','ok']:e.resultado==='hecho'?['Para revisar','acc']:e.resultado==='dudas'?['Tiene dudas','warn']:['No terminó','warn'];
@@ -2845,6 +2848,8 @@ async function viewEditor(keep){
     document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=i+ +b.dataset.mv;if(j<0||j>=P.length)return;
       const xs=P.map(x=>x.nota);[xs[i],xs[j]]=[xs[j],xs[i]];guardaOrden(xs);viewEditor(true)})}
   document.querySelectorAll('[data-ed]').forEach(a=>a.addEventListener('click',()=>{S.focoEd=a.dataset.ed}));
+  /* 3.6.2: Actividad plegable (Moha: «Puedes hacer que la actividad se pueda minimizar? Así no sale todo ahí en grande abierto»). Plegada por defecto; se recuerda. */
+  const ea=document.querySelector('details.eact');if(ea)ea.addEventListener('toggle',()=>{store.set('actAbierta',ea.open);const u=ea.querySelector('.eult');if(u)u.style.display=ea.open?'none':''});
   if(location.hash==='#/editor'&&!S.edPoll){S.edPoll=1;poll(()=>viewEditor(true))}
   if(location.hash!=='#/editor')S.edPoll=0;
 }
