@@ -1,6 +1,7 @@
 import http.server, json, base64, hashlib, os, sys, urllib.parse, subprocess
 VAULT=os.path.expanduser(os.environ.get('PKM_DIR','~/Proyectos/PKM')); APP=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 files=[p for p in subprocess.run(['git','-C',VAULT,'ls-files','-z','--cached','--others','--exclude-standard'],capture_output=True).stdout.decode().split('\0') if p and os.path.isfile(os.path.join(VAULT,p))]
+EDITOR_RAMA=os.path.expanduser(os.environ.get('EN_DIRECTO_DIR','~/Proyectos/Herramientas/editor/.directo'))
 mem={}  # escrituras en memoria (no toca la bóveda)
 gone=set()  # movidos o borrados con la API de git (moveFiles), también en memoria
 def content(p):
@@ -29,6 +30,11 @@ class H(http.server.SimpleHTTPRequestHandler):
                 c=content(f)
                 if sha(c)==h: return s.js({'content':base64.b64encode(c).decode()})
             return s.js({'message':'nf'},404)
+        if '/contents/' in p and 'ref=editor' in u.query:  # rama `editor` (3.3.0): la copia local de en_directo.py
+            f=p.split('/contents/',1)[1]; fp=os.path.join(EDITOR_RAMA,f)
+            if not os.path.isfile(fp): return s.js({'message':'Not Found'},404)
+            b=open(fp,'rb').read(); s.send_response(200); s.cors()
+            s.send_header('Content-Type','video/mp4' if f.endswith('.mp4') else 'application/json'); s.send_header('Content-Length',str(len(b))); s.end_headers(); return s.wfile.write(b)
         if '/contents/' in p:
             f=p.split('/contents/',1)[1]
             if f not in mem and os.path.isdir(os.path.join(VAULT,f)):  # listado de una carpeta (moveFiles)

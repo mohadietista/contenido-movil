@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Panel mohadietista</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; connect-src https://api.github.com http://127.0.0.1:8787; frame-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; connect-src https://api.github.com http://127.0.0.1:8787; frame-src blob:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0E0F11">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -863,6 +863,25 @@ details.blk.fold>.fb{padding-bottom:12px;position:relative}details.blk.fold>.fb 
 .bpaso{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#C2185B}.bpaso.rev{color:#8A7BD6}
 :root[data-theme=dark] .bpaso{color:#E07AAE}
 .btm{font-size:12px;color:var(--muted);font-weight:600}.bdice{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 3.3.0: el editor en directo */
+.edvivo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 4px;font-size:14px}
+.edvivo .grow{min-width:0}.edvivo .sub{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--muted)}
+.dot.activo{background:var(--ok);box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent);animation:latir 1.8s infinite}
+.dot.quieto{background:var(--ok)}.dot.mudo{background:var(--danger)}
+@keyframes latir{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.edpg .sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.edpg h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px;font-weight:650}
+.edpg .big{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:650}
+.edpg .lst{list-style:none;margin:0;padding:0}.edpg .lst li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px;align-items:baseline}
+.edpg .lst li:first-child{border-top:0}.edpg .lst .h{color:var(--muted);font-size:12.5px;flex:none;min-width:42px;font-variant-numeric:tabular-nums}
+.edpg .lst a{font-weight:600;text-decoration:none}.edpg .vacio{color:var(--muted);font-size:14px}
+.pasos{list-style:none;margin:8px 0 4px;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.pasos li{position:relative;padding:3px 0 3px 4px;font-size:14px}.pasos li::before{content:'';position:absolute;left:-20px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.pasos li.ya::before{background:var(--ok)}.pasos li.ahora::before{background:var(--accent);animation:latir 1.8s infinite}
+.pasos .h{color:var(--muted);font-size:12px;margin-right:6px;font-variant-numeric:tabular-nums}
+.vivo{margin:8px 0 4px}.vprev{margin-top:10px}.vprev video{display:block;width:100%;max-height:70vh;border-radius:12px;background:#000}
+.vtag{font-size:12.5px;color:var(--muted);margin:0 2px 6px}
 .edline{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin:6px 2px 4px}.edline svg.ui{width:16px;height:16px;flex:none;margin-top:2px}
 .edline b{color:var(--text)}.edline.viejo b{color:var(--warn)}.edline a{font-weight:600;text-decoration:none}
 .tomas{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-size:13.5px}
@@ -916,7 +935,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.2.0';
+const APP_VERSION='3.3.0';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -938,7 +957,7 @@ const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path 
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',download:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',down:'<path d="M7 10l5 5 5-5"/>',
   info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
 const ico=n=>`<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[n]||''}</svg>`;
-function tabbar(on){const T=[['contenido','#/contenido','Contenido','board'],['metricas','#/metricas','Métricas','chart'],['nueva','#/nueva','Nueva idea','plus'],['ajustes','#/ajustes','Ajustes','gear']];
+function tabbar(on){const T=[['contenido','#/contenido','Contenido','board'],['metricas','#/metricas','Métricas','chart'],['editor','#/editor','Editor','wand'],['nueva','#/nueva','Nueva idea','plus'],['ajustes','#/ajustes','Ajustes','gear']];
   return `<nav class="tabbar" aria-label="Secciones">${T.map(x=>`<a href="${x[1]}" class="tb${x[0]==='nueva'?' add':''}${on===x[0]?' on':''}">${ico(x[3])}<span>${x[2]}</span></a>`).join('')}</nav>`}
 const refreshBtn=()=>`<button class="iconbtn" aria-label="Actualizar" onclick="refresh()">${ico('refresh')}</button>`;
 function goBack(){history.length>1?history.back():go('#/')}
@@ -1146,15 +1165,15 @@ function setFM(text,key,value){
 
 /* ---------- Vistas ---------- */
 function go(h){if(location.hash===h)render();else location.hash=h}
-const LIST=['#/','#/contenido','#/metricas'];
+const LIST=['#/','#/contenido','#/metricas','#/editor'];
 S.scroll={};S.cur=location.hash||'#/';
 window.addEventListener('hashchange',()=>{S.scroll[S.cur]=scrollY;S.cur=location.hash||'#/';render()});
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&S.loaded&&Date.now()-S.loadedAt>60000&&LIST.includes(location.hash||'#/'))bgRefresh()});
 function skeleton(h){
-  const tit=h==='#/nueva'?'Nueva idea':h==='#/metricas'?'Métricas':'Contenido';
+  const tit=h==='#/nueva'?'Nueva idea':h==='#/metricas'?'Métricas':h==='#/editor'?'Editor':'Contenido';
   $('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>${tit}</h1><div class="hsub" id="status">Conectando con GitHub…</div></div></div></header>
-    <main>${[110,64,64,64,140].map(hh=>`<span class="skel" style="height:${hh}px;margin-top:12px"></span>`).join('')}</main>${tabbar(h==='#/nueva'?'nueva':h==='#/metricas'?'metricas':'contenido')}`;
+    <main>${[110,64,64,64,140].map(hh=>`<span class="skel" style="height:${hh}px;margin-top:12px"></span>`).join('')}</main>${tabbar(h==='#/nueva'?'nueva':h==='#/metricas'?'metricas':h==='#/editor'?'editor':'contenido')}`;
 }
 async function render(keep){
   const h=location.hash||'#/';const y=keep?scrollY:(LIST.includes(h)&&S.scroll[h])||0;
@@ -1176,6 +1195,7 @@ async function render(keep){
     else if(h==='#/nueva')viewNew();
     else if(h==='#/contenido')await viewList();
     else if(h==='#/metricas')await viewMetricas();
+    else if(h==='#/editor')await viewEditor();
     else await viewList(); // 2.9.1: la app es solo de contenido; «Hoy» (viewHome) queda sin enlace
     done();
   }catch(e){console.error(e);$('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Panel</h1></div></div></header><main><div class="center">No he podido cargar los datos.<br><span class="small">${esc(e.message)}</span><br><br>
@@ -1469,7 +1489,7 @@ async function viewList(){
   $('#app').innerHTML=contentHeader(counts)+`
     <main class="board-wrap">${S.lastMove?`<div class="undo"><span class="grow">«${esc(S.lastMove.title)}» descartado</span><button class="btn" id="undo">Deshacer</button></div>`:''}
     <div class="sync ${avisos.length?'bad':''}">${esc(st)}${avisos.length?' · '+esc(avisos.join(' · ')):''}</div>
-    ${q?'':bandejaHtml(buildItems(pubs))+editorLinea(ed)}${resHtml}${q?'':statsLine(est)}${store.get('vista','tablero')==='lista'?listHtml(cols.filter(c=>c.k!=='subidos'||verSub))+(verSub||q?'':`<button class="btn subbtn" data-versub="1">${ico('check')}<span class="bl">Ver subidos</span><span class="bn">${L('subidos').length}</span></button>`):`<div class="board">${board}</div>`}
+    ${q?'':bandejaHtml(buildItems(pubs))+`<div id="edvivo">${S.dir&&S.dir.editor?vivoResumen(S.dir):editorLinea(ed)}</div>`}${resHtml}${q?'':statsLine(est)}${store.get('vista','tablero')==='lista'?listHtml(cols.filter(c=>c.k!=='subidos'||verSub))+(verSub||q?'':`<button class="btn subbtn" data-versub="1">${ico('check')}<span class="bl">Ver subidos</span><span class="bn">${L('subidos').length}</span></button>`):`<div class="board">${board}</div>`}
     ${aparcados.length?`<details class="group"><summary>${pill('Aparcados','#adb5bd')}<span class="count">${aparcados.length}</span></summary><div class="gcards">${aparcados.map(itemCard).join('')}</div></details>`:''}
     </main>
     ${tabbar('contenido')}`;
@@ -1485,6 +1505,8 @@ async function viewList(){
     c.open=true;c.scrollIntoView({behavior:'smooth',block:'start',inline:'start'})});
   document.querySelectorAll('[data-mas]').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.mas;S.colTodo.has(k)?S.colTodo.delete(k):S.colTodo.add(k);const y=scrollY;viewList().then(()=>scrollTo(0,y))});
   if(!ancho)document.querySelectorAll('details.col>summary').forEach(sm=>sm.addEventListener('click',()=>{const el=sm.parentElement;const o=store.get('cols3',{});o[el.dataset.k]=!el.open;store.set('cols3',o)}));
+  const pintaEd=()=>loadDirecto(true).then(D=>{const el=$('#edvivo');if(el&&D&&D.editor)el.innerHTML=vivoResumen(D)});
+  if(!q){pintaEd();poll(pintaEd)}
   const u=$('#undo');if(u)u.onclick=async()=>{const m=S.lastMove;u.disabled=true;toast('Recuperando…');
     try{if(m.p)await m.p; // 3.2.0: si el descarte aún se está guardando, se espera a que acabe
       await moveFiles(m.pairs.map(([a,b])=>[b,a]),`Móvil: recupera «${m.title}»`);S.lastMove=null;toast('Recuperado');viewList()}
@@ -2218,7 +2240,7 @@ async function viewNote(path){
       :`<h1 class="ptitle" id="ptitle" contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">${esc(n.title)}</h1>`}
      ${sigPaso(n.body)&&!publicado?`<p class="psig"><b>Siguiente paso:</b> ${inlineMd(sigPaso(n.body))}</p>`:''}
      ${props}${nav}<div id="md">${blocks.map(b=>b.html).join('')}</div>${der}<p class="path">${esc(path)}</p></main>`;
-  hydrate($('#app'));if($('#edit'))bindEdit(path,fm);
+  hydrate($('#app'));if($('#edit'))bindEdit(path,fm);if($('#vivo'))pintarVivo(path,fm);
   if(S.focoEd===path){S.focoEd=null;setTimeout(()=>{const ed=$('#edit');if(!ed)return;ed.scrollIntoView({block:'start'});const ta=$('#e_ind')||$('#e_corr');if(ta)ta.focus({preventScroll:true})},120)} // tras el scroll del render
   $('#p_trash').onclick=()=>esDescarteSimple(path)?descartarYa(path):go('#/descartar/'+encodeURIComponent(path));
   const re=()=>viewNote(path);const save=(f,sum)=>saveFields(path,f,sum).then(re,re);
@@ -2324,6 +2346,7 @@ function editPanel(path,fm,body){
   const e=fm.editar||'',f=fm.fase,st=EDIT_TXT[e];
   const trabajando=['pedido','editando','corregir'].includes(e);const revisar=f==='para_revisar';
   let h=`<section class="edit" id="edit"><div class="bhd"><h2>Indicaciones y edición</h2>${st?`<span class="edst ${st[1]}"><i></i>${esc(st[0])}</span>`:''}</div><div class="ein">`;
+  h+=`<div class="vivo" id="vivo"></div>`; // 3.3.0: pasos en directo y vista previa
   if(dice)h+=`<div class="dice">${inlineMd(dice)}</div>`;
   const tm=tomasDe(fm); // 3.1.4: fichas de varias tomas
   if(tm.length>1)h+=`<div class="tomas"><b>${tm.length} tomas</b>${tm[0].foto&&S.tree.has(tm[0].foto)?`<img class="blobimg tfoto" data-path="${esc(tm[0].foto)}" alt="Fotograma de la primera toma">`:''}<ol>${tm.map(x=>`<li><span>${esc(base(String(x.nombre)))}</span>${x.dur!=null&&x.dur!==''?`<em>${esc(durTxt(x.dur))}</em>`:''}</li>`).join('')}</ol></div>`;
@@ -2371,14 +2394,18 @@ function bindEdit(path,fm){
   btn('#e_editar',()=>editNote(path,(t,f)=>{t=setSub(t,'Indicaciones para el editor',val('#e_ind'));
     t=setFM(t,'editar','pedido');t=setFM(t,'editar_pedido',ahora());if(f.bruto)t=setFM(t,'fase','montaje');return t},'pide la edición'));
   btn('#e_cancel',()=>editNote(path,(t,f)=>{if(f.editar==='corregir')t=setSub(t,'Correcciones',subSec(t,'Correcciones').replace(/^- \[ \] /gm,'- [-] '));t=setFM(t,'editar',null);if(f.bruto)t=setFM(t,'fase',f.editar==='corregir'?'para_revisar':'indicaciones');return t},'cancela el pedido'));
+  /* 3.3.0: las correcciones (y los «Corregir aquí» apuntados mientras editaba) se guardan en el móvil hasta mandarlas */
+  const ck='corr:'+path;const tc=$('#e_corr');
+  if(tc){const b=store.get(ck,'');if(b&&!tc.value)tc.value=b;tc.addEventListener('input',()=>store.set(ck,tc.value))}
+  const limpiaCorr=()=>{try{localStorage.removeItem(ck)}catch(e){}};
   const c=$('#e_corregir');if(c)c.onclick=async()=>{const v=val('#e_corr');if(!v){toast('Escribe qué cambiar',1);$('#e_corr').focus();return}
     document.querySelectorAll('.edit .btn').forEach(x=>x.disabled=true);
     try{await editNote(path,t=>{const nuevas=v.split('\n').map(l=>l.trim().replace(/^[-*]\s*/,'')).filter(Boolean).map(l=>`- [ ] (${ddmm()}) ${l}`);
       t=setSub(t,'Correcciones',[subSec(t,'Correcciones'),...nuevas].filter(Boolean).join('\n'));
-      t=setFM(t,'editar','corregir');t=setFM(t,'editar_pedido',ahora());return setFM(t,'fase','montaje')},'corrección')}catch(e){}again()};
+      t=setFM(t,'editar','corregir');t=setFM(t,'editar_pedido',ahora());return setFM(t,'fase','montaje')},'corrección');limpiaCorr()}catch(e){}again()};
   const a=$('#e_aprobar');if(a)a.onclick=async()=>{if(val('#e_corr')){toast('Tienes una corrección escrita: dale a Corregir o bórrala',1);return}
     document.querySelectorAll('.edit .btn').forEach(x=>x.disabled=true);
-    try{await editNote(path,t=>setFM(setFM(t,'editar','aprobado'),'fase','programar'),'aprobado')}catch(e){}again()};
+    try{await editNote(path,t=>setFM(setFM(t,'editar','aprobado'),'fase','programar'),'aprobado');limpiaCorr()}catch(e){}again()};
   const u=$('#e_unir1');if(u)u.onclick=()=>unir(path,u.dataset.to);
 }
 /* Une un «Grabado» suelto a su idea: la idea se queda con el bruto, el fotograma, lo que dice, las indicaciones y la
@@ -2642,6 +2669,98 @@ function editorLinea(ed){
   if(ed.ultimo&&ed.ultimo.nombre)partes.push(`Último recogido: ${ed.ultimo.ficha&&S.tree.has(ed.ultimo.ficha)?`<a href="#/n/${encodeURIComponent(ed.ultimo.ficha)}">${esc(ed.ultimo.nombre)}</a>`:`<b>${esc(ed.ultimo.nombre)}</b>`}${ed.ultimo.fecha?', '+esc(haceTxt(ed.ultimo.fecha)):''}`);
   const hora=isNaN(t)?'':new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
   return `<div class="edline${viejo?' viejo':''}">${ico(viejo?'info':'clock')}<span>${viejo?`<b>El Mac no ha pasado desde las ${esc(hora||'—')}${!isNaN(t)&&Date.now()-t>864e5?' del '+esc(fmtDate(new Date(t).toISOString().slice(0,10))):''}.</b> `:''}${partes.join(' · ')||'Nada nuevo en Drive.'}</span></div>`}
+/* ---------- 3.3.0: el editor en directo. Moha: «¿Cómo podemos hacer para que yo en tiempo real pueda ver cada video que
+   se está editando, hacer mejoras del video desde la propia app?» y «quiero saber que hace el agente editor para no
+   perderme yo tampoco». El Mac (Herramientas/editor/en_directo.py) publica en la rama `editor` del repo un estado.json
+   (agente: qué hace, Drive, cola, pedidos, hecho, latido; cada edición: pasos y vista previa) y previas/*.mp4. ---------- */
+const DIR_REF='editor',MAC_MUDO=15*60000;
+async function ghRaw(path,ref,blob){
+  const r=await fetch(`${cfg.api}/repos/${cfg.repo}/contents/${encPath(path)}?ref=${encodeURIComponent(ref)}`,{cache:'no-store',headers:{'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github.raw'}});
+  if(r.status===404)return null;if(!r.ok)throw new Error('GitHub '+r.status);return blob?r.blob():r.json()}
+async function loadDirecto(force){if(!force&&S.dirAt&&Date.now()-S.dirAt<15000)return S.dir;
+  try{S.dir=await ghRaw('estado.json',DIR_REF)}catch(e){console.warn(e)}S.dirAt=Date.now();return S.dir}
+S.vids={};
+async function previaUrl(p){if(S.vids[p])return S.vids[p];const b=await ghRaw(p,DIR_REF,true);return b?(S.vids[p]=URL.createObjectURL(b)):null}
+/* un solo sondeo a la vez, cada 20 s, solo con la pantalla a la vista y mientras sigas en la misma página */
+function poll(fn,ms=20000){clearInterval(S.pollT);const h=location.hash;S.pollT=setInterval(()=>{if(location.hash!==h){clearInterval(S.pollT);return}if(document.visibilityState==='visible')fn()},ms)}
+function macVivo(D){const t=Date.parse(D&&D.editor&&D.editor.latido);return !isNaN(t)&&Date.now()-t<MAC_MUDO}
+function horaTxt(iso){const t=Date.parse(iso);if(isNaN(t))return '';const d=new Date(t);const hm=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  return iso.slice(0,10)===today()?hm:`${d.getDate()}/${d.getMonth()+1} ${hm}`}
+const mmss=x=>{x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+const QUE_TXT={editando:'Editando',recogiendo:'Recogiendo de Drive',identificando:'Identificando un bruto',revisando:'Revisando',esperando:'Encendido, sin nada que hacer'};
+function tituloNota(p){const n=S.notes.find(x=>x.path===p);return n?n.title:base(String(p||'')).replace(/\.md$/,'').replace(/^\d{4}-\d\d-\d\d - /,'')}
+function linkNota(p,txt){return p&&S.tree.has(p)?`<a href="#/n/${encodeURIComponent(p)}">${esc(txt||tituloNota(p))}</a>`:`<b>${esc(txt||tituloNota(p))}</b>`}
+function ultimoPaso(e){const ps=(e&&e.pasos)||[];return ps.length?ps[ps.length-1]:null}
+function estadoMac(D){const E=D&&D.editor||{};const vivo=macVivo(D);
+  const k=!vivo?'mudo':E.que&&E.que!=='esperando'?'activo':'quieto';
+  const tit=!vivo?'El Mac no responde':QUE_TXT[E.que]||'Encendido';
+  let sub='';if(!vivo)sub=E.latido?`Última señal: ${horaTxt(E.latido)}. Puede estar apagado o dormido; al encenderlo sigue donde lo dejó.`:'Aún no ha mandado ninguna señal.';
+  else if(E.que==='editando'&&E.nota){const p=ultimoPaso(((D.ediciones||{})[E.nota]));sub=`«${tituloNota(E.nota)}»${p?' · '+p.paso:''}`}
+  else sub=E.detalle||'';
+  return {k,tit,sub}}
+function vivoResumen(D){const E=D.editor||{};const m=estadoMac(D);const n=(E.pedidos||[]).length,c=(E.en_cola||[]).length+(E.en_drive||[]).length;
+  const cola=[n?`${n} por editar`:'',c?`${c} por recoger`:''].filter(Boolean).join(' · ');
+  return `<a class="edvivo" href="#/editor"><span class="dot ${m.k}"></span><span class="grow"><b>Editor: ${esc(m.tit)}</b><span class="sub">${esc(m.sub||cola||'Toca para ver qué ha hecho')}</span>${cola&&m.sub?`<span class="sub">${esc(cola)}</span>`:''}</span>${ico('back').replace('<svg','<svg style="transform:rotate(180deg);flex:none;width:16px;height:16px;opacity:.5"')}</a>`}
+function pasosHtml(e,max=10){const ps=(e&&e.pasos)||[];const xs=ps.slice(-max);
+  return `<ol class="pasos">${ps.length>max?`<li class="ya"><span class="h"></span><span class="muted">${ps.length-max} pasos antes</span></li>`:''}${xs.map((p,i)=>`<li class="${!e.terminado&&i===xs.length-1?'ahora':'ya'}"><span class="h">${esc(horaTxt(p.hora))}</span>${esc(p.paso)}</li>`).join('')}</ol>`}
+async function viewEditor(keep){
+  const y=scrollY;const D=await loadDirecto(true);const E=D&&D.editor;
+  let h=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Editor</h1><div class="hsub">Qué hace el Mac con tus vídeos · se actualiza solo</div></div><button class="iconbtn" aria-label="Actualizar" onclick="viewEditor()">${ico('refresh')}</button></div></header><main class="edpg">`;
+  if(!E)h+=`<div class="sec"><p class="vacio">El Mac aún no ha mandado nada. Empieza a contar lo que hace en su próxima vuelta (cada 2 min si está encendido).</p></div>`;
+  else{const m=estadoMac(D);
+    h+=`<div class="sec"><div class="big"><span class="dot ${m.k}"></span>${esc(m.tit)}</div>${m.sub?`<p class="small" style="margin:6px 0 0">${E.que==='editando'&&E.nota&&m.k!=='mudo'?linkNota(E.nota)+esc(m.sub.replace(/^«[^»]*»/,'')):esc(m.sub)}</p>`:''}
+      <p class="small muted" style="margin:6px 0 0">${m.k==='mudo'?'':`Encendido · última señal ${esc(haceTxt(E.latido))}`}${E.desde&&m.k!=='mudo'?` · en esto desde las ${esc(horaTxt(E.desde))}`:''}</p>
+      ${E.que==='editando'&&E.nota&&(D.ediciones||{})[E.nota]?pasosHtml(D.ediciones[E.nota]):''}</div>`;
+    const P=E.pedidos||[],C=E.en_cola||[],Dr=E.en_drive||[];
+    h+=`<div class="sec"><h2>Lo siguiente</h2>${P.length+C.length+Dr.length?`<ul class="lst">
+      ${P.filter(x=>!(E.que==='editando'&&x.nota===E.nota)).map((x,i)=>`<li><span class="h">${i+1}.º</span><span class="grow">${x.tipo==='corrección'?'Corregir':'Editar'} ${linkNota(x.nota,x.titulo)}</span></li>`).join('')}
+      ${C.map(x=>`<li><span class="h">${ico('clock')}</span><span class="grow">Identificar <b>${esc(x)}</b> <span class="muted small">(saber de qué ficha es)</span></span></li>`).join('')}
+      ${Dr.map(x=>`<li><span class="h">${ico('clock')}</span><span class="grow">${x.llegando?'Llegando de Drive':'En Drive, para recoger'}: <b>${esc(x.nombre)}</b>${x.tipo==='largo'?' <span class="muted small">(YouTube)</span>':''}</span></li>`).join('')}
+      </ul>`:`<p class="vacio">Nada en cola.</p>`}</div>`;
+    const H=E.hecho||[];
+    h+=`<div class="sec"><h2>Lo que ha hecho</h2>${H.length?`<ul class="lst">${H.map(x=>`<li><span class="h">${esc(horaTxt(x.hora))}</span><span class="grow">${esc(x.texto)}</span></li>`).join('')}</ul>`:'<p class="vacio">Aún nada desde que se encendió esto.</p>'}</div>`}
+  const Ed=Object.entries((D&&D.ediciones)||{}).sort((a,b)=>String(b[1].actualizado).localeCompare(String(a[1].actualizado)));
+  if(Ed.length)h+=`<div class="sec"><h2>Ediciones de estos días</h2><ul class="lst">${Ed.map(([p,e])=>{const u=ultimoPaso(e);
+    return `<li><span class="h">${esc(horaTxt(e.actualizado))}</span><span class="grow">${linkNota(p)}<br><span class="small muted">${esc(u?u.paso:'')}${e.previa?' · con vista previa':''}</span></span></li>`}).join('')}</ul></div>`;
+  h+=`<p class="help" style="margin-top:14px">El Mac mira cada 2 min si hay algo nuevo. Si lleva más de 15 min sin dar señales, sale en rojo: suele ser que está apagado o dormido.</p></main>${tabbar('editor')}`;
+  $('#app').innerHTML=h;if(keep)scrollTo(0,y);
+  if(location.hash==='#/editor'&&!S.edPoll){S.edPoll=1;poll(()=>viewEditor(true))}
+  if(location.hash!=='#/editor')S.edPoll=0;
+}
+window.addEventListener('hashchange',()=>{S.edPoll=0});
+/* En la ficha: pasos de su edición, aviso si el Mac no responde o si está en cola, y la vista previa con «Corregir aquí» */
+async function pintarVivo(path,fm){
+  const box=$('#vivo');if(!box)return;const D=await loadDirecto(true);if(!$('#vivo'))return;
+  const e=D&&D.ediciones&&D.ediciones[path];const E=D&&D.editor;
+  const trabajando=['pedido','editando','corregir'].includes(fm.editar);const revisar=fm.fase==='para_revisar';
+  let h='';
+  if(trabajando&&E){
+    if(!macVivo(D))h+=`<div class="aviso warn"><b>El Mac no responde</b> (última señal ${esc(horaTxt(E.latido)||'—')}). La edición empezará cuando se encienda.</div>`;
+    else if(!(E.que==='editando'&&E.nota===path)){const i=(E.pedidos||[]).findIndex(x=>x.nota===path);
+      const otro=E.que==='editando'&&E.nota?` Ahora está con ${linkNota(E.nota)}.`:'';
+      if(i>=0)h+=`<div class="aviso">En cola de edición: <b>${i+1}.º</b>.${otro}</div>`;
+      else if(fm.bruto)h+=`<div class="aviso">El Mac lo verá en su próxima vuelta (como mucho 2 min).${otro}</div>`}}
+  if(e&&(trabajando||!e.terminado||Date.now()-Date.parse(e.actualizado)<864e5))h+=`<div id="vpasos">${pasosHtml(e,8)}</div>`;
+  const pv=e&&e.previa;
+  if(pv){const tipo=e.previa_tipo==='corte'?'El corte, sin acabar (sin subtítulos ni recursos)':e.previa_tipo==='anterior'?'La versión anterior (la que se está corrigiendo)':'El editado, en calidad baja para verlo rápido';
+    h+=`<div class="vprev"><div class="vtag">${esc(tipo)} · ${esc(horaTxt(e.previa_hora))}</div><video id="vv" controls playsinline preload="metadata"></video>
+      <div class="eb"><button class="btn primary" id="vcorr">${ico('edit')}Corregir aquí · <span id="vt">0:00</span></button></div>
+      ${revisar?'':`<label class="f" id="apw">Apuntes para cuando termine<textarea class="inp" id="e_apuntes" placeholder="Lo que quieras cambiar. Al acabar la edición pasan a Correcciones."></textarea></label>`}</div>`}
+  box.innerHTML=h;box.dataset.previa=pv||'';
+  if(pv){const v=$('#vv');previaUrl(pv).then(u=>{if(u&&$('#vv')===v)v.src=u}).catch(er=>{v.replaceWith(Object.assign(document.createElement('p'),{className:'help',textContent:'No he podido cargar la vista previa: '+er.message}))});
+    const vt=$('#vt');v.addEventListener('timeupdate',()=>{vt.textContent=mmss(v.currentTime)});
+    const ck='corr:'+path;const ap=$('#e_apuntes');if(ap){ap.value=store.get(ck,'');ap.addEventListener('input',()=>store.set(ck,ap.value))}
+    $('#vcorr').onclick=()=>{v.pause();const ta=$('#e_corr')||$('#e_apuntes');if(!ta)return;
+      const linea=`(${mmss(v.currentTime)}) `;ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,'\n'):'')+linea;store.set(ck,ta.value);
+      ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.scrollIntoView({block:'center',behavior:'smooth'})}}
+  /* mientras se edita, cada 20 s: pasos nuevos sin tocar el vídeo que estás viendo; al terminar, la ficha se recarga sola */
+  if(trabajando||(e&&!e.terminado)){let sig=JSON.stringify(e||null);
+    poll(async()=>{const D2=await loadDirecto(true);const e2=D2&&D2.ediciones&&D2.ediciones[path];
+      if(e2&&e2.terminado&&trabajando){try{const f=await getFresh(path);if(f.sha!==S.tree.get(path)){S.tree.set(path,f.sha);try{localStorage.setItem('b:'+f.sha,f.text)}catch(er){}upsertNote(path,f.text);saveSnap();return viewNote(path)}}catch(er){}}
+      if(JSON.stringify(e2||null)===sig)return;sig=JSON.stringify(e2||null);
+      if((e2&&e2.previa||'')!==(($('#vivo')||{}).dataset||{}).previa)return pintarVivo(path,fm);
+      const vp=$('#vpasos');if(vp&&e2)vp.innerHTML=pasosHtml(e2,8);else pintarVivo(path,fm)})}
+}
 function haceCuanto(ms){if(!ms)return 'nunca';const m=Math.round((Date.now()-ms)/60000);if(m<1)return 'ahora mismo';if(m<60)return `hace ${m} min`;const h=Math.round(m/60);if(h<24)return `hace ${h} h`;return `hace ${Math.round(h/24)} d`}
 function viewSettings(first){
   const tema=store.get('tema','dark');const pj=S.pubs;
