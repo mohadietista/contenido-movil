@@ -989,7 +989,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.3.3';
+const APP_VERSION='3.4.0';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1305,9 +1305,8 @@ const STAGES=[
 /* Le toca a Moha: un bruto grabado sin indicaciones, un editado para revisar o un editor con dudas */
 function teToca(it){if(it.kind!=='nota')return false;const e=it.editar||'';
   if(['pedido','editando','corregir'].includes(e))return false;
-  if(it.red==='youtube'&&['por_editar','indicaciones'].includes(it.fase))return false; // 3.3.1: el largo se edita conmigo en el chat, no desde la app
   return it.fase==='para_revisar'||it.fase==='por_editar'||['dudas','error','hecho'].includes(e)}
-const juntos=it=>it.kind==='nota'&&it.red==='youtube'&&['por_editar','indicaciones'].includes(it.fase);
+const juntos=()=>false; // 3.4.0: los largos ya se mandan a editar desde la app, como los reels
 /* Un tablero por sección (2.7): Reels, YouTube largos, Carruseles; los clips y Shorts de Metricool, aparte */
 const REDES=[['todo','Todo'],['reels','Reels'],['youtube','YouTube'],['carruseles','Carruseles'],['clips','Shorts y clips']];
 const RECIENTE=30;const COL_MAX=6; // cada columna enseña 6 piezas; el resto, con «Ver N más» // días de «Publicado» que se ven
@@ -2428,13 +2427,10 @@ function editPanel(path,fm,body){
       <div class="eb"><button class="btn" id="e_corregir">${ico('undo')}Corregir</button><button class="btn primary" id="e_aprobar">${ico('check')}Aprobar</button></div>
       <p class="help">Corregir: vuelve a Editando con lo que escribas y cada corrección se guarda como regla de gusto. Aprobar: pasa a «Por subir».</p>`;
     if(ind)h+=`<details class="more"><summary>Indicaciones que diste</summary><div class="md">${renderMd(ind)}</div></details>`;
-  }else if(largo&&!trabajando){
-    if(f==='por_editar'||f==='indicaciones')h+=`<p class="help">Bruto recogido${fm.bruto_original?' ('+esc(fm.bruto_original)+')':''}. Los vídeos largos los editamos juntos en una sesión: dime en el chat «tengo el bruto de ${esc(base(path).replace(/\.md$/,'').replace(/^\d{4}-\d{2}-\d{2} - /,''))}».</p>`;
-    if(ind)h+=`<details class="more"><summary>Indicaciones que diste</summary><div class="md">${renderMd(ind)}</div></details>`;
   }else if(!trabajando&&!['programar','programado','publicado','analizado'].includes(f)){
     h+=`<label class="f">Indicaciones para el editor<textarea class="inp" id="e_ind" placeholder="Cómo lo quieres: estilo, orden, qué quitar, textos, música… (p. ej. «tier list en este orden: creatina, cafeína…»)">${esc(ind)}</textarea></label>
       <div class="eb"><button class="btn primary" id="e_editar">${ico(fm.bruto?'edit':'check')}${fm.bruto?'Mandar a editar':'Guardar indicaciones'}</button></div>
-      <p class="help">${fm.bruto?'Un toque: guarda lo que has escrito y el Mac empieza a editar (menos de 10 min si está encendido).':'Un toque: se guardan y, en cuanto subas el bruto a Drive, el Mac lo edita con ellas.'}</p>`;
+      <p class="help">${fm.bruto&&largo?'Un toque: el Mac lo edita solo con el estilo de tu canal (corte, gráficos, sonido y color; varias horas). Luego lo revisas aquí, como un reel.':fm.bruto?'Un toque: guarda lo que has escrito y el Mac empieza a editar (1-2 min si está libre).':'Un toque: se guardan y, en cuanto subas el bruto a Drive, el Mac lo edita con ellas.'}</p>`;
   }else if(ind&&e!=='pedido')h+=`<details class="more"><summary>Indicaciones que diste</summary><div class="md">${renderMd(ind)}</div></details>`;
   return h+'</div></section>';
 }
@@ -2810,16 +2806,14 @@ async function viewEditor(keep){
        preparandose para editar, inclus el de youtube no sale»). Sale de las fichas, no del Mac. */
     const enCola=new Set([E.nota,...(E.pedidos||[]).map(x=>x.nota)]);
     const NS=S.notes.filter(n=>!enCola.has(n.path));const rr=n=>redDeNota(n.fm);
-    const sinBruto=NS.filter(n=>['pedido','corregir'].includes(n.fm.editar)&&!n.fm.bruto&&rr(n)!=='youtube');
-    const tuOk=NS.filter(n=>rr(n)==='reels'&&n.fm.bruto&&n.fm.fase==='por_editar'&&!n.fm.editar);
-    const chat=NS.filter(n=>rr(n)==='youtube'&&n.fm.bruto&&['por_editar','indicaciones','montaje'].includes(n.fm.fase));
+    const sinBruto=NS.filter(n=>['pedido','corregir'].includes(n.fm.editar)&&!n.fm.bruto);
+    const tuOk=NS.filter(n=>['reels','youtube'].includes(rr(n))&&n.fm.bruto&&['por_editar','indicaciones'].includes(n.fm.fase)&&!n.fm.editar);
     const grupo=(tit,sub,xs,ic)=>xs.length?`<div class="qgrp">${esc(tit)}<span>${esc(sub)}</span></div>`+xs.map(n=>`<a class="qrow" href="#/n/${encodeURIComponent(n.path)}">${miniHtml(n.path)}<span class="grow"><span class="qt">${esc(n.title)}</span><span class="qs">${ic}</span></span></a>`).join(''):'';
-    const camino=grupo('Para editar juntos en el chat','vídeos largos: el Mac no los edita',chat,'Dime «tengo el bruto de…»')
-      +grupo('Te toca dar el OK','escribe tus indicaciones y «Mandar a editar»',tuOk,'Grabado · sin pedir')
+    const camino=grupo('Te toca dar el OK','escribe tus indicaciones y «Mandar a editar»',tuOk,'Grabado · sin pedir la edición')
       +grupo('Esperando el bruto','pedidas, entran en cola al subirlo a Drive',sinBruto,'Edición pedida · falta el vídeo');
     const H=E.hecho||[];
     const act=H.map(x=>{const [ic,c]=EV_ICO(x.texto);return `<li><span class="tl-ic ${c}">${ico(ic)}</span><span class="grow">${esc(x.texto)}</span><span class="tl-h">${esc(horaTxt(x.hora))}</span></li>`}).join('');
-    h+=`<div class="egrid"><section class="ecard"><div class="ech"><h3>En cola</h3><span class="cnt">${P.length+C.length+Dr.length}</span></div>${cola||'<p class="vacio">Nada en cola del Mac.</p>'}${P.length>1?`<p class="qnota">El Mac edita de uno en uno, por orden de pedido.</p>`:''}${camino}</section>
+    h+=`<div class="egrid"><section class="ecard"><div class="ech"><h3>En cola</h3><span class="cnt">${P.length+C.length+Dr.length}</span></div>${cola||'<p class="vacio">Nada en cola del Mac.</p>'}${P.length>1?`<p class="qnota">El Mac edita de uno en uno: primero lo que sale antes (fecha objetivo), luego por orden de pedido. Un vídeo largo tarda varias horas.</p>`:''}${camino}</section>
       <section class="ecard"><div class="ech"><h3>Actividad</h3></div>${act?`<ol class="tl">${act}</ol>`:'<p class="vacio">Aún nada.</p>'}</section></div>`}
   /* Ediciones de estos días */
   const L=Object.entries(Ed).sort((a,b)=>String(b[1].actualizado).localeCompare(String(a[1].actualizado)));
