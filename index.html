@@ -1008,7 +1008,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.7.0';
+const APP_VERSION='3.7.1';
 const UI={chat:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2917,16 +2917,16 @@ function chatAdd(t,texto){const d=new Date();const hm=String(d.getHours()).padSt
   return t.replace(/\s*$/,'\n\n')+CHAT_H+'\n\n'+ln+'\n'}
 function chatLista(t,fm){const ms=chatMsgs(t);
   let h=ms.map(x=>`<div class="msg ${x.quien==='Moha'?'yo':'cl'}"><div class="bur md">${renderMd(x.texto)}</div><span class="mh">${x.quien==='Moha'?'Tú':'Claude'} · ${esc(x.cuando)}</span></div>`).join('');
-  if(fm&&fm.chat==='pendiente'){const D=S.dir;h+=`<div class="msg cl"><div class="bur esc"><span class="dots"><i></i><i></i><i></i></span> ${macVivo(D)||!D?'Claude está con ello (responde en 1-3 min)':'El Mac no responde: Claude contestará cuando se encienda'}</div></div>`}
+  if(fm&&['pendiente','respondiendo'].includes(fm.chat)){const D=S.dir;h+=`<div class="msg cl"><div class="bur esc"><span class="dots"><i></i><i></i><i></i></span> ${D&&!macVivo(D)?'El Mac no responde: Claude contestará cuando se encienda':fm.chat==='respondiendo'?'Claude está escribiendo…':'Enviado: el Mac lo recoge en unos segundos'}</div></div>`}
   return h||`<p class="vacio">Pídele lo que quieras sobre ${fm&&fm.tipo==='contenido'?'este vídeo: correcciones con el minuto, indicaciones, cambiar la fecha, mandarlo a editar…':'tu contenido: mover fechas, ordenar la cola de edición, qué sale esta semana…'}</p>`}
 function chatHtml(path,body,fm){return `<section class="blk chat" id="secCH" data-path="${esc(path)}"><div class="bhd"><h2>${ico('chat')}Chat con Claude</h2></div>
   <div class="chl" id="chl">${chatLista(body,fm)}</div>
   <div class="chin"><textarea class="inp" id="chtx" rows="2" placeholder="Escribe a Claude…"></textarea><button class="btn primary inline" id="chsend" aria-label="Enviar">${ico('check')}Enviar</button></div>
-  <p class="help">Responde el Mac en 1-3 min si está encendido; puede cambiar la ficha (correcciones, fechas, mandar a editar) y te dice qué ha hecho.</p></section>`}
+  <p class="help">Responde el Mac en menos de 1 min si está encendido; puede cambiar la ficha (correcciones, fechas, mandar a editar) y te dice qué ha hecho.</p></section>`}
 function bindChat(path){const ta=$('#chtx'),b=$('#chsend');if(!ta||!b)return;const dk='chat:'+path;
   const v=store.get(dk,'');if(v)ta.value=v;ta.addEventListener('input',()=>{store.set(dk,ta.value);ta.style.height='auto';ta.style.height=Math.min(220,ta.scrollHeight+2)+'px'});
-  const fm0=(S.notes.find(x=>x.path===path)||{}).fm||{};if(fm0.chat==='pendiente')esperaChat(path);
-  if(!S.dir)loadDirecto().then(()=>{const l=$('#chl');const n=S.notes.find(x=>x.path===path);if(l&&n&&n.fm.chat==='pendiente')l.innerHTML=chatLista(n.body,n.fm)});
+  const fm0=(S.notes.find(x=>x.path===path)||{}).fm||{};if(['pendiente','respondiendo'].includes(fm0.chat))esperaChat(path);
+  if(!S.dir)loadDirecto().then(()=>{const l=$('#chl');const n=S.notes.find(x=>x.path===path);if(l&&n&&['pendiente','respondiendo'].includes(n.fm.chat))l.innerHTML=chatLista(n.body,n.fm)});
   b.onclick=async()=>{const txt=ta.value.trim();if(!txt){ta.focus();return}b.disabled=true;
     try{toast('Enviando…');const f=await getFresh(path);let t=chatAdd(f.text,txt);t=setFM(t,'chat','pendiente');
       await putText(path,t,`Móvil: chat «${parseNote(path,t).title}»`,f.sha);try{localStorage.removeItem(dk)}catch(e){}ta.value='';toast('Enviado');
@@ -2934,20 +2934,20 @@ function bindChat(path){const ta=$('#chtx'),b=$('#chsend');if(!ta||!b)return;con
     catch(e){toast('No se ha enviado: '+e.message,1)}b.disabled=false}}
 function pintaChat(path,t){const l=$('#chl');if(!l)return;const n=parseNote(path,t);l.innerHTML=chatLista(n.body,n.fm);hydrate(l);
   const last=l.lastElementChild;if(last)last.scrollIntoView({block:'nearest',behavior:'smooth'})}
-/* mientras espera respuesta: cada 15 s mira la ficha en GitHub (solo esa) */
+/* mientras espera respuesta: cada 5 s mira la ficha en GitHub (solo esa; 3.7.1, antes 15 s) */
 function esperaChat(path){clearInterval(S.chatT);const h=location.hash;
   S.chatT=setInterval(async()=>{if(location.hash!==h){clearInterval(S.chatT);return}if(document.visibilityState!=='visible')return;
     try{const f=await getFresh(path);if(f.sha===S.tree.get(path))return;S.tree.set(path,f.sha);try{localStorage.setItem('b:'+f.sha,f.text)}catch(e){}
       if(path.endsWith('.md'))upsertNote(path,f.text);saveSnap();const fm=parseNote(path,f.text).fm;
-      if(fm.chat!=='pendiente'){clearInterval(S.chatT);if(path===CHAT_GENERAL)return viewChat();toast('Claude ha respondido');return viewNote(path)}
-      pintaChat(path,f.text)}catch(e){console.warn(e)}},15000)}
+      if(!['pendiente','respondiendo'].includes(fm.chat)){clearInterval(S.chatT);if(path===CHAT_GENERAL)return viewChat();toast('Claude ha respondido');return viewNote(path)}
+      pintaChat(path,f.text)}catch(e){console.warn(e)}},5000)}
 async function viewChat(){
   const p=CHAT_GENERAL;let t='';if(S.tree.has(p)){try{t=await getText(p)}catch(e){}}
   if(!S.dir)await loadDirecto();
   const n=t?parseNote(p,t):{body:'',fm:{}};
   $('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Chat</h1><div class="hsub">Organiza tu contenido con Claude: calendario, cola de edición, la semana</div></div></div></header>
     <main>${S.tree.has(p)?chatHtml(p,n.body,n.fm):'<p class="vacio">Falta la nota del chat en la bóveda.</p>'}</main>${tabbar('editor')}`;
-  hydrate($('#app'));bindChat(p);if(n.fm.chat==='pendiente')esperaChat(p);
+  hydrate($('#app'));bindChat(p);if(['pendiente','respondiendo'].includes(n.fm.chat))esperaChat(p);
   const l=$('#chl');if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:'nearest'})}
 function haceCuanto(ms){if(!ms)return 'nunca';const m=Math.round((Date.now()-ms)/60000);if(m<1)return 'ahora mismo';if(m<60)return `hace ${m} min`;const h=Math.round(m/60);if(h<24)return `hace ${h} h`;return `hace ${Math.round(h/24)} d`}
 function viewSettings(first){
