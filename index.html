@@ -1010,7 +1010,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.8.0';
+const APP_VERSION='3.8.1';
 const UI={chat:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1678,7 +1678,7 @@ function redesNota(fm){const r=[];const pl=String(fm.plataforma||'');
 function platsDeNota(fm){
   const pl=String(fm.plataforma||'');
   if(pl==='youtube')return fm.formato==='largo'?[['youtube'],'Vídeo de YouTube']:[['shorts'],'Short'];
-  if(pl.includes('instagram'))return [redesNota(fm),fm.formato==='carrusel'?'Carrusel de Instagram':fm.formato==='clip'?'Clip (trial reel y Short)':'Reel de Instagram'];
+  if(pl.includes('instagram'))return [redesNota(fm),fm.formato==='carrusel'?'Carrusel de Instagram':fm.formato==='clip'?(fm.youtube_shorts===false?'Clip (reel en el perfil)':'Clip (reel en el perfil y Short)'):'Reel de Instagram'];
   if(pl==='web')return [[],'Artículo del blog'];
   return [[],FORMATO[fm.formato]||fm.formato||''];
 }
@@ -2314,7 +2314,9 @@ async function viewNote(path){
   /* 3.8.0: ficha de reel con bruto: primero el vídeo y lo que toca hacer; lo demás, plegado en «Más información».
      Moha: «hay que mejorar la ficha de los reels para que no salga tanta info o que salga oculta y se pueda desplegar,
      el video es lo primero que debería de salir, la vista previa del video». */
-  const vfirst=red==='reels'&&!!fm.bruto;
+  /* 3.8.1: también los vídeos largos que ya tienen bruto (Moha: «El de YouTube, las fichas hay que cambiarlas también para que
+     salga el vídeo primero el resumen, la investigación, etc. que salga oculto porque interesa poco una vez se está editando el vídeo»). */
+  const vfirst=(red==='reels'||red==='youtube')&&!!fm.bruto&&!publicado;
   if(vfirst){const ed=blocks.filter(b=>b.cat==='edicion'),resto=blocks.filter(b=>b.cat!=='edicion'&&b.t!==null);
     blocks.length=0;blocks.push(...ed,{t:null,html:`<details class="blk fold mas"><summary><h2>Más información</h2>${ico('down')}</summary><div class="fb">${props}${resto.map(b=>b.html).join('')}</div></details>`})}
   /* 3.8.0: en vez del chat de la ficha, un botón que abre el chat general con el vídeo ya nombrado. Moha: «Abajo del todo
@@ -2442,7 +2444,7 @@ function editPanel(path,fm,body){
   let bru=dice?`<div class="dice">${inlineMd(dice)}</div>`:'';
   const tm=tomasDe(fm); // 3.1.4: fichas de varias tomas
   if(tm.length>1)bru+=`<div class="tomas"><b>${tm.length} tomas</b>${tm[0].foto&&S.tree.has(tm[0].foto)?`<img class="blobimg tfoto" data-path="${esc(tm[0].foto)}" alt="Fotograma de la primera toma">`:''}<ol>${tm.map(x=>`<li><span>${esc(base(String(x.nombre)))}</span>${x.dur!=null&&x.dur!==''?`<em>${esc(durTxt(x.dur))}</em>`:''}</li>`).join('')}</ol></div>`;
-  if(bru)h+=redDeNota(fm)==='reels'&&fm.bruto?`<details class="more"><summary>El bruto: lo que dices${tm.length>1?' y las tomas':''}</summary>${bru}</details>`:bru; // 3.8.0
+  if(bru)h+=['reels','youtube'].includes(redDeNota(fm))&&fm.bruto?`<details class="more"><summary>El bruto: lo que dices${tm.length>1?' y las tomas':''}</summary>${bru}</details>`:bru; // 3.8.0
   const largo=redDeNota(fm)==='youtube';
   if(!fm.bruto)h+=`<p class="help">Aún no hay bruto: súbelo a Drive (1 · Brutos ${largo?'YOUTUBE':'REELS'}) y el Mac lo une a esta ficha.</p>`;
   else if((/^Grabado /.test(base(path))||fm.ficha_suelta)&&!revisar&&!trabajando&&!['programar','programado','publicado','analizado'].includes(f)){
