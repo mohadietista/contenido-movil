@@ -1010,7 +1010,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.8.1';
+const APP_VERSION='3.8.2';
 const UI={chat:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2472,6 +2472,12 @@ function editPanel(path,fm,body){
       <div class="eb"><button class="btn primary" id="e_editar">${ico(fm.bruto?'edit':'check')}${fm.bruto?'Mandar a editar':'Guardar indicaciones'}</button></div>
       <p class="help">${fm.bruto&&largo?'Un toque: el Mac lo edita solo con el estilo de tu canal (corte, gráficos, sonido y color; varias horas). Luego lo revisas aquí, como un reel.':fm.bruto?'Un toque: guarda lo que has escrito y el Mac empieza a editar (1-2 min si está libre).':'Un toque: se guardan y, en cuanto subas el bruto a Drive, el Mac lo edita con ellas.'}</p>`;
   }else if(ind&&e!=='pedido')h+=`<details class="more"><summary>Indicaciones que diste</summary><div class="md">${renderMd(ind)}</div></details>`;
+  /* 3.8.2: en un vídeo aprobado también se puede pedir un cambio (antes «Corregir aquí» no tenía dónde escribir y no hacía
+     nada; Moha: «Este botón de corregir aquí para que sirve? Le doy y no hace nada») */
+  if(f==='programar'&&fm.bruto&&!trabajando)h+=`<details class="more" id="corrbox"><summary>¿Quieres cambiar algo antes de subirlo?</summary>
+    <label class="f">Correcciones<textarea class="inp" id="e_corr" placeholder="Qué cambiar, con el minuto. Una corrección por línea."></textarea></label>
+    <div class="eb"><button class="btn primary" id="e_corregir">${ico('undo')}Pedir la corrección</button></div>
+    <p class="help">Vuelve a Editando con lo que escribas. El Mac hace una versión nueva, que llega a «2 · Editados para revisar», y la ficha vuelve a «Para revisar».</p></details>`;
   return h+'</div></section>';
 }
 function bindEdit(path,fm){
@@ -2924,7 +2930,8 @@ async function pintarVivo(path,fm){
   if(pv){const v=$('#vv');previaUrl(pv).then(u=>{if(u&&$('#vv')===v)v.src=u}).catch(er=>{v.replaceWith(Object.assign(document.createElement('p'),{className:'help',textContent:'No he podido cargar la vista previa: '+er.message}))});
     const vt=$('#vt');v.addEventListener('timeupdate',()=>{vt.textContent=mmss(v.currentTime)});
     const ck='corr:'+path;const ap=$('#e_apuntes');if(ap){ap.value=store.get(ck,'');ap.addEventListener('input',()=>store.set(ck,ap.value))}
-    $('#vcorr').onclick=()=>{v.pause();const ta=$('#e_corr')||$('#e_apuntes');if(!ta)return;
+    $('#vcorr').onclick=()=>{v.pause();const ta=$('#e_corr')||$('#e_apuntes');if(!ta){toast('Aquí no se puede corregir: el vídeo se está editando o ya está subido',1);return}
+      const dd=ta.closest('details');if(dd)dd.open=true;
       const linea=`(${mmss(v.currentTime)}) `;ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,'\n'):'')+linea;store.set(ck,ta.value);
       ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.scrollIntoView({block:'center',behavior:'smooth'})}}
   /* mientras se edita, cada 20 s: pasos nuevos sin tocar el vídeo que estás viendo; al terminar, la ficha se recarga sola */
