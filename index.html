@@ -864,6 +864,19 @@ details.blk.fold>.fb{padding-bottom:12px;position:relative}details.blk.fold>.fb 
 .bpaso{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#C2185B}.bpaso.rev{color:#8A7BD6}
 :root[data-theme=dark] .bpaso{color:#E07AAE}
 .btm{font-size:12px;color:var(--muted);font-weight:600}.bdice{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 3.7.0: chat */
+.chat .bhd h2{display:flex;align-items:center;gap:8px}.chat .bhd h2 svg.ui{width:20px;height:20px;color:var(--accent)}
+.chl{display:flex;flex-direction:column;gap:10px;margin:10px 0 12px}
+.msg{display:flex;flex-direction:column;max-width:86%}.msg.yo{align-self:flex-end;align-items:flex-end}.msg.cl{align-self:flex-start}
+.bur{padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.45;background:var(--card2);border:1px solid var(--line)}
+.msg.yo .bur{background:var(--accent);color:var(--on-accent);border-color:transparent;border-bottom-right-radius:5px}
+.msg.cl .bur{border-bottom-left-radius:5px}.bur p{margin:0 0 6px}.bur p:last-child{margin:0}.bur ul{margin:4px 0;padding-left:18px}
+.msg.yo .bur a{color:inherit}.mh{font-size:11.5px;color:var(--faint);margin:3px 6px 0}
+.bur.esc{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px}
+.dots{display:inline-flex;gap:3px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:pt 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes pt{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.chin{display:flex;gap:8px;align-items:flex-end}.chin textarea.inp{flex:1;min-height:46px;resize:none;font-size:15.5px}.chin .btn{flex:none}
+.chatbtn{text-decoration:none;gap:6px}.chatbtn svg.ui{width:18px;height:18px}
 /* 3.3.0: el editor en directo */
 .edvivo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 4px;font-size:14px}
 .edvivo .grow{min-width:0}.edvivo .sub{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -995,8 +1008,8 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.6.2';
-const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
+const APP_VERSION='3.7.0';
+const UI={chat:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   gear:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -1225,7 +1238,7 @@ function setFM(text,key,value){
 
 /* ---------- Vistas ---------- */
 function go(h){if(location.hash===h)render();else location.hash=h}
-const LIST=['#/','#/contenido','#/metricas','#/editor'];
+const LIST=['#/','#/contenido','#/metricas','#/editor','#/chat'];
 S.scroll={};S.cur=location.hash||'#/';
 window.addEventListener('hashchange',()=>{S.scroll[S.cur]=scrollY;S.cur=location.hash||'#/';render()});
 document.addEventListener('visibilitychange',()=>{
@@ -1256,6 +1269,7 @@ async function render(keep){
     else if(h==='#/contenido')await viewList();
     else if(h==='#/metricas')await viewMetricas();
     else if(h==='#/editor')await viewEditor();
+    else if(h==='#/chat')await viewChat();
     else await viewList(); // 2.9.1: la app es solo de contenido; «Hoy» (viewHome) queda sin enlace
     done();
   }catch(e){console.error(e);$('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Panel</h1></div></div></header><main><div class="center">No he podido cargar los datos.<br><span class="small">${esc(e.message)}</span><br><br>
@@ -1507,7 +1521,7 @@ function fotos(root){root.querySelectorAll('img.blobimg[data-path]').forEach(img
 function vistaSwitch(){const v=store.get('vista','tablero');
   return `<div class="vsw">${[['tablero','Tablero','board'],['lista','Lista','list'],['cal','Calendario','cal']].map(x=>`<button data-v="${x[0]}" class="${v===x[0]?'on':''}" aria-label="${x[1]}">${ico(x[2])}<span>${x[1]}</span></button>`).join('')}</div>`}
 function contentHeader(counts){
-  return `<header class="top"><div class="hrow"><div class="htit grow"><h1>Contenido</h1></div><div class="hact">${refreshBtn()}</div></div>
+  return `<header class="top"><div class="hrow"><div class="htit grow"><h1>Contenido</h1></div><div class="hact"><a class="iconbtn" href="#/chat" aria-label="Chat con Claude" title="Chat con Claude">${ico('chat')}</a>${refreshBtn()}</div></div>
   <div class="top-extra"><div class="stabs" role="tablist">${REDES.map(x=>`<button class="stab ${S.tab===x[0]?'on':''}" data-tab="${x[0]}" role="tab">${x[1]}${counts?`<span class="tn">${counts.find(c=>c[0]===x[0])[1]}</span>`:''}</button>`).join('')}</div>
   <div class="row" style="margin-top:10px">${vistaSwitch()}<div class="searchwrap">${ico('search')}<input class="search" type="search" placeholder="Buscar" value="${esc(S.q)}"></div></div></div></header>`}
 function bindVista(){document.querySelectorAll('.vsw button').forEach(b=>b.onclick=()=>{store.set('vista',b.dataset.v);viewList()})}
@@ -2261,6 +2275,7 @@ async function viewNote(path){
   const blocks=[];const cnt={};S.secText={};let panelDone=false;
   splitBody(n.body).forEach((s,i)=>{const k=(cnt[s.head]=(cnt[s.head]||0)+1)-1;
     const name=s.head.replace(/^##\s+/,'');const clean=name.replace(EMOJI_RE,'').trim();
+    if(s.head&&/Chat con Claude/.test(name))return; // 3.7.0: el chat se pinta aparte
     if(s.head&&/^✂️ Edición/.test(name)&&panel){blocks.push({cat:'edicion',t:'Edición',id:'sec'+i,html:`<div class="blk" id="sec${i}" data-cat="edicion">${panel}</div>`});panelDone=true;return}
     const raw=s.head?s.text:preambleText(s.text);const disp=s.head?raw:raw.replace(SIG_RE,'').replace(/\n{3,}/g,'\n\n'); // 3.1: el siguiente paso sale bajo el título (al editar, sigue en el texto)
     if(!s.head&&!disp.trim())return;
@@ -2294,6 +2309,7 @@ async function viewNote(path){
       blocks.length=0;blocks.push(...top,...res,...resto);
       if(prep.length)blocks.push({t:null,html:`<div class="foldh">Preparación</div>`},...prep)}
     else blocks.unshift(...top)}
+  if(isC)blocks.push({cat:'',t:'Chat',id:'secCH',html:chatHtml(path,n.body,fm)});
   const idx=blocks.filter(b=>b.t&&b.id);
   const nav=idx.length>1?`<nav class="toc" aria-label="Apartados">${idx.map(b=>`<button data-goid="${b.id}">${esc(b.t.replace(/[*_`]/g,''))}</button>`).join('')}</nav>`:'';
   $('#app').innerHTML=backBar(phaseLabel(fase),
@@ -2302,7 +2318,7 @@ async function viewNote(path){
       :`<h1 class="ptitle" id="ptitle" contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">${esc(n.title)}</h1>`}
      ${sigPaso(n.body)&&!publicado?`<p class="psig"><b>Siguiente paso:</b> ${inlineMd(sigPaso(n.body))}</p>`:''}
      ${props}${nav}<div id="md">${blocks.map(b=>b.html).join('')}</div>${der}<p class="path">${esc(path)}</p></main>`;
-  hydrate($('#app'));if($('#edit'))bindEdit(path,fm);if($('#vivo'))pintarVivo(path,fm);
+  hydrate($('#app'));if($('#edit'))bindEdit(path,fm);if($('#vivo'))pintarVivo(path,fm);bindChat(path);
   if(S.focoEd===path){S.focoEd=null;setTimeout(()=>{const ed=$('#edit');if(!ed)return;ed.scrollIntoView({block:'start'});const ta=$('#e_ind')||$('#e_corr');if(ta)ta.focus({preventScroll:true})},120)} // tras el scroll del render
   $('#p_trash').onclick=()=>esDescarteSimple(path)?descartarYa(path):go('#/descartar/'+encodeURIComponent(path));
   const re=()=>viewNote(path);const save=(f,sum)=>saveFields(path,f,sum).then(re,re);
@@ -2794,7 +2810,7 @@ function guardaOrden(xs){S.orden=xs;S.ordPend=1;clearTimeout(S.ordT);S.ordT=setT
   catch(e){S.ordPend=0;toast('No se ha guardado el orden: '+e.message,1)}},900)}
 async function viewEditor(keep){
   const y=scrollY;const D=await loadDirecto(true);const E=(D&&D.editor)||null;const Ed=(D&&D.ediciones)||{};
-  let h=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Editor</h1><div class="hsub">Qué hace el Mac con tus vídeos · se actualiza solo</div></div><div class="hact"><button class="iconbtn" aria-label="Actualizar" onclick="viewEditor(true)">${ico('refresh')}</button></div></div></header><main class="edpg">`;
+  let h=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Editor</h1><div class="hsub">Qué hace el Mac con tus vídeos · se actualiza solo</div></div><div class="hact"><a class="btn inline chatbtn" href="#/chat">${ico('chat')}Chat</a><button class="iconbtn" aria-label="Actualizar" onclick="viewEditor(true)">${ico('refresh')}</button></div></div></header><main class="edpg">`;
   if(!E){h+=`<section class="ahora quieto"><div class="ah-tx"><div class="eyebrow">Sin noticias</div><h2>El Mac aún no ha mandado nada</h2><p class="muted">Empieza a contar lo que hace en su próxima vuelta (cada 2 min si está encendido).</p></div></section>`}
   else{
     const m=estadoMac(D);const P=ordenaCola((E.pedidos||[]).filter(x=>!(E.que==='editando'&&x.nota===E.nota)),await loadOrden());const C=E.en_cola||[],Dr=E.en_drive||[];
@@ -2887,6 +2903,52 @@ async function pintarVivo(path,fm){
       if((e2&&e2.previa||'')!==(($('#vivo')||{}).dataset||{}).previa)return pintarVivo(path,fm);
       const vp=$('#vpasos');if(vp&&e2)vp.innerHTML=pasosHtml(e2,8);else pintarVivo(path,fm)})}
 }
+/* ---------- 3.7.0: chat con Claude dentro de la app. Moha: «tener algún chat para hablar contigo directamente mediante
+   chat con cada pieza, por ejemplo, entrar a ver la ficha de un video y decir las correcciones o organizar el contenido en
+   el calendario por chat» → «Sí, móntalo». La conversación vive en la ficha («## 💬 Chat con Claude»); la app añade el
+   mensaje y pone `chat: pendiente`; el Mac (recoger_brutos.py, cada 2 min) responde, actúa y lo quita. ---------- */
+const CHAT_H='## 💬 Chat con Claude',CHAT_GENERAL='07 Sistema/Panel/Chat de contenido.md';
+function chatMsgs(t){const m=h2Sec(t,'💬 Chat con Claude');if(!m)return [];
+  const parts=m[1].split(/^- \*\*(Moha|Claude)\*\* \(([^)]*)\): /m);const out=[];
+  for(let i=1;i+2<parts.length+1;i+=3)out.push({quien:parts[i],cuando:parts[i+1],texto:String(parts[i+2]||'').replace(/\n  /g,'\n').trim()});return out}
+function chatAdd(t,texto){const d=new Date();const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const ln=`- **Moha** (${ddmm()} ${hm}): ${texto.trim().replace(/\n/g,'\n  ')}`;const m=h2Sec(t,'💬 Chat con Claude');
+  if(m){const end=m.index+m[0].length;return t.slice(0,end).replace(/\n*$/,'')+'\n'+ln+'\n\n'+t.slice(end).replace(/^\n+/,'')}
+  return t.replace(/\s*$/,'\n\n')+CHAT_H+'\n\n'+ln+'\n'}
+function chatLista(t,fm){const ms=chatMsgs(t);
+  let h=ms.map(x=>`<div class="msg ${x.quien==='Moha'?'yo':'cl'}"><div class="bur md">${renderMd(x.texto)}</div><span class="mh">${x.quien==='Moha'?'Tú':'Claude'} · ${esc(x.cuando)}</span></div>`).join('');
+  if(fm&&fm.chat==='pendiente'){const D=S.dir;h+=`<div class="msg cl"><div class="bur esc"><span class="dots"><i></i><i></i><i></i></span> ${macVivo(D)||!D?'Claude está con ello (responde en 1-3 min)':'El Mac no responde: Claude contestará cuando se encienda'}</div></div>`}
+  return h||`<p class="vacio">Pídele lo que quieras sobre ${fm&&fm.tipo==='contenido'?'este vídeo: correcciones con el minuto, indicaciones, cambiar la fecha, mandarlo a editar…':'tu contenido: mover fechas, ordenar la cola de edición, qué sale esta semana…'}</p>`}
+function chatHtml(path,body,fm){return `<section class="blk chat" id="secCH" data-path="${esc(path)}"><div class="bhd"><h2>${ico('chat')}Chat con Claude</h2></div>
+  <div class="chl" id="chl">${chatLista(body,fm)}</div>
+  <div class="chin"><textarea class="inp" id="chtx" rows="2" placeholder="Escribe a Claude…"></textarea><button class="btn primary inline" id="chsend" aria-label="Enviar">${ico('check')}Enviar</button></div>
+  <p class="help">Responde el Mac en 1-3 min si está encendido; puede cambiar la ficha (correcciones, fechas, mandar a editar) y te dice qué ha hecho.</p></section>`}
+function bindChat(path){const ta=$('#chtx'),b=$('#chsend');if(!ta||!b)return;const dk='chat:'+path;
+  const v=store.get(dk,'');if(v)ta.value=v;ta.addEventListener('input',()=>{store.set(dk,ta.value);ta.style.height='auto';ta.style.height=Math.min(220,ta.scrollHeight+2)+'px'});
+  const fm0=(S.notes.find(x=>x.path===path)||{}).fm||{};if(fm0.chat==='pendiente')esperaChat(path);
+  if(!S.dir)loadDirecto().then(()=>{const l=$('#chl');const n=S.notes.find(x=>x.path===path);if(l&&n&&n.fm.chat==='pendiente')l.innerHTML=chatLista(n.body,n.fm)});
+  b.onclick=async()=>{const txt=ta.value.trim();if(!txt){ta.focus();return}b.disabled=true;
+    try{toast('Enviando…');const f=await getFresh(path);let t=chatAdd(f.text,txt);t=setFM(t,'chat','pendiente');
+      await putText(path,t,`Móvil: chat «${parseNote(path,t).title}»`,f.sha);try{localStorage.removeItem(dk)}catch(e){}ta.value='';toast('Enviado');
+      pintaChat(path,t);esperaChat(path)}
+    catch(e){toast('No se ha enviado: '+e.message,1)}b.disabled=false}}
+function pintaChat(path,t){const l=$('#chl');if(!l)return;const n=parseNote(path,t);l.innerHTML=chatLista(n.body,n.fm);hydrate(l);
+  const last=l.lastElementChild;if(last)last.scrollIntoView({block:'nearest',behavior:'smooth'})}
+/* mientras espera respuesta: cada 15 s mira la ficha en GitHub (solo esa) */
+function esperaChat(path){clearInterval(S.chatT);const h=location.hash;
+  S.chatT=setInterval(async()=>{if(location.hash!==h){clearInterval(S.chatT);return}if(document.visibilityState!=='visible')return;
+    try{const f=await getFresh(path);if(f.sha===S.tree.get(path))return;S.tree.set(path,f.sha);try{localStorage.setItem('b:'+f.sha,f.text)}catch(e){}
+      if(path.endsWith('.md'))upsertNote(path,f.text);saveSnap();const fm=parseNote(path,f.text).fm;
+      if(fm.chat!=='pendiente'){clearInterval(S.chatT);if(path===CHAT_GENERAL)return viewChat();toast('Claude ha respondido');return viewNote(path)}
+      pintaChat(path,f.text)}catch(e){console.warn(e)}},15000)}
+async function viewChat(){
+  const p=CHAT_GENERAL;let t='';if(S.tree.has(p)){try{t=await getText(p)}catch(e){}}
+  if(!S.dir)await loadDirecto();
+  const n=t?parseNote(p,t):{body:'',fm:{}};
+  $('#app').innerHTML=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Chat</h1><div class="hsub">Organiza tu contenido con Claude: calendario, cola de edición, la semana</div></div></div></header>
+    <main>${S.tree.has(p)?chatHtml(p,n.body,n.fm):'<p class="vacio">Falta la nota del chat en la bóveda.</p>'}</main>${tabbar('editor')}`;
+  hydrate($('#app'));bindChat(p);if(n.fm.chat==='pendiente')esperaChat(p);
+  const l=$('#chl');if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:'nearest'})}
 function haceCuanto(ms){if(!ms)return 'nunca';const m=Math.round((Date.now()-ms)/60000);if(m<1)return 'ahora mismo';if(m<60)return `hace ${m} min`;const h=Math.round(m/60);if(h<24)return `hace ${h} h`;return `hace ${Math.round(h/24)} d`}
 function viewSettings(first){
   const tema=store.get('tema','dark');const pj=S.pubs;
