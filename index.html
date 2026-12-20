@@ -916,7 +916,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.1.5';
+const APP_VERSION='3.2.0';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -984,27 +984,30 @@ function rebuildNames(){
   for(const p of S.tree.keys()){const k=nfc(base(p)).toLowerCase();const prev=S.byName.get(k);
     if(!prev||(prev.startsWith('08 Archivo')&&!p.startsWith('08 Archivo')))S.byName.set(k,p)}
 }
-/* Mueve varios archivos en un único commit, sin volver a subir su contenido */
+/* Mueve varios archivos en un único commit, sin volver a subir su contenido.
+   3.2.0: ya no descarga el árbol entero de la bóveda (era lo que hacía lento descartar): pide solo el listado de las
+   carpetas afectadas, en paralelo con la cabeza de la rama. */
 async function moveFiles(pairs,message){
-  const R=`/repos/${cfg.repo}/git`,J={'Content-Type':'application/json'};
+  const R=`/repos/${cfg.repo}/git`,J={'Content-Type':'application/json'};const ref=encodeURIComponent(cfg.branch);
+  const dirs=[...new Set(pairs.map(([f])=>f.slice(0,f.lastIndexOf('/'))))];
   for(let attempt=0;;attempt++){
-    const head=(await gh(`${R}/ref/heads/${encodeURIComponent(cfg.branch)}`)).object.sha;
+    const [head,...lists]=await Promise.all([gh(`${R}/ref/heads/${ref}`).then(d=>d.object.sha),
+      ...dirs.map(d=>gh(`/repos/${cfg.repo}/contents/${encPath(d)}?ref=${ref}`))]);
+    const cur=new Map();lists.forEach(l=>(Array.isArray(l)?l:[]).forEach(i=>{if(i.type==='file')cur.set(i.path,i.sha)}));
     const commit=await gh(`${R}/commits/${head}`);
-    const cur=new Map((await gh(`${R}/trees/${commit.tree.sha}?recursive=1`)).tree.filter(i=>i.type==='blob').map(i=>[i.path,i]));
     const entries=[];
-    for(const [from,to] of pairs){const it=cur.get(from);
-      if(!it)throw new Error('Ya no existe: '+base(from));if(cur.has(to))throw new Error('Ya existe: '+to);
-      entries.push({path:to,mode:it.mode,type:'blob',sha:it.sha},{path:from,mode:it.mode,type:'blob',sha:null})}
+    for(const [from,to] of pairs){const sha=cur.get(from);
+      if(!sha)throw new Error('Ya no existe: '+base(from));
+      entries.push({path:to,mode:'100644',type:'blob',sha},{path:from,mode:'100644',type:'blob',sha:null})}
     const tree=await gh(`${R}/trees`,{method:'POST',headers:J,body:JSON.stringify({base_tree:commit.tree.sha,tree:entries})});
     const nc=await gh(`${R}/commits`,{method:'POST',headers:J,body:JSON.stringify({message,tree:tree.sha,parents:[head]})});
-    try{await gh(`${R}/refs/heads/${encodeURIComponent(cfg.branch)}`,{method:'PATCH',headers:J,body:JSON.stringify({sha:nc.sha})})}
+    try{await gh(`${R}/refs/heads/${ref}`,{method:'PATCH',headers:J,body:JSON.stringify({sha:nc.sha})})}
     catch(e){if(e.status===422&&attempt<2)continue;throw e} // alguien subió cambios entre medias: reintentar
-    S.tree=new Map([...cur].map(([p,i])=>[p,i.sha]));
-    for(const [from,to] of pairs){S.tree.set(to,cur.get(from).sha);S.tree.delete(from)}
+    for(const [from,to] of pairs){S.tree.set(to,cur.get(from));S.tree.delete(from)}
     rebuildNames();
     S.notes=S.notes.filter(n=>!pairs.some(p=>p[0]===n.path));
     for(const [,to] of pairs)if(to.endsWith('.md')&&SCAN.some(s=>to.startsWith(s)))upsertNote(to,await getText(to));
-    return;
+    saveSnap();return;
   }
 }
 async function getBlobBytes(sha){const d=await gh(`/repos/${cfg.repo}/git/blobs/${sha}`);return b64bytes(d.content)}
@@ -1483,7 +1486,8 @@ async function viewList(){
   document.querySelectorAll('[data-mas]').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.mas;S.colTodo.has(k)?S.colTodo.delete(k):S.colTodo.add(k);const y=scrollY;viewList().then(()=>scrollTo(0,y))});
   if(!ancho)document.querySelectorAll('details.col>summary').forEach(sm=>sm.addEventListener('click',()=>{const el=sm.parentElement;const o=store.get('cols3',{});o[el.dataset.k]=!el.open;store.set('cols3',o)}));
   const u=$('#undo');if(u)u.onclick=async()=>{const m=S.lastMove;u.disabled=true;toast('Recuperando…');
-    try{await moveFiles(m.pairs.map(([a,b])=>[b,a]),`Móvil: recupera «${m.title}»`);S.lastMove=null;toast('Recuperado');viewList()}
+    try{if(m.p)await m.p; // 3.2.0: si el descarte aún se está guardando, se espera a que acabe
+      await moveFiles(m.pairs.map(([a,b])=>[b,a]),`Móvil: recupera «${m.title}»`);S.lastMove=null;toast('Recuperado');viewList()}
     catch(e){toast('No se ha podido deshacer: '+e.message,1);u.disabled=false}};
   const s=$('.search');s.oninput=()=>{S.q=s.value;const pos=s.selectionStart;viewList().then(()=>{const s2=$('.search');s2.focus();s2.setSelectionRange(pos,pos)})};
 }
@@ -1593,6 +1597,15 @@ function splitBody(body){ // apartados «## …» (fuera de bloques de código);
   cur.e=body.length;out.push(cur);
   return out.map(x=>Object.assign(x,{text:body.slice(x.s,x.e)}));
 }
+/* 3.2.0: un apartado que solo tiene el andamiaje de la plantilla (títulos, tabla sin filas, «1. -», semáforo sin marcar…) */
+function vacioPlantilla(t){
+  let ls=String(t||'').replace(/<!--[\s\S]*?-->/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
+  const tab=ls.filter(l=>l.startsWith('|'));const sep=tab.findIndex(l=>/^\|[\s|:-]+\|?$/.test(l));
+  if((sep>=0?tab.slice(sep+1):tab).every(l=>/^\|[\s|]*$/.test(l)))ls=ls.filter(l=>!l.startsWith('|'));
+  return !ls.some(l=>!(/^#{1,6}\s/.test(l)||/^(\d+\.|[-*])\s*-?\s*$/.test(l)||/^\*\*[^*]+:\*\*\s*(🟢\s*\|\s*🟡\s*\|\s*🔴)?\s*$/.test(l)
+    ||/^[-*]\s+\*\*[^*]+:\*\*\s*$/.test(l)||/^\*[^*].*\*$/.test(l)||/^\[\[00 - MOC/.test(l)))}
+/* en el guion de un reel, fuera los subapartados vacíos que no son gancho, desarrollo o CTA (p. ej. «Copy») */
+function guionReel(t){return String(t).replace(/^###[ \t]+([^\n]*)\n(?:[ \t]*\n)*(?=^#{1,3}\s|(?![\s\S]))/gm,(m,h)=>/gancho|desarrollo|gui[oó]n|cta/i.test(h)?m:'')}
 function preambleText(t){const h1=t.match(/^#\s+.+$/m);return h1?t.slice(h1.index+h1[0].length):t}
 async function saveSection(path,head,k,nuevo){
   return editNote(path,t=>{const m=t.match(FM_RE);const b0=m?m[0].length:0;const body=t.slice(b0);
@@ -2167,18 +2180,22 @@ async function viewNote(path){
     if(s.head&&/^✂️ Edición/.test(name)&&panel){blocks.push({cat:'edicion',t:'Edición',id:'sec'+i,html:`<div class="blk" id="sec${i}" data-cat="edicion">${panel}</div>`});panelDone=true;return}
     const raw=s.head?s.text:preambleText(s.text);const disp=s.head?raw:raw.replace(SIG_RE,'').replace(/\n{3,}/g,'\n\n'); // 3.1: el siguiente paso sale bajo el título (al editar, sigue en el texto)
     if(!s.head&&!disp.trim())return;
+    const esReel=red==='reels';
+    if(esReel&&s.head&&!/gui[oó]n/i.test(clean)&&vacioPlantilla(raw))return; // 3.2.0: ficha de reel corta
     S.secText[i]=raw.trim();
     const cat=!s.head?'':/gui[oó]n/i.test(clean)?'guion':/publicaci|resultado/i.test(clean)?'resultado':/idea|audiencia|promesa|validaci|enfoque/i.test(clean)?'idea':'';
-    const md=disp.trim()?renderMd(disp):'<p class="vacio">Vacío. Toca el lápiz para escribir.</p>';
+    const md=disp.trim()?renderMd(esReel&&/gui[oó]n/i.test(clean)?guionReel(disp):disp):'<p class="vacio">Vacío. Toca el lápiz para escribir.</p>';
     const largo=/transcripci/i.test(clean)&&disp.trim();
     const eb=`<button class="iconbtn bedit" data-i="${i}" aria-label="Editar «${esc(clean||'resumen')}»">${ico('edit')}</button>`;
     const titulo=s.head?clean:'Resumen'; // 3.1: la cabecera (Idea, Tipo…) se llama «Resumen»
-    const prep=publicado&&s.head&&/validaci|t[ií]tulo|miniatura|investigaci|gui[oó]n|transcripci|trabajo sobre|temario|packaging|paquet/i.test(clean);
+    const extra=esReel&&!publicado&&s.head&&!/gui[oó]n|publicaci|resultado|notas/i.test(clean); // 3.2.0: en un reel solo se ve el guion; lo demás, plegado al final
+    const prep=extra||publicado&&s.head&&/validaci|t[ií]tulo|miniatura|investigaci|gui[oó]n|transcripci|trabajo sobre|temario|packaging|paquet/i.test(clean);
     const id='sec'+i;
-    if(prep)blocks.push({cat,prep:1,t:titulo,id,html:`<details class="blk fold" id="${id}" data-cat="${cat}" data-i="${i}" data-head="${esc(s.head)}" data-k="${k}"><summary><h2>${inlineMd(clean)}</h2>${ico('down')}</summary><div class="fb">${eb}<div class="md bmd">${md}</div></div></details>`});
+    if(prep)blocks.push({cat,prep:1,extra,t:titulo,id,html:`<details class="blk fold" id="${id}" data-cat="${cat}" data-i="${i}" data-head="${esc(s.head)}" data-k="${k}"><summary><h2>${inlineMd(clean)}</h2>${ico('down')}</summary><div class="fb">${eb}<div class="md bmd">${md}</div></div></details>`});
     else blocks.push({cat,t:titulo,id,res:/publicaci|resultado/i.test(clean),html:`<section class="blk" id="${id}" data-cat="${cat}" data-i="${i}" data-head="${esc(s.head)}" data-k="${k}"><div class="bhd"><h2>${inlineMd(titulo)}</h2>${eb}</div>
       <div class="md bmd">${largo?`<details class="more"><summary>Ver la transcripción</summary>${md}</details>`:md}</div></section>`});
   });
+  {const ex=blocks.filter(b=>b.extra);if(ex.length){for(const b of ex)blocks.splice(blocks.indexOf(b),1);blocks.push({t:null,html:`<div class="foldh">Más</div>`},...ex)}}
   if(panel&&!panelDone){const b={cat:'edicion',t:'Edición',id:'secED',html:`<div class="blk" id="secED" data-cat="edicion">${panel}</div>`};
     let at=-1;blocks.forEach((x,j)=>{if(x.cat==='guion')at=j+1});
     if(at<0)at=blocks.findIndex(x=>x.cat==='resultado');
@@ -2196,13 +2213,14 @@ async function viewNote(path){
   const idx=blocks.filter(b=>b.t&&b.id);
   const nav=idx.length>1?`<nav class="toc" aria-label="Apartados">${idx.map(b=>`<button data-goid="${b.id}">${esc(b.t.replace(/[*_`]/g,''))}</button>`).join('')}</nav>`:'';
   $('#app').innerHTML=backBar(phaseLabel(fase),
-      `<button class="iconbtn" aria-label="Editar todo el texto" title="Editar todo el texto" onclick="go('#/raw/${encodeURIComponent(path)}')">${ico('file')}</button><button class="iconbtn danger" aria-label="Descartar" onclick="go('#/descartar/${encodeURIComponent(path)}')">${ico('trash')}</button>`)+
+      `<button class="iconbtn" aria-label="Editar todo el texto" title="Editar todo el texto" onclick="go('#/raw/${encodeURIComponent(path)}')">${ico('file')}</button><button class="iconbtn danger" aria-label="Descartar" id="p_trash">${ico('trash')}</button>`)+
     `${cover}<main class="page">${picon}${it0&&it0.tituloPub&&it0.title!==n.title?`<h1 class="ptitle ro">${esc(it0.title)}</h1><div class="wtitle"><span class="muted">Título de trabajo:</span><span id="ptitle" contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">${esc(n.title)}</span></div>`
       :`<h1 class="ptitle" id="ptitle" contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">${esc(n.title)}</h1>`}
      ${sigPaso(n.body)&&!publicado?`<p class="psig"><b>Siguiente paso:</b> ${inlineMd(sigPaso(n.body))}</p>`:''}
      ${props}${nav}<div id="md">${blocks.map(b=>b.html).join('')}</div>${der}<p class="path">${esc(path)}</p></main>`;
   hydrate($('#app'));if($('#edit'))bindEdit(path,fm);
   if(S.focoEd===path){S.focoEd=null;setTimeout(()=>{const ed=$('#edit');if(!ed)return;ed.scrollIntoView({block:'start'});const ta=$('#e_ind')||$('#e_corr');if(ta)ta.focus({preventScroll:true})},120)} // tras el scroll del render
+  $('#p_trash').onclick=()=>esDescarteSimple(path)?descartarYa(path):go('#/descartar/'+encodeURIComponent(path));
   const re=()=>viewNote(path);const save=(f,sum)=>saveFields(path,f,sum).then(re,re);
   /* Título */
   const ti=$('#ptitle');
@@ -2310,14 +2328,16 @@ function editPanel(path,fm,body){
   const tm=tomasDe(fm); // 3.1.4: fichas de varias tomas
   if(tm.length>1)h+=`<div class="tomas"><b>${tm.length} tomas</b>${tm[0].foto&&S.tree.has(tm[0].foto)?`<img class="blobimg tfoto" data-path="${esc(tm[0].foto)}" alt="Fotograma de la primera toma">`:''}<ol>${tm.map(x=>`<li><span>${esc(base(String(x.nombre)))}</span>${x.dur!=null&&x.dur!==''?`<em>${esc(durTxt(x.dur))}</em>`:''}</li>`).join('')}</ol></div>`;
   const largo=redDeNota(fm)==='youtube';
-  if(!fm.bruto)h+=`<p class="help">Aún no hay bruto. Súbelo a Drive (EDITOR DE VIDEOS → 1 · Brutos ${largo?'YOUTUBE':'REELS'}): el Mac lo reconoce, lo une a esta ficha, la pasa a «Grabado» y renombra el archivo con su nombre. Si no está seguro, te pregunta en una ficha «Grabado» aparte. ${largo?'':'Ya puedes dejar tus indicaciones.'}</p>`;
+  if(!fm.bruto)h+=`<p class="help">Aún no hay bruto: súbelo a Drive (1 · Brutos ${largo?'YOUTUBE':'REELS'}) y el Mac lo une a esta ficha.</p>`;
   else if((/^Grabado /.test(base(path))||fm.ficha_suelta)&&!revisar&&!trabajando&&!['programar','programado','publicado','analizado'].includes(f)){
     const pos=fm.posible_idea?linkName(fm.posible_idea):'';const pp=pos&&resolve(pos);
     h+=`<div class="aviso">${pp?`¿Es tu idea «${esc(pos)}»?`:'Este bruto aún no está unido a ninguna idea.'}<div class="eb">${pp?`<button class="btn primary" id="e_unir1" data-to="${esc(pp)}">${ico('link')}Unir</button>`:''}<button class="btn" onclick="go('#/unir/${encodeURIComponent(path)}')">${ico('link')}${pp?'Otra idea':'Unir a una idea'}</button></div></div>`}
   if(trabajando){
     h+=`<div class="aviso">${e==='editando'?'El editor está trabajando en el Mac. Cuando acabe, la ficha pasa a «Para revisar» y te llega un correo.':
       `${e==='corregir'?'Corrección pedida':'Edición pedida'}${fm.editar_pedido?' el '+esc(fmtDate(String(fm.editar_pedido).slice(0,10)))+' '+esc(String(fm.editar_pedido).slice(11,16)):''}. El Mac la empieza en menos de 10 min si está encendido${fm.bruto?'':' y en cuanto unas el bruto'}.`}</div>`;
-    if(e!=='editando')h+=`<div class="eb"><button class="btn" id="e_cancel">${ico('undo')}Cancelar el pedido</button></div>`;
+    /* 3.2.0: mientras el pedido espera (aún no se está editando), las indicaciones se pueden seguir cambiando */
+    if(e==='pedido')h+=`<label class="f">Indicaciones para el editor<textarea class="inp" id="e_ind" placeholder="Cómo lo quieres: estilo, orden, qué quitar, textos, música…">${esc(ind)}</textarea></label>`;
+    if(e!=='editando')h+=`<div class="eb"><button class="btn" id="e_cancel">${ico('undo')}Cancelar el pedido</button>${e==='pedido'?`<button class="btn primary" id="e_guardar">${ico('check')}Guardar cambios</button>`:''}</div>`;
   }
   if(['dudas','error'].includes(e)&&dudas)h+=`<div class="aviso warn"><b>${e==='dudas'?'El editor pregunta':'Algo falló'}</b><div class="md">${renderMd(dudas)}</div></div>`;
   if(revisar){
@@ -2334,14 +2354,18 @@ function editPanel(path,fm,body){
     if(ind)h+=`<details class="more"><summary>Indicaciones que diste</summary><div class="md">${renderMd(ind)}</div></details>`;
   }else if(!trabajando&&!['programar','programado','publicado','analizado'].includes(f)){
     h+=`<label class="f">Indicaciones para el editor<textarea class="inp" id="e_ind" placeholder="Cómo lo quieres: estilo, orden, qué quitar, textos, música… (p. ej. «tier list en este orden: creatina, cafeína…»)">${esc(ind)}</textarea></label>
-      <div class="eb"><button class="btn" id="e_guardar">${ico('check')}Guardar</button><button class="btn primary" id="e_editar">${ico('edit')}${fm.bruto?'Editar':'Editar cuando llegue el bruto'}</button></div>`;
-  }else if(ind)h+=`<details class="more"><summary>Indicaciones que diste</summary><div class="md">${renderMd(ind)}</div></details>`;
+      <div class="eb"><button class="btn primary" id="e_editar">${ico(fm.bruto?'edit':'check')}${fm.bruto?'Mandar a editar':'Guardar indicaciones'}</button></div>
+      <p class="help">${fm.bruto?'Un toque: guarda lo que has escrito y el Mac empieza a editar (menos de 10 min si está encendido).':'Un toque: se guardan y, en cuanto subas el bruto a Drive, el Mac lo edita con ellas.'}</p>`;
+  }else if(ind&&e!=='pedido')h+=`<details class="more"><summary>Indicaciones que diste</summary><div class="md">${renderMd(ind)}</div></details>`;
   return h+'</div></section>';
 }
 function bindEdit(path,fm){
   const val=id=>($(id)?$(id).value.trim():'');const again=()=>viewNote(path);
+  /* 3.2.0: lo que escribes en las indicaciones se guarda en el móvil mientras escribes; no se pierde al salir sin guardar */
+  const dk='ind:'+path;const ta=$('#e_ind');
+  if(ta){const b=store.get(dk,null);if(b!=null&&b.trim()&&b!==ta.value){ta.value=b}ta.addEventListener('input',()=>store.set(dk,ta.value))}
   const btn=(id,fn)=>{const b=$(id);if(b)b.onclick=async()=>{document.querySelectorAll('.edit .btn').forEach(x=>x.disabled=true);
-    try{await fn()}catch(e){}again()}};
+    try{await fn();try{localStorage.removeItem(dk)}catch(e){}}catch(e){}again()}};
   btn('#e_guardar',()=>editNote(path,(t,f)=>{t=setSub(t,'Indicaciones para el editor',val('#e_ind'));
     if(f.fase==='por_editar')t=setFM(t,'fase','indicaciones');return t},'indicaciones'));
   btn('#e_editar',()=>editNote(path,(t,f)=>{t=setSub(t,'Indicaciones para el editor',val('#e_ind'));
@@ -2398,6 +2422,23 @@ function viewUnir(path){
   $('.search').oninput=e=>{$('#cands').innerHTML=lista(nfc(e.target.value).toLowerCase());bind()};
 }
 const DISCARD_DIR='08 Archivo/Descartados';
+/* 3.2.0: descarte al instante. La pieza desaparece del tablero en el momento y el commit se hace por detrás;
+   «Deshacer» espera a que termine. Si falla, la pieza vuelve y sale el error. */
+function esDescarteSimple(path){const n=S.notes.find(x=>x.path===path);if(!n)return false;const dir=path.slice(0,path.lastIndexOf('/'));
+  const ownFolder=/\/YouTube\/V[ií]deos\/(Publicados\/)?[^/]+$/.test(nfc(dir))&&!n.fm.derivado_de;
+  return !ownFolder&&!S.notes.some(x=>x.path!==path&&x.fm.derivado_de&&resolve(linkName(x.fm.derivado_de))===path)}
+function descartarYa(path){const n=S.notes.find(x=>x.path===path);if(!n)return;
+  const taken=new Set(S.tree.keys());let to=`${DISCARD_DIR}/${base(path)}`,i=2;while(taken.has(to))to=`${DISCARD_DIR}/${base(path).replace(/\.md$/,'')} (${i++}).md`;
+  descartar([[path,to]],n.title)}
+async function descartar(pairs,title){
+  const desde=new Set(pairs.map(p=>p[0]));const quitadas=S.notes.filter(n=>desde.has(n.path));
+  S.notes=S.notes.filter(n=>!desde.has(n.path));
+  const pr=moveFiles(pairs,`Móvil: descarta «${title}»`);const m={pairs,title,p:pr};S.lastMove=m;
+  history.replaceState(null,'','#/contenido');S.cur=location.hash;render();
+  try{await pr;toast('Descartado')}
+  catch(e){if(S.lastMove===m)S.lastMove=null;for(const q of quitadas)if(!S.notes.some(x=>x.path===q.path))S.notes.push(q);
+    toast('No se ha descartado: '+e.message,1);if(LIST.includes(location.hash||'#/'))render(true)}
+}
 function viewDiscard(path){
   const n=S.notes.find(x=>x.path===path);if(!n){go('#/');return}
   const dir=path.slice(0,path.lastIndexOf('/'));
@@ -2422,10 +2463,7 @@ function viewDiscard(path){
     let pairs;
     if(ownFolder){const root=uniq(`${DISCARD_DIR}/${base(dir)}`);pairs=move.map(p=>[p,root+p.slice(dir.length)])}
     else pairs=move.map(p=>{const to=uniq(`${DISCARD_DIR}/${base(p)}`);taken.add(to);return [p,to]});
-    $('#go').disabled=true;toast('Descartando…');
-    try{await moveFiles(pairs,`Móvil: descarta «${n.title}»`);S.lastMove={pairs,title:n.title};toast('Descartado');
-      history.replaceState(null,'','#/contenido');render()}
-    catch(e){toast('No se ha descartado: '+e.message,1);$('#go').disabled=false}
+    $('#go').disabled=true;descartar(pairs,n.title);
   };
 }
 function newNoteText(kind,title,idea){
@@ -2459,6 +2497,37 @@ creado: '${d}'
 [[${title} - Publicación y resultados|📤 Publicación y resultados]]
 
 [[00 - MOC Canal YouTube|← Todos mis vídeos]]
+`;
+  /* 3.2.0: el reel solo lleva gancho, guion y CTA (Moha: «en reels no es necesario validar ideas ni nada, con el gancho,
+     el guion y el CTA es más que suficiente»). Igual que la plantilla 11 Reel Instagram. */
+  if(kind==='reel')return `---
+plantilla: false
+tipo: contenido
+canal: mohadietista
+plataforma: instagram
+formato: reel
+fase: idea
+fecha_objetivo: null
+fecha_publicacion: null
+url: null
+creado: '${d}'
+---
+
+# ${title}
+
+**Idea:** ${idea||''}
+
+## 🎬 Guion
+
+### Gancho
+
+### Desarrollo
+
+### CTA
+
+## ✂️ Edición
+
+### Indicaciones para el editor
 `;
   const plat=kind==='short'?'youtube':'instagram';
   return `---

@@ -30,7 +30,10 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if sha(c)==h: return s.js({'content':base64.b64encode(c).decode()})
             return s.js({'message':'nf'},404)
         if '/contents/' in p:
-            f=p.split('/contents/',1)[1]; c=content(f); return s.js({'sha':sha(c),'content':base64.b64encode(c).decode()})
+            f=p.split('/contents/',1)[1]
+            if f not in mem and os.path.isdir(os.path.join(VAULT,f)):  # listado de una carpeta (moveFiles)
+                return s.js([{'path':q,'type':'file','sha':sha(content(q))} for q in files if q not in gone and q.rsplit('/',1)[0]==f])
+            c=content(f); return s.js({'sha':sha(c),'content':base64.b64encode(c).decode()})
         s.js({'message':'?'},404)
     def do_PUT(s):
         p=urllib.parse.unquote(urllib.parse.urlparse(s.path).path); f=p.split('/contents/',1)[1]
