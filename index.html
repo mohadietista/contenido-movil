@@ -1008,7 +1008,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.7.1';
+const APP_VERSION='3.7.2';
 const UI={chat:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2855,8 +2855,18 @@ async function viewEditor(keep){
       <details class="ecard eact"${store.get('actAbierta',false)?' open':''}><summary class="ech"><h3>Actividad</h3><span class="cnt">${H.length}</span><span class="grow eult">${H.length&&!store.get('actAbierta',false)?esc(horaTxt(H[0].hora)+' · '+H[0].texto):''}</span>${ico('down')}</summary>${act?`<ol class="tl">${act}</ol>`:'<p class="vacio">Aún nada.</p>'}</details></div>`}
   /* Ediciones de estos días */
   const L=Object.entries(Ed).sort((a,b)=>String(b[1].actualizado).localeCompare(String(a[1].actualizado)));
-  if(L.length){const est=e=>!e.terminado?['Editando','ok']:e.resultado==='hecho'?['Para revisar','acc']:e.resultado==='dudas'?['Tiene dudas','warn']:['No terminó','warn'];
-    h+=`<section class="ecard"><div class="ech"><h3>Ediciones de estos días</h3><span class="cnt">${L.length}</span></div><div class="edg">${L.map(([p,e])=>{const [t,c]=est(e);
+  /* 3.7.2: el estado sale de la ficha (lo que manda) y, si no dice nada, del Mac. Antes salía solo del Mac y un paso
+     acabado o una edición cortada por el límite de uso se veían como «Editando» o «Editado» (Moha: «la app de edición me
+     ponía editado en vez de en espera o con error»). */
+  if(L.length){const est=(e,p)=>{const n=S.notes.find(x=>x.path===p),ed=(n&&n.fm.editar)||'',fa=(n&&n.fm.fase)||'';
+      if(ed==='error')return ['No terminó','warn'];
+      if(ed==='dudas')return ['Tiene dudas','warn'];
+      if(ed==='pedido'||ed==='corregir')return [e.resultado==='espera'?'En espera':ed==='corregir'?'Corrección en cola':'En cola',''];
+      if(ed==='aprobado'||['programar','programado','publicado','analizado'].includes(fa))return ['Aprobado','ok'];
+      if(ed==='hecho'||fa==='para_revisar')return ['Para revisar','acc'];
+      if(ed==='editando')return ['Editando','ok'];
+      return !e.terminado?['Editando','ok']:e.resultado==='hecho'?['Para revisar','acc']:e.resultado==='espera'?['En espera','']:e.resultado==='dudas'?['Tiene dudas','warn']:['No terminó','warn']};
+    h+=`<section class="ecard"><div class="ech"><h3>Ediciones de estos días</h3><span class="cnt">${L.length}</span></div><div class="edg">${L.map(([p,e])=>{const [t,c]=est(e,p);
       return `<a class="edc" href="#/n/${encodeURIComponent(p)}"><span class="efw">${miniHtml(p,'efoto')}${e.previa?`<span class="eplay" title="Con vista previa">${ico('play')}</span>`:''}</span><span class="edc-t">${esc(tituloNota(p))}</span><span class="edc-s"><span class="est ${c}">${t}</span>${esc(horaTxt(e.actualizado))}</span></a>`}).join('')}</div></section>`}
   h+=`<p class="help efoot">El Mac mira cada 2 min si hay algo nuevo. Si lleva más de 15 min sin dar señales, sale en rojo: suele ser que está apagado o dormido.</p></main>${tabbar('editor')}`;
   $('#app').innerHTML=h;fotos($('main'));if(keep)scrollTo(0,y);
