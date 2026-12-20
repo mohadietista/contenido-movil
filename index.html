@@ -954,7 +954,8 @@ details.eact[open]>summary{margin-bottom:8px}details.eact>summary svg.ui{width:1
 .pasos li.ya::before{background:var(--ok)}.pasos li.cur::before{background:var(--accent);animation:latir 1.8s infinite}
 .pasos .h{color:var(--muted);font-size:12px;margin-right:6px;font-variant-numeric:tabular-nums}
 main.page.vfirst h1.ptitle{margin-top:16px;font-size:24px}.vtop{margin:6px 0 10px}
-.dbtns{display:flex;gap:8px;margin:4px 0 14px}.dbtns .dbtn{flex:1 1 0;min-width:0;justify-content:center;max-width:none;text-decoration:none;white-space:nowrap;font-size:14px;padding:10px 8px;overflow:hidden;text-overflow:ellipsis}
+.dbtns{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}.dbtns .dbtn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;text-decoration:none;max-width:none;width:auto;flex:none;min-height:0;line-height:1.3}
+.dbtns .dbtn svg.ui{width:14px;height:14px}
 .ftabs{display:flex;overflow-x:auto;max-width:100%;margin:4px 0 12px;scrollbar-width:none}.ftabs::-webkit-scrollbar{display:none}.ftabs button{white-space:nowrap;flex:none}
 .ftabs .cnt{font-size:11px;font-weight:700;color:var(--muted);background:var(--card2);border-radius:99px;padding:0 6px}
 .ftp h3.th{font-size:15px;margin:14px 0 4px}
@@ -1027,7 +1028,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.10.0';
+const APP_VERSION='3.10.1';
 const UI={chat:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/>',home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2283,7 +2284,7 @@ function fuentesHtml(raw){ // tablas «Afirmación | Fuente | Nivel» → tarjet
    al recoger el bruto (recoger_brutos.py, desde el 20-12-2026). */
 function driveBtns(fm){const u=String(fm.editado_url||''),b=String(fm.bruto_url||'');
   const a=(url,txt,pri)=>/^https:\/\/drive\.google\.com\//.test(url)?`<a class="btn${pri?' primary':''} dbtn" href="${esc(url)}" target="_blank" rel="noopener">${ico('link')}${txt}</a>`:'';
-  const h=a(u,/\/folders\//.test(u)?'Carpeta del editado':'Editado en Drive',true)+a(b,/\/folders\//.test(b)?'Brutos en Drive':'Bruto en Drive',false);
+  const h=a(u,/\/folders\//.test(u)?'Editado (carpeta)':'Ver en Drive',true)+a(b,/\/folders\//.test(b)?'Brutos':'Bruto',false);
   return h?`<div class="dbtns">${h}</div>`:''}
 async function viewNote(path){
   if(!S.tree.has(path)){$('#app').innerHTML=backBar('')+`<main><div class="center">Esta nota ya no existe o ha cambiado de sitio.</div></main>`;return}
