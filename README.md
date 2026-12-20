@@ -1,5 +1,7 @@
 # Panel móvil (antes «Contenido móvil»)
 
+**Versión 3.3.2 (20-12-2026): «Unir a una idea» enseña todas las fichas sin bruto.** Moha: «no me dejaba unirlo a esa otra idea de Como ganar masa muscular». La lista era solo de fichas en Idea, Guion o Por grabar; el V16 estaba en «Editando» sin bruto y no salía, así que el bruto acabó unido al V17. Ahora salen todas las de su sección sin bruto que no estén listas, programadas, publicadas ni aparcadas (primero la que parece, luego las aún sin grabar). El juez del Mac (`candidatos()` de `recoger_brutos.py`) usa la misma regla. Caché `panel-v23`.
+
 **Versión 3.3.1 (20-12-2026): pestaña Editor rediseñada y «Te toca» de los largos.** Moha: «creo que podemos hacerlo mucho más bonito» y «¿Por qué sigue diciendo que me toca si ya lo he unido a la idea?».
 
 - **Editor:** franja de estado (Mac encendido o sin señal, por editar, por recoger, hechas hoy); tarjeta grande **Ahora** con el fotograma de la ficha, el paso, el tiempo que lleva y una barra de pasos (Bruto · Corte · Subtítulos · Recursos · Color · Sonido · Exportar; en el móvil solo se lee el actual), botones «Abrir la ficha» y «Ver el corte»; al copiar de Drive, barra con el %; en rojo si el Mac no responde, con lo que estaba haciendo; «Al día» si no hay nada. Debajo, **En cola** con miniaturas y número, y **Actividad** en línea de tiempo con icono por tipo; al final, **Ediciones de estos días** en tarjetas con fotograma, estado y marca de vista previa. En el ordenador, cola y actividad en dos columnas.

@@ -986,7 +986,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.3.1';
+const APP_VERSION='3.3.2';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -2493,9 +2493,12 @@ function viewUnir(path){
   const g=S.notes.find(x=>x.path===path);if(!g){go('#/contenido');return}
   const pos=g.fm.posible_idea?resolve(linkName(g.fm.posible_idea)):null;
   const red=redDeNota(g.fm)||'reels';
-  const cands=S.notes.filter(n=>n.path!==path&&redDeNota(n.fm)===red&&ANTES_DE_GRABAR.includes(n.fm.fase||'idea')&&!n.fm.bruto)
-    .sort((a,b)=>(b.path===pos)-(a.path===pos)||String(b.fm.creado||'').localeCompare(String(a.fm.creado||'')));
-  const lista=q=>cands.filter(n=>!q||nfc(n.title).toLowerCase().includes(q)).map(n=>`<button class="card cand" data-to="${esc(n.path)}"><div class="lab">${icons(redesNota(n.fm))}<span class="muted">${esc(phaseLabel(n.fm.fase))}</span>${n.path===pos?'<span class="ok">· parece esta</span>':''}</div><div class="t">${esc(n.title)}</div></button>`).join('')||`<div class="empty">No hay ideas ${red==='youtube'?'de vídeo largo':'de reel'} sin grabar.</div>`;
+  /* 3.3.2: cualquier ficha de su sección sin bruto que no esté ya lista o publicada (Moha, 20-12: «no me dejaba unirlo a
+     esa otra idea»: el V16 estaba en «Editando» sin bruto y no salía). Primero la que parece, luego las aún sin grabar. */
+  const FUERA=['programar','programado','publicado','analizado','aparcado'];
+  const cands=S.notes.filter(n=>n.path!==path&&redDeNota(n.fm)===red&&!FUERA.includes(n.fm.fase||'idea')&&!n.fm.bruto)
+    .sort((a,b)=>(b.path===pos)-(a.path===pos)||ANTES_DE_GRABAR.includes(b.fm.fase||'idea')-ANTES_DE_GRABAR.includes(a.fm.fase||'idea')||String(b.fm.creado||'').localeCompare(String(a.fm.creado||'')));
+  const lista=q=>cands.filter(n=>!q||nfc(n.title).toLowerCase().includes(q)).map(n=>`<button class="card cand" data-to="${esc(n.path)}"><div class="lab">${icons(redesNota(n.fm))}<span class="muted">${esc(phaseLabel(n.fm.fase))}</span>${n.path===pos?'<span class="ok">· parece esta</span>':''}</div><div class="t">${esc(n.title)}</div></button>`).join('')||`<div class="empty">No hay fichas ${red==='youtube'?'de vídeo largo':'de reel'} sin bruto.</div>`;
   $('#app').innerHTML=backBar('Unir a una idea')+`<main><h2 class="title">¿De qué idea es este bruto?</h2><p class="help">${esc(g.title)}</p>
     <div class="searchwrap" style="margin:10px 0">${ico('search')}<input class="search" type="search" placeholder="Buscar idea"></div><div id="cands">${lista('')}</div></main>`;
   const bind=()=>document.querySelectorAll('.cand').forEach(b=>b.onclick=()=>unir(path,b.dataset.to));bind();
