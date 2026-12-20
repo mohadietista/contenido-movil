@@ -992,7 +992,7 @@ function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';
 function b64bytes(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
-const APP_VERSION='3.6.0';
+const APP_VERSION='3.6.1';
 const UI={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
   board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1040,7 +1040,7 @@ async function loadTree(){
   rebuildNames();
 }
 function saveSnap(){
-  const keepP=p=>(p.endsWith('.md')&&SCAN.some(s=>p.startsWith(s)))||/\/Fotogramas\/[^/]+\.jpg$/.test(p)||p===PUBS||p===STATS||p===METR||p===PANEL||p===EDITOR||(p.startsWith('06 Diario/')&&p>='06 Diario/'+addDays(today(),-3));
+  const keepP=p=>(p.endsWith('.md')&&SCAN.some(s=>p.startsWith(s)))||/\/Fotogramas\/[^/]+\.jpg$/.test(p)||p===PUBS||p===STATS||p===METR||p===PANEL||p===EDITOR||p===ORDEN||(p.startsWith('06 Diario/')&&p>='06 Diario/'+addDays(today(),-3));
   const lite=n=>({path:n.path,fm:n.fm,title:n.title});
   const o={repo:cfg.repo,branch:cfg.branch,treeSha:S.treeSha,at:Date.now(),tree:[...S.tree].filter(([p])=>keepP(p)),notes:S.notes.map(lite),projects:S.projects.map(lite)};
   if(!store.set('snap',o)){clearBlobCache();store.set('snap',o)}
@@ -1265,6 +1265,7 @@ async function refresh(){
 }
 /* ---------- Contenido: tablero por red y por fase ---------- */
 const PUBS='07 Sistema/Panel/Publicaciones.json';
+const ORDEN='07 Sistema/Panel/Orden de edición.json'; // 3.5.0: orden de la cola de edición que pone Moha
 /* 2.9.0: estadísticas de la semana y del mes (las escribe la tarea «controles-semanales» de los domingos) */
 const STATS='07 Sistema/Panel/Estadisticas.json';
 async function loadStats(){if(!S.tree.has(STATS))return null;try{return JSON.parse(await getText(STATS))}catch(e){console.warn(e);return null}}
@@ -2775,16 +2776,19 @@ function durTxtMin(iso){const t=Date.parse(iso);if(isNaN(t))return '';const m=Ma
 const EV_ICO=t=>/editad|corregid/i.test(t)?['check','ok']:/dudas|falló|no terminó|problema/i.test(t)?['info','warn']:/recogido/i.test(t)?['download','acc']:/→|unido|ficha/i.test(t)?['link','acc']:['clock',''];
 /* 3.5.0: el orden de la cola lo pone Moha (Moha: «Y no puedo poner yo el orden de edición?»). Se guarda en
    07 Sistema/Panel/Orden de edición.json; el Mac (recoger_brutos.py, pedidos()) lo sigue antes de cada edición. */
-const ORDEN='07 Sistema/Panel/Orden de edición.json';
-async function loadOrden(){if(S.orden)return S.orden;try{S.orden=S.tree.has(ORDEN)?(JSON.parse(await getText(ORDEN)).orden||[]):[]}catch(e){S.orden=[]}return S.orden}
+/* 3.6.1: se lee según la versión del archivo en el árbol (antes se quedaba con [] si la instantánea no lo traía y el
+   orden «volvía solo» al por fecha; Moha: «se ha vuelto a modificar solo»). Mientras hay un cambio sin guardar, manda ese. */
+async function loadOrden(){if(S.ordT&&S.ordPend)return S.orden;const sha=S.tree.get(ORDEN)||'';
+  if(S.orden&&S.ordenSha===sha)return S.orden;
+  try{S.orden=sha?(JSON.parse(await getText(ORDEN)).orden||[]):(S.orden||[])}catch(e){S.orden=S.orden||[]}S.ordenSha=sha;return S.orden}
 function ordenaCola(P,om){const ix=new Map((om||[]).map((p,i)=>[p,i]));const n=p=>S.notes.find(x=>x.path===p)||{fm:{}};
   return P.map((x,k)=>[ix.has(x.nota)?ix.get(x.nota):1e6,String(n(x.nota).fm.fecha_objetivo||'9999'),String(n(x.nota).fm.editar_pedido||''),k,x])
     .sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])||a[2].localeCompare(b[2])||a[3]-b[3]).map(z=>z[4])}
-function guardaOrden(xs){S.orden=xs;clearTimeout(S.ordT);S.ordT=setTimeout(async()=>{toast('Guardando el orden…');
+function guardaOrden(xs){S.orden=xs;S.ordPend=1;clearTimeout(S.ordT);S.ordT=setTimeout(async()=>{toast('Guardando el orden…');
   try{const txt=JSON.stringify({orden:S.orden,actualizado:new Date().toISOString().slice(0,19)},null,1)+'\n';
     let sha;if(S.tree.has(ORDEN)){try{sha=(await getFresh(ORDEN)).sha}catch(e){}}
-    await putText(ORDEN,txt,'Móvil: orden de edición',sha);toast('Orden guardado: el Mac lo sigue en la próxima edición')}
-  catch(e){toast('No se ha guardado el orden: '+e.message,1)}},900)}
+    await putText(ORDEN,txt,'Móvil: orden de edición',sha);S.ordenSha=S.tree.get(ORDEN);S.ordPend=0;toast('Orden guardado: el Mac lo sigue en la próxima edición')}
+  catch(e){S.ordPend=0;toast('No se ha guardado el orden: '+e.message,1)}},900)}
 async function viewEditor(keep){
   const y=scrollY;const D=await loadDirecto(true);const E=(D&&D.editor)||null;const Ed=(D&&D.ediciones)||{};
   let h=`<header class="top"><div class="hrow"><div class="htit grow"><h1>Editor</h1><div class="hsub">Qué hace el Mac con tus vídeos · se actualiza solo</div></div><div class="hact"><button class="iconbtn" aria-label="Actualizar" onclick="viewEditor(true)">${ico('refresh')}</button></div></div></header><main class="edpg">`;
